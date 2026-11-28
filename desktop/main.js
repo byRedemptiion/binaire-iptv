@@ -71,7 +71,11 @@ ipcMain.handle("mpv-play", (_e, opts) => {
     "--stream-lavf-o-append=reconnect=1",
     "--stream-lavf-o-append=reconnect_streamed=1",
     "--stream-lavf-o-append=reconnect_on_network_error=1",
-    "--stream-lavf-o-append=reconnect_delay_max=5"
+    "--stream-lavf-o-append=reconnect_delay_max=30",
+    // Délai de lecture : si plus aucune donnée n'arrive pendant 20 s, on considère la
+    // connexion morte et on relance (au lieu de rester figé indéfiniment).
+    "--stream-lavf-o-append=rw_timeout=20000000",
+    "--network-timeout=30"
   ];
   if (cfg) args.push("--config-dir=" + cfg);        // barre uosc (audio/sous-titres) + ESC pour quitter
   else args.push("--no-config", "--osc=yes");
@@ -86,7 +90,7 @@ ipcMain.handle("mpv-play", (_e, opts) => {
     args.push("--cache-secs=20", "--demuxer-max-bytes=192MiB", "--demuxer-readahead-secs=20");
   } else {
     // Films / séries (gros fichiers 4K) : gros tampon pour absorber les à-coups réseau.
-    args.push("--cache-secs=120", "--demuxer-max-bytes=512MiB", "--demuxer-max-back-bytes=128MiB", "--demuxer-readahead-secs=60");
+    args.push("--cache-secs=300", "--demuxer-max-bytes=1024MiB", "--demuxer-max-back-bytes=256MiB", "--demuxer-readahead-secs=120");
   }
   if (opts && opts.userAgent) args.push("--user-agent=" + opts.userAgent);
   if (opts && opts.referer) args.push("--referrer=" + opts.referer);
