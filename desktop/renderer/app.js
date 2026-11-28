@@ -353,30 +353,66 @@ $("search").oninput = () => {
   }, 180);
 };
 
+// Observateur d'« infinite scroll » : on affiche par lots pour ne jamais geler l'interface
+// même sur une catégorie de plusieurs milliers d'éléments (ex. 16 000 films).
+let renderObs = null;
+const PAGE_SIZE = 120;
+
+function makeLiveRow(it) {
+  const r = document.createElement("div"); r.className = "row";
+  r.innerHTML = `<img loading="lazy" src="${esc(it.icon || "")}" onerror="this.style.visibility='hidden'"><div class="nm">${esc(it.name)}</div><div class="star ${isFav(it) ? "on" : ""}">★</div>`;
+  r.querySelector(".nm").onclick = () => playLive(it);
+  r.querySelector("img").onclick = () => playLive(it);
+  r.querySelector(".star").onclick = (e) => { e.stopPropagation(); toggleFav(it); r.querySelector(".star").classList.toggle("on"); };
+  return r;
+}
+
+function makePoster(kind, it) {
+  const c = document.createElement("div"); c.className = "poster";
+  const bg = it.icon ? `style="background-image:url('${esc(it.icon)}')"` : "";
+  c.innerHTML = `<div class="ph" ${bg}>${it.icon ? "" : esc(it.name)}</div><div class="star ${isFav(it) ? "on" : ""}">★</div><div class="cap">${esc(it.name)}</div>`;
+  c.querySelector(".ph").onclick = () => (kind === KIND.MOVIE ? playMovie(it) : openSeries(it));
+  c.querySelector(".cap").onclick = () => (kind === KIND.MOVIE ? playMovie(it) : openSeries(it));
+  c.querySelector(".star").onclick = (e) => { e.stopPropagation(); toggleFav(it); c.querySelector(".star").classList.toggle("on"); };
+  return c;
+}
+
 function renderItems(kind, items) {
   const box = $("content");
-  if (!items.length) { box.innerHTML = '<div class="empty">Rien à afficher ici.</div>'; return; }
+  if (renderObs) { renderObs.disconnect(); renderObs = null; }
+  if (!items.length) { box.className = "content"; box.innerHTML = '<div class="empty">Rien à afficher ici.</div>'; return; }
+
+  let container;
   if (kind === KIND.LIVE) {
-    box.className = "content list"; box.innerHTML = "";
-    for (const it of items) {
-      const r = document.createElement("div"); r.className = "row";
-      r.innerHTML = `<img src="${esc(it.icon || "")}" onerror="this.style.visibility='hidden'"><div class="nm">${esc(it.name)}</div><div class="star ${isFav(it) ? "on" : ""}">★</div>`;
-      r.querySelector(".nm").onclick = () => playLive(it);
-      r.querySelector("img").onclick = () => playLive(it);
-      r.querySelector(".star").onclick = (e) => { e.stopPropagation(); toggleFav(it); r.querySelector(".star").classList.toggle("on"); };
-      box.appendChild(r);
-    }
+    box.className = "content list"; box.innerHTML = ""; container = box;
   } else {
-    box.className = "content"; const g = document.createElement("div"); g.className = "grid"; box.innerHTML = ""; box.appendChild(g);
-    for (const it of items) {
-      const c = document.createElement("div"); c.className = "poster";
-      const bg = it.icon ? `style="background-image:url('${esc(it.icon)}')"` : "";
-      c.innerHTML = `<div class="ph" ${bg}>${it.icon ? "" : esc(it.name)}</div><div class="star ${isFav(it) ? "on" : ""}">★</div><div class="cap">${esc(it.name)}</div>`;
-      c.querySelector(".ph").onclick = () => (kind === KIND.MOVIE ? playMovie(it) : openSeries(it));
-      c.querySelector(".cap").onclick = () => (kind === KIND.MOVIE ? playMovie(it) : openSeries(it));
-      c.querySelector(".star").onclick = (e) => { e.stopPropagation(); toggleFav(it); c.querySelector(".star").classList.toggle("on"); };
-      g.appendChild(c);
+    box.className = "content"; box.innerHTML = "";
+    container = document.createElement("div"); container.className = "grid"; box.appendChild(container);
+  }
+
+  let shown = 0;
+  const appendBatch = () => {
+    const end = Math.min(shown + PAGE_SIZE, items.length);
+    const frag = document.createDocumentFragment();
+    for (; shown < end; shown++) {
+      const it = items[shown];
+      frag.appendChild(kind === KIND.LIVE ? makeLiveRow(it) : makePoster(kind, it));
     }
+    container.appendChild(frag);
+  };
+  appendBatch();
+
+  // S'il reste des éléments, on charge le lot suivant quand on approche du bas.
+  if (shown < items.length) {
+    const sentinel = document.createElement("div"); sentinel.className = "sentinel";
+    box.appendChild(sentinel);
+    renderObs = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      appendBatch();
+      if (shown >= items.length) { renderObs.disconnect(); renderObs = null; sentinel.remove(); }
+      else box.appendChild(sentinel); // garde la sentinelle en dernier
+    }, { root: box, rootMargin: "800px" });
+    renderObs.observe(sentinel);
   }
 }
 
