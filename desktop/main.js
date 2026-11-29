@@ -9,6 +9,21 @@ const net = require("net");
 let mainWin = null;
 let mpv = null;
 
+// Journal de plantage : qui s'arrête, quand et pourquoi (userData/binaire-crash.log).
+function crashLog(msg) {
+  try {
+    const f = path.join(app.getPath("userData"), "binaire-crash.log");
+    try { if (fs.statSync(f).size > 512 * 1024) fs.unlinkSync(f); } catch (e) {}
+    fs.appendFileSync(f, new Date().toISOString() + " " + msg + "\n");
+  } catch (e) {}
+}
+process.on("uncaughtException", (e) => crashLog("ERREUR processus principal : " + (e && e.stack || e)));
+process.on("unhandledRejection", (e) => crashLog("PROMESSE rejetée (principal) : " + (e && e.stack || e)));
+app.on("render-process-gone", (_e, _wc, d) => crashLog("INTERFACE arrêtée : " + JSON.stringify(d)));
+app.on("child-process-gone", (_e, d) => crashLog("PROCESSUS Electron arrêté : " + JSON.stringify(d)));
+app.on("before-quit", () => crashLog("Fermeture de l'appli"));
+ipcMain.on("rlog", (_e, m) => crashLog("INTERFACE : " + String(m).slice(0, 2000)));
+
 // Requête HTTP côté Node : contrôle total des en-têtes (Cookie/UA pour Stalker), pas de CORS.
 function httpGet(url, headers = {}, redirects = 0) {
   return new Promise((resolve) => {
@@ -50,11 +65,19 @@ function mpvClosed() {
 }
 function watchMpv(pipe, tries = 0) {
   const sock = net.connect(pipe);
+  let poll = null;
   sock.on("connect", () => {
     mpvSock = sock;
-    sock.write(JSON.stringify({ command: ["observe_property", 1, "time-pos"] }) + "\n");
-    sock.write(JSON.stringify({ command: ["observe_property", 2, "duration"] }) + "\n");
+    // Interrogation toutes les 5 s (léger) au lieu d'un message à chaque image.
+    const ask = () => {
+      try {
+        sock.write(JSON.stringify({ command: ["get_property", "time-pos"], request_id: 1 }) + "\n");
+        sock.write(JSON.stringify({ command: ["get_property", "duration"], request_id: 2 }) + "\n");
+      } catch (e) {}
+    };
+    ask(); poll = setInterval(ask, 5000);
   });
+  sock.on("close", () => { if (poll) clearInterval(poll); poll = null; });
   let buf = "";
   sock.on("data", (chunk) => {
     buf += chunk.toString("utf8");
@@ -63,9 +86,9 @@ function watchMpv(pipe, tries = 0) {
       const line = buf.slice(0, i); buf = buf.slice(i + 1);
       try {
         const m = JSON.parse(line);
-        if (m.event === "property-change" && typeof m.data === "number") {
-          if (m.name === "time-pos") mpvState.pos = m.data;
-          if (m.name === "duration") mpvState.dur = m.data;
+        if (typeof m.data === "number" && m.error === "success") {
+          if (m.request_id === 1) mpvState.pos = m.data;
+          if (m.request_id === 2) mpvState.dur = m.data;
         }
       } catch (e) {}
     }
@@ -73,9 +96,9 @@ function watchMpv(pipe, tries = 0) {
   sock.on("error", () => { if (mpvSock !== sock && tries < 25 && mpv) setTimeout(() => watchMpv(pipe, tries + 1), 200); });
 }
 
-function stopMpv() { if (mpv) { try { mpv.removeAllListeners("exit"); mpv.kill(); } catch (e) {} mpv = null; mpvClosed(); } }
+function stopMpv(why = "") { if (mpv) { crashLog("Arrêt de mpv demandé par l'appli " + why); try { mpv.removeAllListeners("exit"); mpv.kill(); } catch (e) {} mpv = null; mpvClosed(); } }
 
-ipcMain.handle("mpv-stop", () => stopMpv());
+ipcMain.handle("mpv-stop", () => stopMpv("(bouton stop)"));
 
 function mpvConfigDir() {
   const packaged = path.join(process.resourcesPath || "", "mpvconf");
@@ -126,7 +149,7 @@ ipcMain.handle("mpv-play", (_e, opts) => {
     args.push("--cache-secs=20", "--demuxer-max-bytes=192MiB", "--demuxer-readahead-secs=20");
   } else {
     // Films / séries (gros fichiers 4K) : gros tampon pour absorber les à-coups réseau.
-    args.push("--cache-secs=300", "--demuxer-max-bytes=1024MiB", "--demuxer-max-back-bytes=256MiB", "--demuxer-readahead-secs=120");
+    args.push("--cache-secs=300", "--demuxer-max-bytes=512MiB", "--demuxer-max-back-bytes=128MiB", "--demuxer-readahead-secs=120");
   }
   if (opts && opts.userAgent) args.push("--user-agent=" + opts.userAgent);
   if (opts && opts.referer) args.push("--referrer=" + opts.referer);
@@ -148,6 +171,7 @@ ipcMain.handle("mpv-play", (_e, opts) => {
       if (logPath) fs.appendFileSync(logPath.replace(/mpv-last\.log$/, "mpv-cmd.log"),
         "EXIT code=" + code + " sig=" + sig + " at " + new Date().toISOString() + "\n");
     } catch (e) {}
+    if (code !== 0) crashLog("mpv s'est arrêté seul : code=" + code + " signal=" + sig);
     mpv = null; mpvClosed();
   });
   mpv.on("error", () => { mpv = null; mpvClosed(); });
@@ -167,11 +191,12 @@ function createWindow() {
   mainWin.maximize();
   mainWin.loadFile(path.join(__dirname, "renderer", "index.html"));
   mainWin.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
-  mainWin.on("closed", () => { stopMpv(); mainWin = null; });
+  mainWin.on("closed", () => { crashLog("Fenêtre principale fermée"); stopMpv("(fenêtre fermée)"); mainWin = null; });
+  mainWin.webContents.on("unresponsive", () => crashLog("INTERFACE ne répond plus"));
 }
 
 app.whenReady().then(() => {
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
-app.on("window-all-closed", () => { stopMpv(); if (process.platform !== "darwin") app.quit(); });
+app.on("window-all-closed", () => { stopMpv("(appli fermée)"); if (process.platform !== "darwin") app.quit(); });

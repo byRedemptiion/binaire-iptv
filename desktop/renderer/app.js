@@ -56,6 +56,9 @@ const allCache = {}; // "subId:kind" -> tous les éléments (pour la recherche g
 const STB_UA_PLAYER = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3";
 let mpvOk = false;
 if (window.binaire && window.binaire.mpvAvailable) window.binaire.mpvAvailable().then((v) => { mpvOk = v; });
+// Erreurs de l'interface -> journal de plantage.
+window.addEventListener("error", (e) => { try { window.binaire && window.binaire.log && window.binaire.log("erreur : " + e.message + " @" + e.filename + ":" + e.lineno); } catch (x) {} });
+window.addEventListener("unhandledrejection", (e) => { try { window.binaire && window.binaire.log && window.binaire.log("promesse : " + (e.reason && e.reason.stack || e.reason)); } catch (x) {} });
 let mpvCtx = null; // film/épisode en cours dans mpv (pour la reprise)
 if (window.binaire && window.binaire.onMpvClosed) window.binaire.onMpvClosed((d) => {
   const c = mpvCtx; mpvCtx = null;
