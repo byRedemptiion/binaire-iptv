@@ -149,7 +149,10 @@ ipcMain.handle("mpv-play", (_e, opts) => {
     args.push("--cache-secs=20", "--demuxer-max-bytes=192MiB", "--demuxer-readahead-secs=20");
   } else {
     // Films / séries (gros fichiers 4K) : gros tampon pour absorber les à-coups réseau.
-    args.push("--cache-secs=300", "--demuxer-max-bytes=512MiB", "--demuxer-max-back-bytes=128MiB", "--demuxer-readahead-secs=120");
+    args.push("--cache-secs=300", "--demuxer-max-bytes=512MiB", "--demuxer-max-back-bytes=128MiB", "--demuxer-readahead-secs=120",
+      // Pré-chargement au démarrage + après une coupure, on attend 10 s d'avance avant de repartir
+      // (au lieu de 1 s) : moins de micro-coupures quand le serveur peine à suivre (4K lourdes).
+      "--cache-pause-initial=yes", "--cache-pause-wait=10");
   }
   if (opts && opts.userAgent) args.push("--user-agent=" + opts.userAgent);
   if (opts && opts.referer) args.push("--referrer=" + opts.referer);
