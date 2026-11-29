@@ -87,6 +87,44 @@ $("go").onclick = async () => {
   v.addEventListener("error", () => ko("Safari n'a pas pu lire le flux (souvent : redirection vers une adresse en http)."));
   v.play().catch(() => {});
   setTimeout(() => ko("Aucune image au bout de 20 s."), 20000);
+
+  // 4) Diagnostic : où mène le lien vidéo, et que contient la liste de lecture ?
+  const s4 = step("4. Diagnostic du flux…", "wait");
+  try {
+    const r = await fetch(url, { redirect: "follow" });
+    const txt = await r.text();
+    const lines = txt.split("\n").filter((l) => l.trim()).slice(0, 8).join("\n");
+    const httpInside = /^http:\/\//m.test(txt);
+    s4.className = "step " + (httpInside ? "ko" : "ok");
+    s4.textContent = "4. Diagnostic : réponse " + r.status + (r.redirected ? " (après redirection)" : "")
+      + (httpInside ? " — la liste contient des adresses en http ❌" : "");
+    const sm = document.createElement("small");
+    sm.textContent = "Adresse finale : " + r.url.replace(/(username=|\/live\/)[^/&]+\/[^/&]+/, "$1***/***") + "\n" + lines.replace(new RegExp(u + "|" + p, "g"), "***");
+    sm.style.whiteSpace = "pre-wrap";
+    s4.appendChild(sm);
+  } catch (e) {
+    s4.className = "step ko";
+    s4.textContent = "4. Diagnostic : le lien vidéo redirige vers une adresse non sécurisée (http) ❌";
+    const sm = document.createElement("small"); sm.textContent = "(" + e.message + ")"; s4.appendChild(sm);
+  }
+
+  // 5) Essai d'un film (VOD) en mp4
+  const s5 = step("5. Essai d'un film…", "wait");
+  try {
+    const r = await fetch(`${base}/player_api.php?username=${u}&password=${p}&action=get_vod_streams`);
+    const vods = await r.json();
+    const m = vods.find((x) => /mp4|m3u8/i.test(x.container_extension || "")) || vods[0];
+    const vurl = `${base}/movie/${u}/${p}/${m.stream_id}.${m.container_extension || "mp4"}`;
+    const v2 = document.createElement("video"); v2.controls = true; v2.playsInline = true; v2.muted = true; v2.src = vurl;
+    v2.style.cssText = "width:100%;margin-top:10px;border-radius:12px;background:#000";
+    out.appendChild(v2);
+    let d5 = false;
+    const fin = (good, why) => { if (d5) return; d5 = true; s5.className = "step " + (good ? "ok" : "ko"); s5.textContent = "5. Film « " + m.name + " » (" + (m.container_extension || "?") + ") : " + (good ? "OK ✅" : "échec ❌"); if (why) { const sm = document.createElement("small"); sm.textContent = why; s5.appendChild(sm); } };
+    v2.addEventListener("loadeddata", () => fin(true));
+    v2.addEventListener("error", () => fin(false, "Format ou adresse refusés par Safari."));
+    v2.play().catch(() => {});
+    setTimeout(() => fin(false, "Rien au bout de 20 s."), 20000);
+  } catch (e) { s5.className = "step ko"; s5.textContent = "5. Film : échec ❌ (" + e.message + ")"; }
 };
 </script>
 </body>
