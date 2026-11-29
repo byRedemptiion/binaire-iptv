@@ -200,6 +200,8 @@ async function loadAccount() {
     profiles = pSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   } catch (err) { subs = []; profiles = []; }
   if (!profiles.length) profiles = [{ id: "p1", name: "Moi", color: 0 }];
+  // Même ordre que sur la TV (champ pos synchronisé).
+  profiles.sort((a, b) => (a.pos ?? 1e9) - (b.pos ?? 1e9));
   // Choix du profil
   if (profiles.length === 1) { setProfile(profiles[0]); return afterProfile(); }
   renderWho();
@@ -212,12 +214,18 @@ function renderWho() {
   for (const p of profiles) {
     const el = document.createElement("div"); el.className = "prof";
     const color = ACCENTS[(+p.color) || 0] || ACCENTS[0];
-    el.innerHTML = `<div class="av" style="background:${color}">${esc((p.name || "?").trim().charAt(0).toUpperCase())}</div><div class="nm">${esc(p.name || "Profil")}</div>`;
+    const face = p.avatar
+      ? `<div class="av pic"><img src="avatars/${esc(p.avatar)}" alt="" onerror="this.parentNode.textContent='${esc((p.name || "?").trim().charAt(0).toUpperCase())}';this.parentNode.style.background='${color}'"></div>`
+      : `<div class="av" style="background:${color}">${esc((p.name || "?").trim().charAt(0).toUpperCase())}</div>`;
+    el.innerHTML = `${face}<div class="nm">${esc(p.name || "Profil")}</div>${p.kid ? '<div class="kid">Profil Enfant</div>' : ""}`;
     el.onclick = () => { setProfile(p); afterProfile(); };
     box.appendChild(el);
   }
 }
-function setProfile(p) { profile = p; const saved = localStorage.getItem("accent:" + p.id); if (saved) document.documentElement.style.setProperty("--accent", saved); else setAccent(p.color); $("profName").textContent = p.name || "Moi"; }
+function setProfile(p) { profile = p; const saved = localStorage.getItem("accent:" + p.id); if (saved) document.documentElement.style.setProperty("--accent", saved); else setAccent(p.color); $("profName").textContent = p.name || "Moi";
+  const dot = document.querySelector("#profChip .dot");
+  if (dot) dot.innerHTML = p.avatar ? `<img src="avatars/${esc(p.avatar)}" alt="">` : "";
+  if (dot) dot.classList.toggle("pic", !!p.avatar); }
 
 function afterProfile() {
   // Abonnement : dernier utilisé ou le premier
