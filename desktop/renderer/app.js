@@ -2,8 +2,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
   createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { KIND, makeProvider, subTypeLabel } from "./providers.js";
+import { AVATARS } from "./avatars-list.js";
 
 const fb = initializeApp({
   apiKey: "AIzaSyD4AGPutgrGhmttoeeVuHhJQs8rzqJuQac",
@@ -55,7 +56,11 @@ const allCache = {}; // "subId:kind" -> tous les éléments (pour la recherche g
 const STB_UA_PLAYER = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3";
 let mpvOk = false;
 if (window.binaire && window.binaire.mpvAvailable) window.binaire.mpvAvailable().then((v) => { mpvOk = v; });
-if (window.binaire && window.binaire.onMpvClosed) window.binaire.onMpvClosed(() => { /* mpv fermé : l'interface réapparaît */ });
+let mpvCtx = null; // film/épisode en cours dans mpv (pour la reprise)
+if (window.binaire && window.binaire.onMpvClosed) window.binaire.onMpvClosed((d) => {
+  const c = mpvCtx; mpvCtx = null;
+  if (c && d && d.dur > 0 && d.pos > 10) saveResumeEntry(Object.assign({}, c, { pos: Math.round(d.pos * 1000), dur: Math.round(d.dur * 1000) }));
+});
 function useMpv() { return mpvOk && localStorage.getItem("mpv") !== "0"; }
 function stalkerExtras() {
   if (!sub || !(sub.server || "").startsWith("stalker:")) return {};
@@ -174,7 +179,7 @@ function startLocal() {
   let ls; try { ls = JSON.parse(localStorage.getItem("localSub") || "null"); } catch (e) { ls = null; }
   if (!ls) return show("login");
   uid = null; subs = [ls]; profiles = [{ id: "p1", name: "Moi", color: 0 }];
-  setProfile(profiles[0]); afterProfile();
+  enterProfile(profiles[0]);
 }
 
 $("logout").onclick = () => { stopPlayback(); localStorage.removeItem("useLocal"); if (auth.currentUser) signOut(auth); else show("login"); };
@@ -203,24 +208,50 @@ async function loadAccount() {
   // Même ordre que sur la TV (champ pos synchronisé).
   profiles.sort((a, b) => (a.pos ?? 1e9) - (b.pos ?? 1e9));
   // Choix du profil
-  if (profiles.length === 1) { setProfile(profiles[0]); return afterProfile(); }
+  if (profiles.length === 1) return selectProfile(profiles[0]);
   renderWho();
 }
 
 // ---------- Qui regarde ----------
+let manageMode = false;
+function faceHtml(p, cls = "av") {
+  const color = ACCENTS[(+p.color) || 0] || ACCENTS[0];
+  const letter = esc((p.name || "?").trim().charAt(0).toUpperCase());
+  return p.avatar
+    ? `<div class="${cls} pic"><img src="avatars/${esc(p.avatar)}" alt="" onerror="this.parentNode.textContent='${letter}';this.parentNode.style.background='${color}'"></div>`
+    : `<div class="${cls}" style="background:${color}">${letter}</div>`;
+}
 function renderWho() {
   show("who");
+  $("whoTitle").textContent = manageMode ? "Gérer les profils" : "Qui regarde ?";
+  $("whoManage").textContent = manageMode ? "Terminé" : "Gérer les profils";
+  $("whoManage").classList.toggle("hidden", !uid);
   const box = $("profList"); box.innerHTML = "";
   for (const p of profiles) {
-    const el = document.createElement("div"); el.className = "prof";
-    const color = ACCENTS[(+p.color) || 0] || ACCENTS[0];
-    const face = p.avatar
-      ? `<div class="av pic"><img src="avatars/${esc(p.avatar)}" alt="" onerror="this.parentNode.textContent='${esc((p.name || "?").trim().charAt(0).toUpperCase())}';this.parentNode.style.background='${color}'"></div>`
-      : `<div class="av" style="background:${color}">${esc((p.name || "?").trim().charAt(0).toUpperCase())}</div>`;
-    el.innerHTML = `${face}<div class="nm">${esc(p.name || "Profil")}</div>${p.kid ? '<div class="kid">Profil Enfant</div>' : ""}`;
-    el.onclick = () => { setProfile(p); afterProfile(); };
+    const el = document.createElement("div"); el.className = "prof" + (manageMode ? " edit" : "");
+    el.innerHTML = `${faceHtml(p)}<div class="nm">${esc(p.name || "Profil")}${p.pin ? ' <span class="lock" title="Protégé par un code">🔒</span>' : ""}</div>${p.kid ? '<div class="kid">Profil Enfant</div>' : ""}`;
+    el.onclick = () => (manageMode ? openProfileEditor(p) : selectProfile(p));
     box.appendChild(el);
   }
+  if (uid && profiles.length < 8) {
+    const add = document.createElement("div"); add.className = "prof";
+    add.innerHTML = '<div class="av add">+</div><div class="nm">Ajouter</div>';
+    add.onclick = () => openProfileEditor(null);
+    box.appendChild(add);
+  }
+}
+$("whoManage").onclick = () => { manageMode = !manageMode; renderWho(); };
+
+// Ouvre un profil : code demandé s'il est protégé (comme sur la TV).
+function selectProfile(p) {
+  if (p.pin) return askPin(`Code de « ${p.name || "Profil"} »`, String(p.pin), () => enterProfile(p));
+  enterProfile(p);
+}
+async function enterProfile(p) {
+  manageMode = false;
+  setProfile(p);
+  await loadProfileData();
+  afterProfile();
 }
 function setProfile(p) { profile = p; const saved = localStorage.getItem("accent:" + p.id); if (saved) document.documentElement.style.setProperty("--accent", saved); else setAccent(p.color); $("profName").textContent = p.name || "Moi";
   const dot = document.querySelector("#profChip .dot");
@@ -248,9 +279,114 @@ function fillSubPickers() {
 $("subPick").onchange = (e) => switchSub(e.target.value);
 $("setSub").onchange = (e) => { switchSub(e.target.value); $("subPick").value = e.target.value; };
 function switchSub(id) { sub = subs.find((s) => s.id === id); if (sub) localStorage.setItem("lastSub", sub.id); openProvider(); toast("Abonnement : " + (sub?.name || "")); }
-$("setProf").onchange = (e) => { const p = profiles.find((x) => x.id === e.target.value); if (p) { setProfile(p); } };
+$("setProf").onchange = (e) => { const p = profiles.find((x) => x.id === e.target.value); if (p && p.id !== profile?.id) selectProfile(p); };
 
 function openProvider() { prov = sub ? makeProvider(sub) : null; for (const k in allCache) delete allCache[k]; }
+
+// ---------- Fenêtre modale (code, édition de profil) ----------
+function openModal(html) { $("mbox").innerHTML = html; $("modal").classList.remove("hidden"); }
+function closeModal() { $("modal").classList.add("hidden"); $("mbox").innerHTML = ""; }
+$("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
+
+function askPin(title, expected, onOk) {
+  openModal(`<div class="mtitle">${esc(title)}</div>
+    <input id="pinIn" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    <div class="msg err" id="pinMsg"></div>
+    <div class="mrow"><button class="sec" id="pinCancel">Annuler</button><button id="pinOk">Valider</button></div>`);
+  const inp = $("pinIn"); inp.focus();
+  const check = () => {
+    if (inp.value === expected) { closeModal(); onOk(); }
+    else { $("pinMsg").textContent = "Code incorrect"; inp.value = ""; inp.focus(); $("mbox").classList.remove("shake"); void $("mbox").offsetWidth; $("mbox").classList.add("shake"); }
+  };
+  $("pinOk").onclick = check;
+  $("pinCancel").onclick = closeModal;
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); if (e.key === "Escape") closeModal(); });
+  inp.addEventListener("input", () => { inp.value = inp.value.replace(/\D/g, ""); if (inp.value.length === 4) check(); });
+}
+
+const profRef = (id) => doc(db, "users", uid, "profiles", id);
+async function saveProfilesOrder() {
+  const now = Date.now();
+  await Promise.all(profiles.map((p, i) => { p.pos = i; return setDoc(profRef(p.id), { pos: i, updatedAt: now }, { merge: true }); }));
+}
+
+function openProfileEditor(p) {
+  const isNew = !p;
+  const draft = isNew ? { name: "", color: profiles.length % ACCENTS.length, kid: false, pin: "", avatar: "" } : Object.assign({}, p);
+  const cats = Object.keys(AVATARS);
+  let cat = cats[0];
+  const keep = () => { draft.name = $("edName").value; if ($("edPin")) draft._pin = $("edPin").value; };
+  const render = () => {
+    const idx = isNew ? -1 : profiles.findIndex((x) => x.id === p.id);
+    openModal(`<div class="mtitle">${isNew ? "Nouveau profil" : "Modifier le profil"}</div>
+      <div class="edtop">${faceHtml(draft, "av big")}
+        <div class="edfields">
+          <label class="lead">Nom</label><input id="edName" maxlength="20" value="${esc(draft.name).replace(/"/g, "&quot;")}" placeholder="Prénom ou pseudo">
+          <label class="lead">Couleur</label><div class="swatches" id="edColors"></div>
+        </div></div>
+      <label class="lead">Avatar</label>
+      <div class="avcats" id="edCats"></div>
+      <div class="avgrid" id="edGrid"></div>
+      <label class="chk"><input type="checkbox" id="edKid" ${draft.kid ? "checked" : ""}> Profil Enfant (masque les contenus adultes)</label>
+      <label class="lead">Code à 4 chiffres</label>
+      <div class="mrow left">${draft.pin
+        ? '<span class="muted">🔒 Ce profil est protégé.</span><button class="sec" id="edPinOff">Retirer le code</button>'
+        : `<input id="edPin" class="pin small" type="password" inputmode="numeric" maxlength="4" placeholder="Facultatif" value="${esc(draft._pin || "")}">`}</div>
+      ${isNew ? "" : `<div class="mrow left"><button class="sec" id="edLeft" ${idx <= 0 ? "disabled" : ""}>◀ Déplacer</button><button class="sec" id="edRight" ${idx >= profiles.length - 1 ? "disabled" : ""}>Déplacer ▶</button></div>`}
+      <div class="msg err" id="edMsg"></div>
+      <div class="mrow">${isNew || profiles.length <= 1 ? "" : '<button class="ghost danger" id="edDel">Supprimer</button>'}<div class="sp"></div><button class="sec" id="edCancel">Annuler</button><button id="edSave">Enregistrer</button></div>`);
+    const sw = $("edColors");
+    ACCENTS.forEach((c, i) => { const d = document.createElement("div"); d.className = "swatch" + ((+draft.color || 0) === i ? " on" : ""); d.style.background = c; d.onclick = () => { keep(); draft.color = i; render(); }; sw.appendChild(d); });
+    const cb = $("edCats");
+    const none = document.createElement("button"); none.className = "sec chipbtn" + (!draft.avatar ? " on" : ""); none.textContent = "Initiale"; none.onclick = () => { keep(); draft.avatar = ""; render(); }; cb.appendChild(none);
+    for (const c of cats) { const b = document.createElement("button"); b.className = "sec chipbtn" + (c === cat ? " on" : ""); b.textContent = c; b.onclick = () => { keep(); cat = c; render(); }; cb.appendChild(b); }
+    const g = $("edGrid");
+    for (const a of AVATARS[cat]) { const im = document.createElement("img"); im.src = "avatars/" + a; im.className = draft.avatar === a ? "on" : ""; im.loading = "lazy"; im.onclick = () => { keep(); draft.avatar = a; render(); }; g.appendChild(im); }
+    $("edKid").onchange = () => { draft.kid = $("edKid").checked; };
+    if ($("edPinOff")) $("edPinOff").onclick = () => { keep(); draft.pin = ""; render(); };
+    if ($("edPin")) $("edPin").oninput = () => { $("edPin").value = $("edPin").value.replace(/\D/g, ""); };
+    const move = async (d) => {
+      const i = profiles.findIndex((x) => x.id === p.id), j = i + d;
+      if (j < 0 || j >= profiles.length) return;
+      [profiles[i], profiles[j]] = [profiles[j], profiles[i]];
+      try { await saveProfilesOrder(); } catch (e) { return toast("Impossible d'enregistrer l'ordre"); }
+      render(); renderWho();
+    };
+    if ($("edLeft")) $("edLeft").onclick = () => move(-1);
+    if ($("edRight")) $("edRight").onclick = () => move(1);
+    $("edCancel").onclick = closeModal;
+    if ($("edDel")) $("edDel").onclick = async () => {
+      if (!confirm(`Supprimer le profil « ${p.name} » sur tous tes appareils ? Ses favoris et reprises seront effacés.`)) return;
+      try { await deleteDoc(profRef(p.id)); } catch (e) { return toast("Suppression impossible"); }
+      profiles = profiles.filter((x) => x.id !== p.id);
+      await saveProfilesOrder().catch(() => {});
+      if (profile?.id === p.id) profile = null;
+      closeModal(); renderWho();
+    };
+    $("edSave").onclick = async () => {
+      const name = $("edName").value.trim();
+      if (!name) { $("edMsg").textContent = "Donne un nom au profil."; return; }
+      let pin = draft.pin || "";
+      if ($("edPin")) { const v = $("edPin").value; if (v && v.length !== 4) { $("edMsg").textContent = "Le code doit faire 4 chiffres."; return; } if (v) pin = v; }
+      const fields = { name, color: +draft.color || 0, kid: !!$("edKid").checked, pin, avatar: draft.avatar || "", updatedAt: Date.now() };
+      $("edSave").disabled = true;
+      try {
+        if (isNew) {
+          const id = "p" + Date.now().toString(36);
+          const np = Object.assign({ id, pos: profiles.length, prefs: "{}", watch: "{}" }, fields);
+          await setDoc(profRef(id), np);
+          profiles.push(np);
+        } else {
+          await setDoc(profRef(p.id), fields, { merge: true });
+          Object.assign(p, fields);
+          if (profile?.id === p.id) setProfile(p);
+        }
+      } catch (e) { $("edSave").disabled = false; $("edMsg").textContent = "Enregistrement impossible. Vérifie ta connexion."; return; }
+      closeModal(); renderWho(); toast("Profil enregistré — il arrive sur tes autres appareils");
+    };
+  };
+  render();
+}
 
 // ---------- Accueil ----------
 document.querySelectorAll(".tile[data-kind]").forEach((t) => t.onclick = () => openBrowse(t.dataset.kind));
@@ -283,7 +419,7 @@ function openSettings() {
   $("cfgClean").checked = cfg.clean; $("cfgMerge").checked = cfg.merge; $("cfgAdult").checked = cfg.adult;
   const saveCfg = () => setCfg({ clean: $("cfgClean").checked, merge: $("cfgMerge").checked, adult: $("cfgAdult").checked });
   $("cfgClean").onchange = saveCfg; $("cfgMerge").onchange = saveCfg; $("cfgAdult").onchange = saveCfg;
-  $("setInfo").textContent = sub ? `${subTypeLabel(sub)} · profil ${profile?.name || ""}. Favoris et reprises sur ce PC (synchro à venir).` : "Aucun abonnement.";
+  $("setInfo").textContent = sub ? `${subTypeLabel(sub)} · profil ${profile?.name || ""}. ` + (uid ? "Favoris, Ma liste et reprises synchronisés avec ton compte (TV, téléphone, PC)." : "Favoris et reprises enregistrés sur ce PC.") : "Aucun abonnement.";
   show("settings");
 }
 $("setFavs").onclick = () => { curKind = "fav"; openBrowse("fav"); };
@@ -300,7 +436,7 @@ async function openBrowse(kind) {
   if (kind === "fav") return renderFavorites();
   try {
     let cats = await prov.categories(kind);
-    if (getCfg().adult) cats = cats.filter((c) => !isAdultName(c.name));
+    if (getCfg().adult || profile?.kid) cats = cats.filter((c) => !isAdultName(c.name));
     const head = [{ id: "__fav", name: "★ Favoris" }];
     if (kind === KIND.MOVIE || kind === KIND.SERIES) head.unshift({ id: "__resume", name: "▶ En cours" });
     const rows = [...head, ...cats];
@@ -355,7 +491,7 @@ $("search").oninput = () => {
     let all;
     try { all = await ensureAll(curKind); } catch (e) { all = curItems; }
     if (seq !== searchSeq) return; // une frappe plus récente a pris le relais
-    const res = all.filter((i) => (i.name || "").toLowerCase().includes(q))
+    const res = all.filter((i) => (i.name || "").toLowerCase().includes(q) && !(profile?.kid && isAdultName(i.name)))
       .sort((a, b) => (a.name || "").toLowerCase().startsWith(q) === (b.name || "").toLowerCase().startsWith(q) ? 0 : ((a.name || "").toLowerCase().startsWith(q) ? -1 : 1));
     if (!res.length) { $("content").className = "content"; $("content").innerHTML = `<div class="empty">Rien trouvé pour « ${esc($("search").value.trim())} ».</div>`; return; }
     renderItems(curKind, res.slice(0, 300));
@@ -381,8 +517,9 @@ function makePoster(kind, it) {
   const c = document.createElement("div"); c.className = "poster";
   const bg = it.icon ? `style="background-image:url('${esc(it.icon)}')"` : "";
   c.innerHTML = `<div class="ph" ${bg}>${it.icon ? "" : esc(it.name)}</div><div class="star ${isFav(it) ? "on" : ""}">★</div><div class="cap">${esc(it.name)}</div>`;
-  c.querySelector(".ph").onclick = () => (kind === KIND.MOVIE ? playMovie(it) : openSeries(it));
-  c.querySelector(".cap").onclick = () => (kind === KIND.MOVIE ? playMovie(it) : openSeries(it));
+  const open = () => { const k = it.kind || kind; if (k === KIND.LIVE) playLive(it); else if (k === KIND.SERIES) openSeries(it); else playMovie(it); };
+  c.querySelector(".ph").onclick = open;
+  c.querySelector(".cap").onclick = open;
   c.querySelector(".star").onclick = (e) => { e.stopPropagation(); toggleFav(it); c.querySelector(".star").classList.toggle("on"); };
   return c;
 }
@@ -426,60 +563,165 @@ function renderItems(kind, items) {
   }
 }
 
-// ---------- Favoris (locaux par profil) ----------
-function favKey() { return "favs:" + (profile?.id || "p1"); }
-function favList() { try { return JSON.parse(localStorage.getItem(favKey()) || "[]"); } catch (e) { return []; } }
-function favId(it) { return `${sub?.id}|${it.kind}|${it.id}`; }
-function isFav(it) { return favList().some((f) => f._k === favId(it)); }
-function toggleFav(it) {
-  const l = favList(); const k = favId(it); const i = l.findIndex((f) => f._k === k);
-  if (i >= 0) l.splice(i, 1); else l.push({ _k: k, subId: sub?.id, kind: it.kind, id: it.id, name: it.name, icon: it.icon, ext: it.ext });
-  localStorage.setItem(favKey(), JSON.stringify(l));
-}
-function renderFavorites(kind) {
-  const all = favList().filter((f) => f.subId === sub?.id && (!kind || kind === "fav" || f.kind === kind));
-  curItems = all;
-  if (!all.length) { $("content").className = "content"; $("content").innerHTML = '<div class="empty">Aucun favori ici. Touche l\'étoile ★ sur une chaîne, un film ou une série.</div>'; return; }
-  // Regroupe : live en liste, le reste en grille → on affiche selon le kind dominant
-  renderItems(all.every((x) => x.kind === KIND.LIVE) ? KIND.LIVE : KIND.MOVIE, all);
+// ---------- Données du profil : même format que la TV, synchronisées avec le compte ----------
+// prefs.fav = chaînes favorites (ids) · watch.mylist = "MOVIE:id"/"SERIES:id" · watch.resumes = reprises · watch.watched = épisodes vus
+let pdata = { prefs: {}, watch: {} };
+const parseDump = (x) => { try { const o = JSON.parse(x || "{}"); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; } };
+const sortDump = (o) => { const r = {}; for (const k of Object.keys(o).sort()) r[k] = o[k]; return JSON.stringify(r); };
+const dSet = (o, k) => new Set((o[k] && o[k].t === "set" && Array.isArray(o[k].v)) ? o[k].v.map(String) : []);
+const dPutSet = (o, k, set) => { o[k] = { t: "set", v: [...set].map(String).sort() }; };
+const dStr = (o, k) => (o[k] && o[k].t === "s") ? o[k].v : null;
+const dPutStr = (o, k, v) => { o[k] = { t: "s", v }; };
+const localDataKey = () => "pdata:" + (profile?.id || "p1");
+
+async function loadProfileData() {
+  pdata = { prefs: {}, watch: {} };
+  if (uid && profile) {
+    try {
+      const snap = await getDoc(doc(db, "users", uid, "profiles", profile.id));
+      if (snap.exists()) { const d = snap.data(); pdata = { prefs: parseDump(d.prefs), watch: parseDump(d.watch) }; }
+    } catch (e) {}
+  } else {
+    try { pdata = JSON.parse(localStorage.getItem(localDataKey()) || "null") || pdata; } catch (e) {}
+  }
+  migrateLocalOnce();
 }
 
-// ---------- Reprise « En cours » (locale par profil) ----------
-function resKey() { return "res:" + (profile?.id || "p1"); }
-function resList() { try { return JSON.parse(localStorage.getItem(resKey()) || "[]"); } catch (e) { return []; } }
-function resId(kind, id) { return `${sub?.id}|${kind}|${id}`; }
-function resUpsert(e) {
-  const l = resList().filter((x) => x._k !== resId(e.kind, e.id));
-  l.unshift({ _k: resId(e.kind, e.id), subId: sub?.id, kind: e.kind, id: e.id, name: e.name, icon: e.icon, ext: e.ext, seriesName: e.seriesName || "", ts: Date.now() });
-  localStorage.setItem(resKey(), JSON.stringify(l.slice(0, 60)));
+// Applique la modification tout de suite, puis dans le compte sur la version la plus récente
+// (relue juste avant) : on ne réécrase pas ce que la TV vient d'enregistrer.
+let mutQueue = Promise.resolve();
+function mutateData(op) {
+  op(pdata.prefs, pdata.watch);
+  if (!uid || !profile) { try { localStorage.setItem(localDataKey(), JSON.stringify(pdata)); } catch (e) {} return Promise.resolve(); }
+  const pid = profile.id, prof = profile;
+  // Une écriture après l'autre : deux modifications rapprochées ne s'écrasent pas.
+  mutQueue = mutQueue.then(() => writeData(op, pid, prof)).catch(() => {});
+  return mutQueue;
 }
-function resRemove(kind, id) {
-  localStorage.setItem(resKey(), JSON.stringify(resList().filter((x) => x._k !== resId(kind, id))));
-  localStorage.removeItem(resumeKey(kind, id)); // position enregistrée
+async function writeData(op, pid, prof) {
+  try {
+    const ref = doc(db, "users", uid, "profiles", pid);
+    const snap = await getDoc(ref);
+    const d = snap.exists() ? snap.data() : {};
+    const prefs = parseDump(d.prefs), watch = parseDump(d.watch);
+    op(prefs, watch);
+    if (profile && profile.id === pid) pdata = { prefs, watch }; // profil toujours affiché
+    const out = { prefs: sortDump(prefs), watch: sortDump(watch), updatedAt: Date.now() };
+    if (!snap.exists()) Object.assign(out, { name: prof.name || "Moi", color: +prof.color || 0, kid: !!prof.kid, pin: "", avatar: prof.avatar || "", pos: 0 });
+    await setDoc(ref, out, { merge: true });
+  } catch (e) { toast("Synchro impossible pour l'instant"); }
+}
+
+// Nom/affiche gardés sur ce PC pour afficher vite les favoris.
+function rememberMeta(it) { try { localStorage.setItem(`meta:${it.kind}:${it.id}`, JSON.stringify({ id: String(it.id), name: it.name, icon: it.icon || null, ext: it.ext || null })); } catch (e) {} }
+function metaOf(kind, id) { try { return JSON.parse(localStorage.getItem(`meta:${kind}:${id}`) || "null"); } catch (e) { return null; } }
+
+// Anciens favoris du PC (avant la synchro) : versés une fois dans le compte.
+function migrateLocalOnce() {
+  const pid = profile?.id || "p1", flag = "migrated:" + pid;
+  if (localStorage.getItem(flag)) return;
+  localStorage.setItem(flag, "1");
+  let favs = []; try { favs = JSON.parse(localStorage.getItem("favs:" + pid) || "[]"); } catch (e) {}
+  if (!favs.length) return;
+  favs.forEach((f) => rememberMeta(f));
+  mutateData((prefs, watch) => {
+    const fav = dSet(prefs, "fav"), ml = dSet(watch, "mylist");
+    for (const f of favs) { if (f.kind === KIND.LIVE) fav.add(String(f.id)); else ml.add((f.kind === KIND.MOVIE ? "MOVIE:" : "SERIES:") + f.id); }
+    dPutSet(prefs, "fav", fav); dPutSet(watch, "mylist", ml);
+  });
+}
+
+// ---------- Favoris / Ma liste ----------
+function favTarget(it) {
+  return it.kind === KIND.LIVE ? ["prefs", "fav", String(it.id)] : ["watch", "mylist", (it.kind === KIND.MOVIE ? "MOVIE:" : "SERIES:") + it.id];
+}
+function isFav(it) { const [w, k, v] = favTarget(it); return dSet(pdata[w], k).has(v); }
+function toggleFav(it) {
+  const [w, k, v] = favTarget(it);
+  const add = !dSet(pdata[w], k).has(v);
+  rememberMeta(it);
+  mutateData((prefs, watch) => { const o = w === "prefs" ? prefs : watch; const st = dSet(o, k); if (add) st.add(v); else st.delete(v); dPutSet(o, k, st); });
+  toast(add ? "Ajouté aux favoris" : "Retiré des favoris");
+  return add;
+}
+async function renderFavorites(kind) {
+  const want = (!kind || kind === "fav") ? [KIND.LIVE, KIND.MOVIE, KIND.SERIES] : [kind];
+  const box = $("content");
+  const ids = { [KIND.LIVE]: [...dSet(pdata.prefs, "fav")], [KIND.MOVIE]: [], [KIND.SERIES]: [] };
+  for (const x of dSet(pdata.watch, "mylist")) {
+    const i = x.indexOf(":"); const t = x.slice(0, i), id = x.slice(i + 1);
+    if (t === "MOVIE") ids[KIND.MOVIE].push(id); else if (t === "SERIES") ids[KIND.SERIES].push(id);
+  }
+  const items = [];
+  for (const k of want) {
+    if (!ids[k].length) continue;
+    let byId = null;
+    if (prov && ids[k].some((id) => !metaOf(k, id))) {
+      box.className = "content"; box.innerHTML = '<div class="spin">Chargement des favoris…</div>';
+      try { byId = new Map((await ensureAll(k)).map((i) => [String(i.id), i])); } catch (e) {}
+    }
+    for (const id of ids[k]) {
+      const m = (byId && byId.get(String(id))) || metaOf(k, id);
+      if (!m) continue;
+      const it = Object.assign({}, m, { kind: k, id: String(id) });
+      if (byId) rememberMeta(it);
+      items.push(it);
+    }
+  }
+  curItems = items;
+  if (!items.length) { box.className = "content"; box.innerHTML = '<div class="empty">Aucun favori ici. Touche l\'étoile ★ sur une chaîne, un film ou une série.</div>'; return; }
+  renderItems(items.every((x) => x.kind === KIND.LIVE) ? KIND.LIVE : KIND.MOVIE, items);
+}
+
+// ---------- Reprises « En cours » (format TV, partagées entre appareils) ----------
+function resumes() { try { const a = JSON.parse(dStr(pdata.watch, "resumes") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+const isFinished = (r) => r.dur > 0 && r.pos >= r.dur * 0.95;
+function startOf(key) { const r = resumes().find((x) => x.key === key); return (r && !isFinished(r) && r.pos > 5000) ? r.pos / 1000 : 0; }
+function saveResumeEntry(e) {
+  mutateData((prefs, watch) => {
+    let list; try { list = JSON.parse(dStr(watch, "resumes") || "[]"); } catch (x) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter((r) => r.key !== e.key);
+    if (e.kind === "episode") list = list.filter((r) => !(r.kind === "episode" && r.contentId === e.contentId));
+    list.unshift(Object.assign({}, e, { updated: Date.now() }));
+    dPutStr(watch, "resumes", JSON.stringify(list.slice(0, 60)));
+    if (e.kind === "episode" && e.episodeId && isFinished(e)) { const w = dSet(watch, "watched"); w.add(String(e.episodeId)); dPutSet(watch, "watched", w); }
+  });
+}
+function removeResumeEntry(key) {
+  mutateData((prefs, watch) => {
+    let list; try { list = JSON.parse(dStr(watch, "resumes") || "[]"); } catch (x) { list = []; }
+    dPutStr(watch, "resumes", JSON.stringify((Array.isArray(list) ? list : []).filter((r) => r.key !== key)));
+  });
 }
 function renderResume(kind) {
-  const all = resList().filter((r) => r.subId === sub?.id && r.kind === kind);
+  const want = kind === KIND.MOVIE ? "movie" : "episode";
+  const all = resumes().filter((r) => r.kind === want && !isFinished(r));
   curItems = all;
   const box = $("content");
-  if (!all.length) { box.className = "content"; box.innerHTML = '<div class="empty">Aucun film en cours. Lance un film : il apparaîtra ici pour le reprendre.</div>'; return; }
+  if (renderObs) { renderObs.disconnect(); renderObs = null; }
+  if (!all.length) { box.className = "content"; box.innerHTML = `<div class="empty">Rien en cours. Lance ${want === "movie" ? "un film" : "un épisode"} : il apparaîtra ici, sur tous tes appareils.</div>`; return; }
   box.className = "content"; const g = document.createElement("div"); g.className = "grid"; box.innerHTML = ""; box.appendChild(g);
-  for (const it of all) {
+  for (const r of all) {
     const c = document.createElement("div"); c.className = "poster";
-    const bg = it.icon ? `style="background-image:url('${esc(it.icon)}')"` : "";
-    c.innerHTML = `<div class="ph" ${bg}>${it.icon ? "" : esc(it.name)}</div><div class="rm" title="Retirer de la reprise">✕</div><div class="cap">${esc(it.name)}</div>`;
-    c.querySelector(".ph").onclick = () => resumePlay(it);
-    c.querySelector(".cap").onclick = () => resumePlay(it);
+    const bg = r.image ? `style="background-image:url('${esc(r.image)}')"` : "";
+    const cap = r.kind === "episode" ? `${r.title} · S${r.season ?? "?"} É${r.episode ?? "?"}` : r.title;
+    const pct = r.dur > 0 ? Math.min(100, Math.round((r.pos / r.dur) * 100)) : 0;
+    c.innerHTML = `<div class="ph" ${bg}>${r.image ? "" : esc(r.title)}</div><div class="prog"><i style="width:${pct}%"></i></div><div class="rm" title="Retirer de la reprise">✕</div><div class="cap">${esc(cap)}</div>`;
+    c.querySelector(".ph").onclick = () => resumePlay(r);
+    c.querySelector(".cap").onclick = () => resumePlay(r);
     c.querySelector(".rm").onclick = (e) => {
       e.stopPropagation();
-      if (!confirm(`Enlever « ${it.name} » de ta liste en cours ?`)) return;
-      resRemove(it.kind, it.id); renderResume(kind);
+      if (!confirm(`Enlever « ${cap} » de ta liste en cours ?`)) return;
+      removeResumeEntry(r.key); renderResume(kind);
     };
     g.appendChild(c);
   }
 }
-function resumePlay(it) {
-  if (it.kind === KIND.MOVIE) playMovie({ id: it.id, name: it.name, icon: it.icon, ext: it.ext });
-  else playEpisode({ id: it.id, name: it.name, image: it.icon, ext: it.ext }, it.seriesName || "");
+function resumePlay(r) {
+  if (r.kind === "movie") playMovie({ kind: KIND.MOVIE, id: r.contentId, name: r.title, icon: r.image, ext: r.ext });
+  else playEpisode({ kind: KIND.SERIES, id: r.episodeId, name: `S${r.season ?? "?"} É${r.episode ?? "?"}`, ext: r.ext, number: r.episode },
+    r.title, { seriesId: r.contentId, image: r.image, season: r.season });
 }
 
 // ---------- Lecteur ----------
@@ -490,26 +732,34 @@ function stopPlayback() { try { if (player) { player.destroy(); player = null; }
 async function playLive(it) {
   try {
     const r = await prov.resolve(KIND.LIVE, it);
-    if (useMpv() && await tryMpv(Object.assign({ url: r.ts || r.hls, live: true }, stalkerExtras()))) return;
+    if (useMpv() && await tryMpv(Object.assign({ url: r.ts || r.hls, live: true }, stalkerExtras()))) { mpvCtx = null; return; }
     openPlayer(it.name); setPlayerMode(true); playMpegtsOrHls(r.ts, r.hls);
   } catch (err) { openPlayer(it.name); hint("Lecture impossible : " + err.message); }
 }
 async function playMovie(it) {
-  resUpsert({ kind: KIND.MOVIE, id: it.id, name: it.name, icon: it.icon, ext: it.ext });
+  const key = "movie:" + it.id;
+  const start = startOf(key);
+  rememberMeta(Object.assign({ kind: KIND.MOVIE }, it));
+  const meta = { key, kind: "movie", title: it.name, image: it.icon || null, contentId: String(it.id), episodeId: null, season: null, episode: null, ext: it.ext || null };
   try {
     const r = await prov.resolve(KIND.MOVIE, it);
-    const start = parseFloat(localStorage.getItem(resumeKey(KIND.MOVIE, it.id)) || "0");
-    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start }, stalkerExtras()))) return;
-    openPlayer(it.name); playVod(r.url, resumeKey(KIND.MOVIE, it.id));
+    const ctx = Object.assign({ url: r.url }, meta);
+    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start }, stalkerExtras()))) { mpvCtx = ctx; if (start) toast("Reprise où tu t'étais arrêté"); return; }
+    openPlayer(it.name); playVod(r.url, ctx, start);
   } catch (err) { openPlayer(it.name); hint("Lecture impossible : " + err.message); }
 }
-async function playEpisode(ep, seriesName) {
-  resUpsert({ kind: KIND.SERIES, id: ep.id, name: (seriesName ? seriesName + " · " : "") + ep.name, icon: ep.image, ext: ep.ext, seriesName });
+async function playEpisode(ep, seriesName, extra = {}) {
+  const key = "ep:" + ep.id;
+  const start = startOf(key);
+  const season = extra.season ?? ep.season ?? null;
+  const meta = { key, kind: "episode", title: seriesName || "", image: extra.image || seriesCtx?.icon || ep.image || null,
+    contentId: String(extra.seriesId ?? seriesCtx?.id ?? ""), episodeId: String(ep.id), season: season != null ? String(season) : null,
+    episode: ep.number != null ? String(ep.number) : null, ext: ep.ext || null };
   try {
     const r = await prov.resolve(KIND.SERIES, ep);
-    const start = parseFloat(localStorage.getItem(resumeKey(KIND.SERIES, ep.id)) || "0");
-    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start }, stalkerExtras()))) return;
-    openPlayer(`${seriesName} · ${ep.name}`); playVod(r.url, resumeKey(KIND.SERIES, ep.id));
+    const ctx = Object.assign({ url: r.url }, meta);
+    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start }, stalkerExtras()))) { mpvCtx = ctx; if (start) toast("Reprise où tu t'étais arrêté"); return; }
+    openPlayer(`${seriesName} · ${ep.name}`); playVod(r.url, ctx, start);
   } catch (err) { openPlayer(`${seriesName} · ${ep.name}`); hint("Lecture impossible : " + err.message); }
 }
 
@@ -533,22 +783,26 @@ function playHls(url) {
 }
 function stopPlaybackKeepPlayer() { try { if (player) { player.destroy(); player = null; } } catch (e) {} }
 
-// Reprise (locale) pour films/épisodes
-let resumeCtx = null;
-function resumeKey(kind, id) { return `resume:${sub?.id}|${profile?.id}|${kind}|${id}`; }
-function playVod(url, key) {
+// Reprise pour films/épisodes (lecteur intégré) : enregistrée dans le compte à la fermeture et toutes les minutes.
+let resumeCtx = null, lastResumeSave = 0;
+function playVod(url, ctx, saved) {
   stopPlaybackKeepPlayer();
   setPlayerMode(false);
-  const v = $("video"); resumeCtx = key;
+  const v = $("video"); resumeCtx = ctx; lastResumeSave = Date.now();
   if (url.toLowerCase().includes(".m3u8") && window.Hls && Hls.isSupported()) { player = new Hls(); player.loadSource(url); player.attachMedia(v); }
   else v.src = url;
-  const saved = parseFloat(localStorage.getItem(key) || "0");
   const onMeta = () => { if (saved > 5 && saved < (v.duration || 1e9) - 10) { v.currentTime = saved; toast("Reprise où tu t'étais arrêté"); } v.removeEventListener("loadedmetadata", onMeta); };
   v.addEventListener("loadedmetadata", onMeta);
   v.play().catch(() => {});
 }
-function saveResume() { if (resumeCtx) { const v = $("video"); if (v.currentTime > 5) localStorage.setItem(resumeCtx, String(v.currentTime)); } }
-$("video").addEventListener("timeupdate", () => { if (resumeCtx && Date.now() % 5000 < 300) saveResume(); });
+function saveResume() {
+  const v = $("video");
+  if (resumeCtx && v.currentTime > 10 && v.duration > 0 && isFinite(v.duration)) {
+    saveResumeEntry(Object.assign({}, resumeCtx, { pos: Math.round(v.currentTime * 1000), dur: Math.round(v.duration * 1000) }));
+    lastResumeSave = Date.now();
+  }
+}
+$("video").addEventListener("timeupdate", () => { if (resumeCtx && Date.now() - lastResumeSave > 60000) saveResume(); });
 
 // ---------- Détail série ----------
 let seriesCtx = null;
@@ -557,7 +811,7 @@ async function openSeries(it) {
   $("seriesOverlay").classList.remove("hidden");
   try {
     const info = await prov.seriesInfo(it.id);
-    seriesCtx = { name: it.name, info };
+    seriesCtx = { name: it.name, info, id: String(it.id), icon: it.icon || info.cover || null };
     if (!info.seasons || !info.seasons.length) { $("eplist").innerHTML = '<div class="empty">Aucun épisode trouvé.</div>'; return; }
     info.seasons.forEach((s, i) => {
       const b = document.createElement("button"); b.className = "sec"; b.textContent = "Saison " + s.season; b.setAttribute("aria-sel", i === 0);
@@ -571,8 +825,10 @@ function renderEpisodes(season) {
   const box = $("eplist"); box.innerHTML = "";
   for (const ep of season.episodes) {
     const r = document.createElement("div"); r.className = "row";
-    r.textContent = `Épisode ${ep.number} — ${ep.name}`;
-    r.onclick = () => playEpisode(ep, seriesCtx.name);
+    const seen = dSet(pdata.watch, "watched").has(String(ep.id));
+    r.textContent = `${seen ? "✓ " : ""}Épisode ${ep.number} — ${ep.name}`;
+    if (seen) r.classList.add("seen");
+    r.onclick = () => playEpisode(ep, seriesCtx.name, { season: season.season });
     box.appendChild(r);
   }
 }

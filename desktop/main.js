@@ -4,6 +4,7 @@ const fs = require("fs");
 const http = require("http");
 const https = require("https");
 const { spawn } = require("child_process");
+const net = require("net");
 
 let mainWin = null;
 let mpv = null;
@@ -39,7 +40,40 @@ function mpvPath() {
 }
 ipcMain.handle("mpv-available", () => !!mpvPath());
 
-function stopMpv() { if (mpv) { try { mpv.removeAllListeners("exit"); mpv.kill(); } catch (e) {} mpv = null; } }
+// Position de lecture suivie via le canal IPC de mpv (pour les reprises).
+let mpvState = { pos: 0, dur: 0 }, mpvSock = null;
+function mpvClosed() {
+  const d = { pos: mpvState.pos || 0, dur: mpvState.dur || 0 };
+  try { if (mpvSock) mpvSock.destroy(); } catch (e) {}
+  mpvSock = null; mpvState = { pos: 0, dur: 0 };
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send("mpv-closed", d);
+}
+function watchMpv(pipe, tries = 0) {
+  const sock = net.connect(pipe);
+  sock.on("connect", () => {
+    mpvSock = sock;
+    sock.write(JSON.stringify({ command: ["observe_property", 1, "time-pos"] }) + "\n");
+    sock.write(JSON.stringify({ command: ["observe_property", 2, "duration"] }) + "\n");
+  });
+  let buf = "";
+  sock.on("data", (chunk) => {
+    buf += chunk.toString("utf8");
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      try {
+        const m = JSON.parse(line);
+        if (m.event === "property-change" && typeof m.data === "number") {
+          if (m.name === "time-pos") mpvState.pos = m.data;
+          if (m.name === "duration") mpvState.dur = m.data;
+        }
+      } catch (e) {}
+    }
+  });
+  sock.on("error", () => { if (mpvSock !== sock && tries < 25 && mpv) setTimeout(() => watchMpv(pipe, tries + 1), 200); });
+}
+
+function stopMpv() { if (mpv) { try { mpv.removeAllListeners("exit"); mpv.kill(); } catch (e) {} mpv = null; mpvClosed(); } }
 
 ipcMain.handle("mpv-stop", () => stopMpv());
 
@@ -77,6 +111,8 @@ ipcMain.handle("mpv-play", (_e, opts) => {
     "--stream-lavf-o-append=rw_timeout=20000000",
     "--network-timeout=30"
   ];
+  const pipe = process.platform === "win32" ? "\\\\.\\pipe\\binaire-mpv-" + process.pid + "-" + Date.now() : path.join(app.getPath("temp"), "binaire-mpv-" + process.pid + "-" + Date.now() + ".sock");
+  args.push("--input-ipc-server=" + pipe);
   if (cfg) args.push("--config-dir=" + cfg);        // barre uosc (audio/sous-titres) + ESC pour quitter
   else args.push("--no-config", "--osc=yes");
   // Journal de diagnostic : mpv écrit tout ici (fonctionne même pour la version fenêtrée).
@@ -100,6 +136,8 @@ ipcMain.handle("mpv-play", (_e, opts) => {
   try {
     mpv = spawn(bin, args, { windowsHide: false });
   } catch (e) { mpv = null; return { ok: false, error: e.message }; }
+  mpvState = { pos: (opts && opts.start) || 0, dur: 0 };
+  setTimeout(() => watchMpv(pipe), 300);
   // Trace côté app : commande + code de sortie (utile si mpv quitte tout de suite).
   try {
     if (logPath) fs.writeFileSync(logPath.replace(/mpv-last\.log$/, "mpv-cmd.log"),
@@ -110,9 +148,9 @@ ipcMain.handle("mpv-play", (_e, opts) => {
       if (logPath) fs.appendFileSync(logPath.replace(/mpv-last\.log$/, "mpv-cmd.log"),
         "EXIT code=" + code + " sig=" + sig + " at " + new Date().toISOString() + "\n");
     } catch (e) {}
-    mpv = null; if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send("mpv-closed");
+    mpv = null; mpvClosed();
   });
-  mpv.on("error", () => { mpv = null; if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send("mpv-closed"); });
+  mpv.on("error", () => { mpv = null; mpvClosed(); });
   return { ok: true };
 });
 

@@ -57,8 +57,9 @@
 <!-- Qui regarde ? -->
 <section id="who" class="hidden">
   <div class="center">
-    <h1>Qui regarde ?</h1>
+    <h1 id="whoTitle">Qui regarde ?</h1>
     <div class="profiles" id="profList"></div>
+    <button class="ghost" id="whoManage" style="margin-top:26px">Gérer les profils</button>
   </div>
 </section>
 
@@ -163,6 +164,9 @@
     <button class="pbtn" id="pFs" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </div>
+
+<!-- Fenêtre modale (code, édition de profil) -->
+<div id="modal" class="modal hidden"><div class="card mbox" id="mbox"></div></div>
 
 <div class="toast" id="toast"></div>
 
