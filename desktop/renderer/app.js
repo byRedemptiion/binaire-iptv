@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
   createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { KIND, makeProvider, subTypeLabel } from "./providers.js";
 
 const fb = initializeApp({
@@ -191,6 +191,8 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 async function loadAccount() {
+  // Version PC utilisée (affichée dans le panneau admin).
+  setDoc(doc(db, "users", uid), { pcVersion: (window.binaire && window.binaire.version) || "", pcSeen: Date.now() }, { merge: true }).catch(() => {});
   try {
     const sSnap = await getDocs(collection(db, "users", uid, "subs"));
     subs = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));

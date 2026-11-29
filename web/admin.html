@@ -222,6 +222,12 @@
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const date = (t) => t ? new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  // Versions utilisées : Android (par appareil) + PC (sur la fiche du compte).
+  const versionsOf = (u) => {
+    const tags = [...new Set(u.devices.map((d) => d.version).filter(Boolean))].map((v) => "📺 " + v);
+    if (u.pcVersion) tags.push("💻 " + u.pcVersion);
+    return tags.length ? `<div class="sub">${esc(tags.join(" · "))}</div>` : "";
+  };
   // Drapeau emoji depuis un code pays ISO 2 lettres (ex. "FR" -> 🇫🇷).
   const flag = (c) => (typeof c === "string" && /^[A-Za-z]{2}$/.test(c))
     ? `<span class="flag" title="${esc(c.toUpperCase())}">${String.fromCodePoint(...[...c.toUpperCase()].map((ch) => 0x1F1E6 + ch.charCodeAt(0) - 65))}</span>`
@@ -367,7 +373,7 @@
         <td class="num">${date(u.createdAt)}</td>
         <td class="num">${ago(u.lastSeen)}</td>
         <td><span class="badge b-${p}">${PLANS[p]}</span>${u.blocked ? ' <span class="badge b-blocked">Bloqué</span>' : ""}${until}</td>
-        <td class="num">${u.devices.length}</td>
+        <td class="num">${u.devices.length}${versionsOf(u)}</td>
         <td>${esc(types)}${u.subCount ? `<div class="sub">${u.subCount} abonnement${u.subCount > 1 ? "s" : ""}</div>` : ""}</td>
         <td><div class="actions">
           <select aria-label="Formule de ${esc(u.email)}" data-act="plan">

@@ -50,11 +50,16 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(adminKeys());
       // Administrateur : peut supprimer un compte (purge depuis la page admin).
       allow delete: if isAdmin();
+      // Appareil autorisé : met à jour uniquement le résumé d'abonnement (jamais la formule).
+      allow update: if isDevice(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subCount', 'subTypes', 'subIds']);
 
       // Abonnements IPTV : le compte les gère, ses appareils les lisent.
       match /subs/{id} {
         allow read, write: if isOwner(uid) && isVerified();
         allow read: if isDevice(uid);
+        // Appareil autorisé : range l'abonnement saisi dans l'appli (pas de suppression).
+        allow create, update: if isDevice(uid);
         // Administrateur : peut supprimer (par ID) sans jamais lire les codes IPTV.
         allow delete: if isAdmin();
       }
@@ -79,7 +84,7 @@ service cloud.firestore {
         // Une TV peut vérifier son autorisation, signaler sa présence et se délier.
         allow get, delete: if signedIn() && request.auth.uid == dev;
         allow update: if signedIn() && request.auth.uid == dev
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'model']);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'model', 'version', 'platform']);
       }
     }
 

@@ -381,6 +381,12 @@ object Cloud {
         return try {
             val t = token(ctx)
             if (getDoc(t, "users/$owner/devices/${deviceUid(ctx)}") == null) return false
+            // Présence + version de l'appli (affichées dans le panneau admin).
+            runCatching {
+                val v = ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
+                setDoc(t, "users/$owner/devices/${deviceUid(ctx)}",
+                    mapOf("lastSeen" to System.currentTimeMillis(), "version" to v, "platform" to "android"))
+            }
             // Compte suspendu par l'administrateur : l'appareil est délié.
             getDoc(t, "users/$owner")?.get("blocked") != true
         } catch (e: CloudException) {
