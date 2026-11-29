@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test iPad · Binaire IPTV</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #080a14; color: #fff; padding: 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h1 b { color: #e5203a; }
+  p.lead { opacity: .7; margin: 0 0 18px; font-size: 14px; }
+  label { display: block; font-size: 13px; opacity: .8; margin: 10px 0 4px; }
+  input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #333; background: #12152a; color: #fff; font-size: 16px; }
+  button { margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #e5203a; color: #fff; font-size: 17px; font-weight: 600; }
+  .step { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #12152a; font-size: 15px; }
+  .ok { border-left: 4px solid #2ecc71; } .ko { border-left: 4px solid #e5203a; } .wait { border-left: 4px solid #888; }
+  .step small { display: block; opacity: .65; margin-top: 4px; word-break: break-all; }
+  video { width: 100%; margin-top: 14px; border-radius: 12px; background: #000; }
+  .ch { padding: 10px 12px; border-radius: 8px; background: #1a1e38; margin-top: 6px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Binaire <b>IPTV</b> · test iPad</h1>
+<p class="lead">Vérifie si Safari peut lire ton abonnement. Rien n'est envoyé à Binaire, tout reste sur cet iPad.</p>
+
+<label>Serveur (sans http)</label>
+<input id="srv" placeholder="ex. monserveur.com" autocapitalize="off" autocorrect="off">
+<label>Identifiant</label>
+<input id="usr" autocapitalize="off" autocorrect="off">
+<label>Mot de passe</label>
+<input id="pwd" autocapitalize="off" autocorrect="off">
+<button id="go">Lancer le test</button>
+
+<div id="out"></div>
+<video id="v" controls playsinline hidden></video>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const out = $("out");
+function step(text, cls, detail) {
+  const d = document.createElement("div");
+  d.className = "step " + cls;
+  d.textContent = text;
+  if (detail) { const s = document.createElement("small"); s.textContent = detail; d.appendChild(s); }
+  out.appendChild(d);
+  return d;
+}
+$("go").onclick = async () => {
+  out.innerHTML = ""; $("v").hidden = true;
+  const host = $("srv").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const u = encodeURIComponent($("usr").value.trim()), p = encodeURIComponent($("pwd").value.trim());
+  if (!host || !u || !p) { step("Remplis les 3 champs.", "ko"); return; }
+  const base = "https://" + host;
+
+  // 1) Connexion à l'API depuis un site (autorisation « CORS »)
+  let info;
+  try {
+    const r = await fetch(`${base}/player_api.php?username=${u}&password=${p}`);
+    info = await r.json();
+    if (!info.user_info || info.user_info.auth != 1) throw new Error("identifiants refusés");
+    step("1. Connexion depuis la web-app : OK ✅", "ok", "Statut : " + info.user_info.status);
+  } catch (e) {
+    step("1. Connexion depuis la web-app : BLOQUÉE ❌", "ko",
+      "Le serveur répond, mais refuse d'être lu depuis un autre site (CORS). Il faudra un petit relais pour la liste des chaînes. (" + e.message + ")");
+    return;
+  }
+
+  // 2) Liste des chaînes
+  let chans;
+  try {
+    const r = await fetch(`${base}/player_api.php?username=${u}&password=${p}&action=get_live_streams`);
+    chans = await r.json();
+    step(`2. Liste des chaînes : OK ✅ (${chans.length} chaînes)`, "ok");
+  } catch (e) { step("2. Liste des chaînes : échec ❌", "ko", e.message); return; }
+
+  // 3) Lecture d'une chaîne en m3u8
+  const pick = chans.find((c) => /france|tf1|m6|bfm/i.test(c.name || "")) || chans[0];
+  const url = `${base}/live/${u}/${p}/${pick.stream_id}.m3u8`;
+  const s3 = step("3. Lecture de « " + pick.name + " »… (appuie sur ▶ si besoin)", "wait");
+  const v = $("v"); v.hidden = false; v.src = url;
+  let done = false;
+  const ok = () => { if (done) return; done = true; s3.className = "step ok"; s3.textContent = "3. Lecture vidéo : OK ✅ (« " + pick.name + " »)"; };
+  const ko = (why) => { if (done) return; done = true; s3.className = "step ko"; s3.textContent = "3. Lecture vidéo : échec ❌"; const sm = document.createElement("small"); sm.textContent = why; s3.appendChild(sm); };
+  v.addEventListener("playing", ok);
+  v.addEventListener("loadeddata", ok);
+  v.addEventListener("error", () => ko("Safari n'a pas pu lire le flux (souvent : redirection vers une adresse en http)."));
+  v.play().catch(() => {});
+  setTimeout(() => ko("Aucune image au bout de 20 s."), 20000);
+};
+</script>
+</body>
+</html>
