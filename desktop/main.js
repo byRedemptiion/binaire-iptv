@@ -56,7 +56,7 @@ function mpvPath() {
 ipcMain.handle("mpv-available", () => !!mpvPath());
 
 // Position de lecture suivie via le canal IPC de mpv (pour les reprises).
-let mpvState = { pos: 0, dur: 0 }, mpvSock = null;
+let mpvState = { pos: 0, dur: 0 }, mpvSock = null, mpvLastReply = 0;
 function mpvClosed() {
   const d = { pos: mpvState.pos || 0, dur: mpvState.dur || 0 };
   try { if (mpvSock) mpvSock.destroy(); } catch (e) {}
@@ -67,7 +67,7 @@ function watchMpv(pipe, tries = 0) {
   const sock = net.connect(pipe);
   let poll = null;
   sock.on("connect", () => {
-    mpvSock = sock;
+    mpvSock = sock; mpvLastReply = Date.now();
     // Interrogation toutes les 5 s (léger) au lieu d'un message à chaque image.
     const ask = () => {
       try {
@@ -86,6 +86,7 @@ function watchMpv(pipe, tries = 0) {
       const line = buf.slice(0, i); buf = buf.slice(i + 1);
       try {
         const m = JSON.parse(line);
+        if (m.request_id === 1 || m.request_id === 2) mpvLastReply = Date.now();
         if (typeof m.data === "number" && m.error === "success") {
           if (m.request_id === 1) mpvState.pos = m.data;
           if (m.request_id === 2) mpvState.dur = m.data;
@@ -96,7 +97,7 @@ function watchMpv(pipe, tries = 0) {
   sock.on("error", () => { if (mpvSock !== sock && tries < 25 && mpv) setTimeout(() => watchMpv(pipe, tries + 1), 200); });
 }
 
-function stopMpv(why = "") { if (mpv) { crashLog("Arrêt de mpv demandé par l'appli " + why); try { mpv.removeAllListeners("exit"); mpv.kill(); } catch (e) {} mpv = null; mpvClosed(); } }
+function stopMpv(why = "") { mpvOpts = null; if (mpv) { crashLog("Arrêt de mpv demandé par l'appli " + why); try { mpv.removeAllListeners("exit"); mpv.kill(); } catch (e) {} mpv = null; mpvClosed(); } }
 
 ipcMain.handle("mpv-stop", () => stopMpv("(bouton stop)"));
 
@@ -107,16 +108,44 @@ function mpvConfigDir() {
   return fs.existsSync(dev) ? dev : null;
 }
 
+// Surveillance anti-figeage : si mpv ne répond plus (ou plante), on relance le même film
+// au même endroit, sans action de l'utilisateur. 3 relances max par lecture.
+let mpvOpts = null, mpvRestarts = 0, mpvWatchdog = null;
+function restartMpv(reason) {
+  if (!mpvOpts || mpvRestarts >= 3) { crashLog("Relance abandonnée (" + reason + ")"); return false; }
+  mpvRestarts++;
+  const at = Math.max(0, (mpvState.pos || 0) - 3);
+  crashLog("Relance auto n°" + mpvRestarts + " (" + reason + ") à " + Math.round(at) + " s");
+  const old = mpv; mpv = null;
+  try { if (old) { old.removeAllListeners("exit"); old.kill(); } } catch (e) {}
+  try { if (mpvSock) mpvSock.destroy(); } catch (e) {}
+  mpvSock = null;
+  const o = Object.assign({}, mpvOpts, mpvOpts.live ? {} : { start: at });
+  return launchMpv(o, true).ok;
+}
+function startWatchdog() {
+  if (mpvWatchdog) return;
+  mpvWatchdog = setInterval(() => {
+    if (!mpv || !mpvSock || !mpvLastReply) return;
+    if (Date.now() - mpvLastReply > 25000) restartMpv("mpv ne répond plus depuis 25 s");
+  }, 5000);
+}
+
 ipcMain.handle("mpv-play", (_e, opts) => {
-  const bin = mpvPath();
-  if (!bin || !mainWin) return { ok: false, error: "mpv indisponible" };
+  if (!mpvPath() || !mainWin) return { ok: false, error: "mpv indisponible" };
   stopMpv();
+  mpvRestarts = 0;
+  return launchMpv(opts, false);
+});
+
+function launchMpv(opts, isRestart) {
+  const bin = mpvPath();
+  mpvOpts = opts; mpvLastReply = 0;
   // mpv en fenêtre propre (l'intégration --wid rend un écran noir sous Windows).
   const cfg = mpvConfigDir();
   const args = [
     "--force-window=immediate",
     "--keep-open=no",
-    "--hwdec=auto-safe",
     // Moteur d'affichage CLASSIQUE et stable : "gpu-next" (libplacebo) plante au bout
     // de quelques minutes sur les flux IPTV live aux horodatages irréguliers (.ts).
     "--vo=gpu",
@@ -146,10 +175,12 @@ ipcMain.handle("mpv-play", (_e, opts) => {
   } catch (e) {}
   if (opts && opts.live) {
     // Direct : cache sain (surtout PAS low-latency, qui désactive le tampon).
-    args.push("--cache-secs=20", "--demuxer-max-bytes=192MiB", "--demuxer-readahead-secs=20");
+    args.push("--hwdec=auto-safe", "--cache-secs=20", "--demuxer-max-bytes=192MiB", "--demuxer-readahead-secs=20");
   } else {
     // Films / séries (gros fichiers 4K) : gros tampon pour absorber les à-coups réseau.
-    args.push("--cache-secs=300", "--demuxer-max-bytes=512MiB", "--demuxer-max-back-bytes=128MiB", "--demuxer-readahead-secs=120",
+    // Décodage matériel en mode « copie » : évite le blocage de mpv observé sur les 4K
+    // HEVC Dolby Vision avec le décodage matériel direct (d3d11va).
+    args.push("--hwdec=auto-copy-safe", "--cache-secs=300", "--demuxer-max-bytes=512MiB", "--demuxer-max-back-bytes=128MiB", "--demuxer-readahead-secs=120",
       // Pré-chargement au démarrage + après une coupure, on attend 10 s d'avance avant de repartir
       // (au lieu de 1 s) : moins de micro-coupures quand le serveur peine à suivre (4K lourdes).
       "--cache-pause-initial=yes", "--cache-pause-wait=10");
@@ -162,8 +193,9 @@ ipcMain.handle("mpv-play", (_e, opts) => {
   try {
     mpv = spawn(bin, args, { windowsHide: false });
   } catch (e) { mpv = null; return { ok: false, error: e.message }; }
-  mpvState = { pos: (opts && opts.start) || 0, dur: 0 };
+  mpvState = { pos: (opts && opts.start) || 0, dur: (isRestart && mpvState.dur) || 0 };
   setTimeout(() => watchMpv(pipe), 300);
+  startWatchdog();
   // Trace côté app : commande + code de sortie (utile si mpv quitte tout de suite).
   try {
     if (logPath) fs.writeFileSync(logPath.replace(/mpv-last\.log$/, "mpv-cmd.log"),
@@ -174,12 +206,16 @@ ipcMain.handle("mpv-play", (_e, opts) => {
       if (logPath) fs.appendFileSync(logPath.replace(/mpv-last\.log$/, "mpv-cmd.log"),
         "EXIT code=" + code + " sig=" + sig + " at " + new Date().toISOString() + "\n");
     } catch (e) {}
-    if (code !== 0) crashLog("mpv s'est arrêté seul : code=" + code + " signal=" + sig);
-    mpv = null; mpvClosed();
+    if (code !== 0) {
+      crashLog("mpv s'est arrêté seul : code=" + code + " signal=" + sig);
+      mpv = null;
+      if (restartMpv("plantage de mpv, code " + code)) return; // relancé au même endroit
+    }
+    mpv = null; mpvOpts = null; mpvClosed();
   });
-  mpv.on("error", () => { mpv = null; mpvClosed(); });
+  mpv.on("error", () => { mpv = null; mpvOpts = null; mpvClosed(); });
   return { ok: true };
-});
+}
 
 function createWindow() {
   mainWin = new BrowserWindow({
