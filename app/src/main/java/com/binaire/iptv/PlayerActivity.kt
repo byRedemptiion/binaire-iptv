@@ -385,6 +385,12 @@ class PlayerActivity : AppCompatActivity() {
         else -> R.string.fmt_fit
     })
 
+    private var quickToast: android.widget.Toast? = null
+    private fun toast(msg: String) {
+        quickToast?.cancel() // appuis rapides : on remplace le message au lieu de les empiler
+        quickToast = android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).also { it.show() }
+    }
+
     private fun refreshQuick() {
         if (!::btnAudio.isInitialized) return
         val audio = opts(C.TRACK_TYPE_AUDIO)
