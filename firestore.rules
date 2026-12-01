@@ -52,7 +52,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
       // Appareil autorisé : met à jour uniquement le résumé d'abonnement (jamais la formule).
       allow update: if isDevice(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subCount', 'subTypes', 'subIds']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subCount', 'subTypes', 'subIds', 'name']);
 
       // Abonnements IPTV : le compte les gère, ses appareils les lisent.
       match /subs/{id} {

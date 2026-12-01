@@ -270,6 +270,32 @@
       <button type="submit" class="secondary">Continuer</button>
     </form>
 
+    <h2>Mon profil</h2>
+    <form id="f-me" class="card stack" novalidate>
+      <label>Pseudo
+        <input type="text" id="me-name" maxlength="30" autocomplete="nickname" placeholder="Ton pseudo">
+      </label>
+      <div class="msg" id="me-msg" role="alert"></div>
+      <button type="submit" class="secondary">Enregistrer le pseudo</button>
+    </form>
+    <details class="card" id="me-sec" style="margin-top:10px">
+      <summary>Changer l'adresse e-mail ou le mot de passe</summary>
+      <div class="stack" style="margin-top:12px">
+        <label>Mot de passe actuel
+          <input type="password" id="me-cur" autocomplete="current-password">
+        </label>
+        <label>Nouvelle adresse e-mail
+          <input type="email" id="me-mail" autocomplete="email" placeholder="nouvelle@adresse.fr">
+        </label>
+        <button type="button" class="secondary" id="me-mail-go">Changer l'adresse e-mail</button>
+        <label>Nouveau mot de passe
+          <input type="password" id="me-pass" autocomplete="new-password" placeholder="6 caractères minimum">
+        </label>
+        <button type="button" class="secondary" id="me-pass-go">Changer le mot de passe</button>
+        <div class="msg" id="me-sec-msg" role="alert"></div>
+      </div>
+    </details>
+
     <h2>Mes abonnements</h2>
     <div class="list" id="subs"></div>
     <button type="button" class="secondary" id="add-sub" style="margin-top:10px; width:100%">+ Ajouter un abonnement</button>
@@ -292,7 +318,8 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-    sendPasswordResetEmail, signOut, sendEmailVerification, reload
+    sendPasswordResetEmail, signOut, sendEmailVerification, reload,
+    EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp
@@ -410,6 +437,52 @@
     }
   };
   $("logout").onclick = () => signOut(auth);
+
+  // ---------- Mon profil : pseudo, e-mail, mot de passe ----------
+  $("f-me").onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $("me-name").value.trim();
+    if (name.length < 2) return msg("me-msg", "Le pseudo doit faire au moins 2 caractères");
+    try {
+      await setDoc(doc(db, "users", auth.currentUser.uid), { name: name.slice(0, 30) }, { merge: true });
+      msg("me-msg", "Pseudo enregistré", true);
+    } catch (err) { msg("me-msg", "Impossible d'enregistrer pour l'instant"); }
+  };
+  async function reauth() {
+    const cur = $("me-cur").value;
+    if (!cur) { msg("me-sec-msg", "Entre ton mot de passe actuel"); return false; }
+    try {
+      await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, cur));
+      return true;
+    } catch (err) {
+      const c = err && err.code || "";
+      msg("me-sec-msg", c.includes("too-many") ? "Trop d'essais, réessaie dans quelques minutes" : "Mot de passe actuel incorrect");
+      return false;
+    }
+  }
+  $("me-mail-go").onclick = async () => {
+    const mail = $("me-mail").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return msg("me-sec-msg", "Adresse e-mail invalide");
+    if (!(await reauth())) return;
+    try {
+      await verifyBeforeUpdateEmail(auth.currentUser, mail);
+      msg("me-sec-msg", "Lien envoyé à la nouvelle adresse : clique dessus pour valider le changement", true);
+      $("me-mail").value = ""; $("me-cur").value = "";
+    } catch (err) {
+      const c = err && err.code || "";
+      msg("me-sec-msg", c.includes("email-already-in-use") ? "Cette adresse est déjà utilisée par un autre compte" : c.includes("invalid-email") ? "Adresse e-mail invalide" : "Impossible pour l'instant, vérifie ta connexion");
+    }
+  };
+  $("me-pass-go").onclick = async () => {
+    const np = $("me-pass").value;
+    if (np.length < 6) return msg("me-sec-msg", "6 caractères minimum");
+    if (!(await reauth())) return;
+    try {
+      await updatePassword(auth.currentUser, np);
+      msg("me-sec-msg", "Mot de passe changé", true);
+      $("me-pass").value = ""; $("me-cur").value = "";
+    } catch (err) { msg("me-sec-msg", (err && err.code || "").includes("weak") ? "6 caractères minimum" : "Impossible pour l'instant, vérifie ta connexion"); }
+  };
 
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -698,6 +771,8 @@
   async function openAccount() {
     show("v-account");
     const uid = auth.currentUser.uid;
+    msg("me-msg", ""); msg("me-sec-msg", "");
+    getDoc(doc(db, "users", uid)).then((d) => { $("me-name").value = (d.exists() && d.data().name) || ""; }).catch(() => {});
     const subsBox = $("subs");
     const devBox = $("devices");
     const profBox = $("profiles");

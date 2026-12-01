@@ -127,7 +127,9 @@ class SettingsActivity : BaseActivity() {
             if (Cloud.isLinked(this)) {
                 val subs = cachedSubs
                 listOf(
-                    SettingRow(getString(R.string.set_account_row), getString(R.string.set_account_row_sub), Cloud.ownerEmail(this) ?: getString(R.string.set_account_connected)),
+                    SettingRow(getString(R.string.set_account_row), getString(R.string.acc_manage_sub), Cloud.ownerEmail(this) ?: getString(R.string.set_account_connected)) { accountMenu() },
+                    SettingRow(getString(R.string.set_pseudo), getString(R.string.set_pseudo_sub),
+                        cachedPseudo ?: if (pseudoLoaded) getString(R.string.set_pseudo_none) else "…") { editPseudo() },
                     SettingRow(
                         getString(R.string.set_sub_used), getString(R.string.set_sub_used_sub),
                         subs?.firstOrNull { it.id == Cloud.subId(this) }?.name ?: if (subs == null) "…" else "—"
@@ -272,6 +274,8 @@ class SettingsActivity : BaseActivity() {
 
     // ---------- Compte Binaire ----------
     private var cachedSubs: List<Cloud.Sub>? = null
+    private var cachedPseudo: String? = null
+    private var pseudoLoaded = false
 
     // Langues proposées : code BCP-47 ("" = langue de l'appareil) et nom affiché (non traduit).
     private val langTags = listOf("", "fr", "en", "de", "es", "it")
@@ -306,6 +310,10 @@ class SettingsActivity : BaseActivity() {
             cachedSubs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { Cloud.subs(this@SettingsActivity) }.getOrNull()
             } ?: emptyList()
+            cachedPseudo = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { Cloud.accountPseudo(this@SettingsActivity) }.getOrNull()
+            }
+            pseudoLoaded = true
             if (::rowAdapter.isInitialized && sections[current].label == "Compte Binaire") refreshRows()
         }
     }
@@ -330,6 +338,123 @@ class SettingsActivity : BaseActivity() {
             }
             .setNegativeButton(getString(R.string.common_cancel), null)
             .show()
+    }
+
+    private fun accountMenu() {
+        val items = arrayOf(getString(R.string.acc_change_pseudo), getString(R.string.acc_change_email), getString(R.string.acc_change_pass))
+        AlertDialog.Builder(this)
+            .setTitle(Cloud.ownerEmail(this) ?: getString(R.string.set_account_row))
+            .setItems(items) { _, w -> when (w) { 0 -> editPseudo(); 1 -> changeEmail(); 2 -> changePassword() } }
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .show()
+    }
+
+    private fun field(hint: String, password: Boolean, email: Boolean = false) = android.widget.EditText(this).apply {
+        this.hint = hint
+        isSingleLine = true
+        inputType = when {
+            password -> android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            email -> android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            else -> android.text.InputType.TYPE_CLASS_TEXT
+        }
+    }
+
+    private fun formBox(vararg views: android.view.View) = android.widget.LinearLayout(this).apply {
+        orientation = android.widget.LinearLayout.VERTICAL
+        val pad = dp(22f); setPadding(pad, dp(8f), pad, 0)
+        views.forEach { addView(it) }
+    }
+
+    private fun runAccountTask(ok: String, task: () -> Unit, after: () -> Unit = {}) {
+        toast(getString(R.string.acc_working))
+        lifecycleScope.launch {
+            val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { task() } }
+            if (r.isSuccess) { toast(ok); after() } else toast(accountError(r.exceptionOrNull()))
+        }
+    }
+
+    /** Message d'erreur traduit selon la cause. */
+    private fun accountError(e: Throwable?): String {
+        val m = e?.message.orEmpty()
+        return getString(when {
+            m.contains("incorrect", true) || m.contains("INVALID_LOGIN", true) || m.contains("INVALID_PASSWORD", true) -> R.string.acc_err_wrong_pass
+            m.contains("Trop d'essais") || m.contains("TOO_MANY", true) -> R.string.acc_err_too_many
+            m.contains("déjà utilisée") || m.contains("EMAIL_EXISTS", true) -> R.string.acc_err_email_used
+            m.contains("invalide", true) || m.contains("INVALID_EMAIL", true) -> R.string.acc_bad_email
+            m.contains("trop faible") || m.contains("WEAK_PASSWORD", true) -> R.string.acc_pass_short
+            else -> R.string.acc_err_generic
+        })
+    }
+
+    private fun changeEmail() {
+        val newMail = field(getString(R.string.acc_new_email), password = false, email = true)
+        val cur = field(getString(R.string.acc_current_pass), password = true)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.acc_change_email))
+            .setMessage(getString(R.string.acc_email_msg))
+            .setView(formBox(newMail, cur))
+            .setPositiveButton(getString(R.string.set_pseudo_save)) { _, _ ->
+                val m = newMail.text.toString().trim(); val p = cur.text.toString()
+                if (!android.util.Patterns.EMAIL_ADDRESS.matcher(m).matches()) { toast(getString(R.string.acc_bad_email)); return@setPositiveButton }
+                if (p.isEmpty()) { toast(getString(R.string.acc_need_pass)); return@setPositiveButton }
+                runAccountTask(getString(R.string.acc_email_sent, m), { Cloud.requestEmailChange(this, p, m) })
+            }
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .show()
+        newMail.requestFocus()
+    }
+
+    private fun changePassword() {
+        val cur = field(getString(R.string.acc_current_pass), password = true)
+        val n1 = field(getString(R.string.acc_new_pass), password = true)
+        val n2 = field(getString(R.string.acc_new_pass2), password = true)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.acc_change_pass))
+            .setMessage(getString(R.string.acc_pass_msg))
+            .setView(formBox(cur, n1, n2))
+            .setPositiveButton(getString(R.string.set_pseudo_save)) { _, _ ->
+                val c = cur.text.toString(); val a = n1.text.toString(); val b = n2.text.toString()
+                when {
+                    c.isEmpty() -> toast(getString(R.string.acc_need_pass))
+                    a.length < 6 -> toast(getString(R.string.acc_pass_short))
+                    a != b -> toast(getString(R.string.acc_pass_mismatch))
+                    else -> runAccountTask(getString(R.string.acc_pass_done), { Cloud.changePassword(this, c, a) })
+                }
+            }
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .show()
+        cur.requestFocus()
+    }
+
+    private fun editPseudo() {
+        val input = android.widget.EditText(this).apply {
+            setText(cachedPseudo ?: "")
+            setSelection(text.length)
+            hint = getString(R.string.set_pseudo_hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            filters = arrayOf(android.text.InputFilter.LengthFilter(30))
+            isSingleLine = true
+        }
+        val pad = dp(22f)
+        val box = android.widget.FrameLayout(this).apply { setPadding(pad, dp(8f), pad, 0); addView(input) }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.set_pseudo))
+            .setMessage(getString(R.string.set_pseudo_msg))
+            .setView(box)
+            .setPositiveButton(getString(R.string.set_pseudo_save)) { _, _ ->
+                val v = input.text.toString().trim()
+                if (v.length < 2) { toast(getString(R.string.set_pseudo_short)); return@setPositiveButton }
+                lifecycleScope.launch {
+                    val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { Cloud.setAccountPseudo(this@SettingsActivity, v) }
+                    }
+                    if (r.isSuccess) { cachedPseudo = v; toast(getString(R.string.set_pseudo_saved)); refreshRows() }
+                    else toast(getString(R.string.set_pseudo_failed))
+                }
+            }
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .show()
+        input.requestFocus()
     }
 
     private fun syncNow() {

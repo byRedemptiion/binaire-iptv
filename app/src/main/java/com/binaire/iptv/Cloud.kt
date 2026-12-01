@@ -331,6 +331,49 @@ object Cloud {
         }.sortedBy { it.name.lowercase() }
     }
 
+    /** Pseudo du compte Binaire (champ « name » de la fiche), ou null. */
+    fun accountPseudo(ctx: Context): String? {
+        val owner = ownerUid(ctx) ?: return null
+        return (getDoc(token(ctx), "users/$owner")?.get("name") as? String)?.trim()?.ifBlank { null }
+    }
+
+    /** Change le pseudo du compte (visible dans l'admin, partagé par tous les appareils). */
+    fun setAccountPseudo(ctx: Context, pseudo: String) {
+        val owner = ownerUid(ctx) ?: error("Appareil non relié à un compte")
+        setDoc(token(ctx), "users/$owner", mapOf("name" to pseudo.trim().take(30)))
+    }
+
+    /** Change le mot de passe du compte (l'actuel est vérifié d'abord). */
+    fun changePassword(ctx: Context, current: String, newPass: String) {
+        val email = ownerEmail(ctx) ?: throw CloudException("Appareil non relié à un compte", 0)
+        val (_, idToken) = signInEmail(email, current)
+        try {
+            postJson("https://identitytoolkit.googleapis.com/v1/accounts:update?key=$API_KEY",
+                JSONObject().put("idToken", idToken).put("password", newPass).put("returnSecureToken", false))
+        } catch (e: CloudException) {
+            throw CloudException(if (e.message?.contains("WEAK_PASSWORD") == true) "Mot de passe trop faible (6 caractères minimum)" else (e.message ?: "Échec"), e.code)
+        }
+    }
+
+    /**
+     * Change l'adresse e-mail : un lien de confirmation part vers la NOUVELLE adresse ;
+     * le changement n'a lieu qu'après le clic (l'ancienne reste valable jusque-là).
+     */
+    fun requestEmailChange(ctx: Context, current: String, newEmail: String) {
+        val email = ownerEmail(ctx) ?: throw CloudException("Appareil non relié à un compte", 0)
+        val (_, idToken) = signInEmail(email, current)
+        try {
+            postJson("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=$API_KEY",
+                JSONObject().put("requestType", "VERIFY_AND_CHANGE_EMAIL").put("idToken", idToken).put("newEmail", newEmail.trim()))
+        } catch (e: CloudException) {
+            throw CloudException(when {
+                e.message?.contains("EMAIL_EXISTS") == true -> "Cette adresse est déjà utilisée par un autre compte"
+                e.message?.contains("INVALID_EMAIL") == true -> "Adresse e-mail invalide"
+                else -> e.message ?: "Échec"
+            }, e.code)
+        }
+    }
+
     /** Pays de l'appareil (code ISO 2 lettres, ex. "FR"), depuis la langue système. Vide si inconnu. */
     private fun deviceCountry(): String =
         runCatching { java.util.Locale.getDefault().country.uppercase() }.getOrNull()?.takeIf { it.length == 2 } ?: ""
