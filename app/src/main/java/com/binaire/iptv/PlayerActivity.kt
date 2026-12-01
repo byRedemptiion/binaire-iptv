@@ -44,6 +44,9 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var overlayTitle: TextView
     private lateinit var overlaySub: TextView
     private lateinit var btnOptions: TextView
+    private lateinit var btnAudio: TextView
+    private lateinit var btnSubs: TextView
+    private lateinit var btnFormat: TextView
     private lateinit var btnMultiTv: TextView
     private lateinit var topBar: View
     private lateinit var multiTvBadge: TextView
@@ -71,6 +74,7 @@ class PlayerActivity : AppCompatActivity() {
                 tracksDecided = true
                 applyLanguageDefaults(tracks)
             }
+            refreshQuick()
         }
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) = pushState()
@@ -155,7 +159,13 @@ class PlayerActivity : AppCompatActivity() {
             b.compoundDrawablesRelative[0]?.setBounds(0, 0, size, size)
             b.setCompoundDrawablesRelative(b.compoundDrawablesRelative[0], null, null, null)
         }
-        for (b in listOf(btnOptions, btnMultiTv, btnBack)) {
+        btnAudio = findViewById(R.id.btnAudio)
+        btnSubs = findViewById(R.id.btnSubs)
+        btnFormat = findViewById(R.id.btnFormat)
+        btnAudio.setOnClickListener { cycleAudio() }
+        btnSubs.setOnClickListener { cycleSubs() }
+        btnFormat.setOnClickListener { cycleFormat() }
+        for (b in listOf(btnAudio, btnSubs, btnFormat, btnOptions, btnMultiTv, btnBack)) {
             b.background = BTheme.selector(this, 12f, 0xCC000000.toInt(), BTheme.soft(accent), BTheme.WHITE, null, 2f)
             BTheme.zoomOnFocus(b, 1.04f)
         }
@@ -165,6 +175,7 @@ class PlayerActivity : AppCompatActivity() {
         playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> topBar.visibility = v; btnBack.visibility = v })
         BTheme.stylePlayerControls(playerView, accent)
         applyResizeMode()
+        refreshQuick()
         index = Session.playIndex.coerceIn(0, playlist.size - 1)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -341,6 +352,95 @@ class PlayerActivity : AppCompatActivity() {
             .show()
     }
 
+    // ---------- Boutons directs : audio, sous-titres, format (un appui = suivant) ----------
+    private class Opt(val group: androidx.media3.common.TrackGroup, val index: Int, val format: androidx.media3.common.Format, val selected: Boolean)
+
+    private fun opts(type: Int): List<Opt> {
+        val p = player ?: return emptyList()
+        val out = mutableListOf<Opt>()
+        for (g in p.currentTracks.groups) {
+            if (g.type != type) continue
+            for (i in 0 until g.length) if (g.isTrackSupported(i)) out.add(Opt(g.mediaTrackGroup, i, g.getTrackFormat(i), g.isTrackSelected(i)))
+        }
+        return out
+    }
+
+    /** Étiquette courte : VF pour le français, sinon le code langue (EN, DE…). */
+    private fun shortLang(f: androidx.media3.common.Format, n: Int): String {
+        val lang = f.language?.lowercase().orEmpty()
+        val label = f.label?.lowercase().orEmpty()
+        if (lang.startsWith("fr") || lang == "fre" || lang == "fra" ||
+            Regex("\\b(vf|vff|vfq|vfi|french|fran[cç]ais)\\b").containsMatchIn(label)) return "VF"
+        if (lang.isBlank() || lang == "und") return "#$n"
+        if (lang.length == 2) return lang.uppercase(Locale.ROOT)
+        val two = Locale.getAvailableLocales().firstOrNull { runCatching { it.isO3Language == lang }.getOrDefault(false) }?.language
+        return (two ?: lang.take(3)).uppercase(Locale.ROOT)
+    }
+
+    private fun longLang(f: androidx.media3.common.Format, n: Int): String =
+        listOfNotNull(f.label, languageName(f.language)).distinct().joinToString(" · ").ifBlank { getString(R.string.player_track, n) }
+
+    private fun formatShort(key: String): String = getString(when (key) {
+        "zoom" -> R.string.fmt_zoom; "fill" -> R.string.fmt_fill; "z115" -> R.string.fmt_z115; "z133" -> R.string.fmt_z133
+        else -> R.string.fmt_fit
+    })
+
+    private fun refreshQuick() {
+        if (!::btnAudio.isInitialized) return
+        val audio = opts(C.TRACK_TYPE_AUDIO)
+        val selA = audio.indexOfFirst { it.selected }
+        btnAudio.visibility = if (audio.size > 1) View.VISIBLE else View.GONE
+        if (audio.size > 1) btnAudio.text = getString(R.string.quick_audio) + "  " + (if (selA >= 0) shortLang(audio[selA].format, selA + 1) else "—")
+        val subs = opts(C.TRACK_TYPE_TEXT)
+        val selS = subs.indexOfFirst { it.selected }
+        btnSubs.visibility = if (subs.isNotEmpty()) View.VISIBLE else View.GONE
+        btnSubs.text = getString(R.string.quick_subs) + "  " + (if (selS >= 0) shortLang(subs[selS].format, selS + 1) else getString(R.string.quick_off))
+        btnFormat.visibility = View.VISIBLE
+        btnFormat.text = formatShort(prefs.resizeMode)
+    }
+
+    private fun cycleAudio() {
+        val p = player ?: return
+        val audio = opts(C.TRACK_TYPE_AUDIO)
+        if (audio.size < 2) return
+        val next = (audio.indexOfFirst { it.selected } + 1).mod(audio.size)
+        val o = audio[next]
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+            .setOverrideForType(TrackSelectionOverride(o.group, o.index)).build()
+        toast(getString(R.string.quick_audio_toast, longLang(o.format, next + 1)))
+        playerView.showController()
+    }
+
+    private fun cycleSubs() {
+        val p = player ?: return
+        val subs = opts(C.TRACK_TYPE_TEXT)
+        if (subs.isEmpty()) return
+        val cur = subs.indexOfFirst { it.selected }
+        val next = cur + 1 // -1 (aucun) -> 0 -> ... -> dernier -> aucun
+        val b = p.trackSelectionParameters.buildUpon()
+        if (next >= subs.size) {
+            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            toast(getString(R.string.quick_subs_toast, getString(R.string.player_disabled)))
+        } else {
+            val o = subs[next]
+            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(o.group, o.index))
+            toast(getString(R.string.quick_subs_toast, longLang(o.format, next + 1)))
+        }
+        p.trackSelectionParameters = b.build()
+        playerView.showController()
+    }
+
+    private fun cycleFormat() {
+        val modes = BTheme.imageFormats
+        val next = (modes.indexOfFirst { it.first == prefs.resizeMode } + 1).mod(modes.size)
+        prefs.resizeMode = modes[next].first
+        applyResizeMode()
+        refreshQuick()
+        toast(getString(R.string.player_image_format_toast, formatShort(prefs.resizeMode)))
+        playerView.showController()
+    }
+
     private fun pickResize() {
         val resizeModes = BTheme.imageFormats
         val idx = resizeModes.indexOfFirst { it.first == prefs.resizeMode }.coerceAtLeast(0)
@@ -349,6 +449,7 @@ class PlayerActivity : AppCompatActivity() {
             .setSingleChoiceItems(resizeModes.map { it.second }.toTypedArray(), idx) { d, w ->
                 prefs.resizeMode = resizeModes[w].first
                 applyResizeMode()
+                refreshQuick()
                 d.dismiss()
             }
             .setNegativeButton(getString(R.string.common_cancel), null)

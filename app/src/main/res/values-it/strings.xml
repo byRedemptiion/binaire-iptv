@@ -436,4 +436,14 @@
     <string name="acc_err_too_many">Troppi tentativi, riprova tra qualche minuto</string>
     <string name="acc_err_email_used">Questo indirizzo è già usato da un altro account</string>
     <string name="acc_err_generic">Non è possibile ora, controlla la connessione</string>
+    <string name="quick_audio">Audio</string>
+    <string name="quick_subs">Sott.</string>
+    <string name="quick_off">No</string>
+    <string name="quick_audio_toast">Audio: %1$s</string>
+    <string name="quick_subs_toast">Sottotitoli: %1$s</string>
+    <string name="fmt_fit">Adattato</string>
+    <string name="fmt_zoom">Schermo intero</string>
+    <string name="fmt_fill">Allungato</string>
+    <string name="fmt_z115" formatted="false">Zoom +15%</string>
+    <string name="fmt_z133">Zoom cinema</string>
 </resources>

@@ -471,4 +471,14 @@
     <string name="acc_err_too_many">Trop d\'essais, réessaie dans quelques minutes</string>
     <string name="acc_err_email_used">Cette adresse est déjà utilisée par un autre compte</string>
     <string name="acc_err_generic">Impossible pour l\'instant, vérifie ta connexion</string>
+    <string name="quick_audio">Audio</string>
+    <string name="quick_subs">ST</string>
+    <string name="quick_off">Off</string>
+    <string name="quick_audio_toast">Audio : %1$s</string>
+    <string name="quick_subs_toast">Sous-titres : %1$s</string>
+    <string name="fmt_fit">Ajusté</string>
+    <string name="fmt_zoom">Plein écran</string>
+    <string name="fmt_fill">Étiré</string>
+    <string name="fmt_z115" formatted="false">Zoom +15 %</string>
+    <string name="fmt_z133">Zoom cinéma</string>
 </resources>
