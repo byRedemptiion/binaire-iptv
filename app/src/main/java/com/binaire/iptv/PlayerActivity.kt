@@ -373,8 +373,23 @@ class PlayerActivity : AppCompatActivity() {
             Regex("\\b(vf|vff|vfq|vfi|french|fran[cç]ais)\\b").containsMatchIn(label)) return "VF"
         if (lang.isBlank() || lang == "und") return "#$n"
         if (lang.length == 2) return lang.uppercase(Locale.ROOT)
-        val two = Locale.getAvailableLocales().firstOrNull { runCatching { it.isO3Language == lang }.getOrDefault(false) }?.language
-        return (two ?: lang.take(3)).uppercase(Locale.ROOT)
+        // Table fixe (instantanée) : surtout ne pas parcourir toutes les langues du système,
+        // ce qui bloquait le chargement des films sur les box peu puissantes.
+        return (ISO3[lang.take(3)] ?: lang.take(3)).uppercase(Locale.ROOT)
+    }
+
+    private companion object {
+        val ISO3 = mapOf(
+            "eng" to "en", "ger" to "de", "deu" to "de", "spa" to "es", "ita" to "it", "por" to "pt",
+            "ara" to "ar", "tur" to "tr", "rus" to "ru", "jpn" to "ja", "kor" to "ko", "chi" to "zh",
+            "zho" to "zh", "hin" to "hi", "pol" to "pl", "dut" to "nl", "nld" to "nl", "swe" to "sv",
+            "nor" to "no", "nob" to "no", "dan" to "da", "fin" to "fi", "gre" to "el", "ell" to "el",
+            "heb" to "he", "hun" to "hu", "cze" to "cs", "ces" to "cs", "rum" to "ro", "ron" to "ro",
+            "ukr" to "uk", "vie" to "vi", "tha" to "th", "ind" to "id", "may" to "ms", "msa" to "ms",
+            "per" to "fa", "fas" to "fa", "bul" to "bg", "hrv" to "hr", "srp" to "sr", "slv" to "sl",
+            "slo" to "sk", "slk" to "sk", "cat" to "ca", "baq" to "eu", "eus" to "eu", "glg" to "gl",
+            "alb" to "sq", "sqi" to "sq", "tam" to "ta", "tel" to "te", "ben" to "bn", "urd" to "ur"
+        )
     }
 
     private fun longLang(f: androidx.media3.common.Format, n: Int): String =
