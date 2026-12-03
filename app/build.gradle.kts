@@ -36,6 +36,9 @@ android {
         create("play") {
             dimension = "dist"
             buildConfigField("String", "UPDATE_REPO", "\"\"")
+            // La protection automatique du Play Store exige Android 7.0 (API 24) minimum.
+            // Les vieilles box Android 5/6 gardent la version du site (flavor direct, minSdk 21).
+            minSdk = 24
         }
     }
 
