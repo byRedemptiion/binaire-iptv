@@ -85,6 +85,17 @@ jobs:
           cp app/build/outputs/apk/direct/release/app-direct-release.apk Binaire-IPTV.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab Binaire-IPTV-PlayStore.aab
 
+      - name: Contrôle de la version Play Store
+        run: |
+          M=$(unzip -p Binaire-IPTV-PlayStore.aab base/manifest/AndroidManifest.xml | strings)
+          if echo "$M" | grep -q REQUEST_INSTALL_PACKAGES; then
+            echo "::error::La version Play contient REQUEST_INSTALL_PACKAGES (interdit sur Google Play)."; exit 1
+          fi
+          D=$(unzip -p Binaire-IPTV.apk AndroidManifest.xml | strings -e l)
+          echo "$D" | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::La version directe a perdu sa mise à jour intégrée."; exit 1; }
+          echo "OK : version Play sans installation d'APK, version directe avec mise à jour intégrée."
+          ls -la Binaire-IPTV.apk Binaire-IPTV-PlayStore.aab
+
       - uses: actions/upload-artifact@v4
         with:
           name: Binaire-IPTV-apk
