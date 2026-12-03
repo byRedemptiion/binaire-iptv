@@ -97,6 +97,12 @@
   th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--faint); font-weight: 600; background: var(--panel-2); position: sticky; top: 0; }
   tr:last-child td { border-bottom: none; }
   tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+  button.devs { background: none; border: 1px solid rgba(255,255,255,.14); color: inherit; border-radius: 12px; padding: 2px 10px; min-height: 0; font: inherit; cursor: pointer; }
+  button.devs:hover, button.devs[aria-expanded="true"] { border-color: rgba(255,255,255,.4); }
+  tr.dev-row td { background: rgba(255,255,255,.03); padding-top: 4px; padding-bottom: 12px; }
+  .dev-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .dev-card { border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 8px 12px; }
+  .dev-card .n { font-weight: 600; }
   td.num { font-variant-numeric: tabular-nums; }
   .email { font-weight: 600; }
   .sub { font-size: 12px; color: var(--faint); }
@@ -299,9 +305,9 @@
     await Promise.all(users.map(async (u) => {
       try {
         const s = await getDocs(collection(db, "users", u.uid, "devices"));
-        u.devices = s.docs.map((d) => d.data());
+        u.devices = s.docs.map((d) => ({ id: d.id, ...d.data() }));
       } catch (e) { u.devices = []; }
-      u.lastSeen = Math.max(u.lastLogin || 0, ...u.devices.map((d) => d.lastSeen || 0)) || null;
+      u.lastSeen = Math.max(u.lastLogin || 0, u.pcSeen || 0, ...u.devices.map((d) => d.lastSeen || 0)) || null;
     }));
     try {
       const s = await getDocs(collection(db, "testers"));
@@ -347,6 +353,25 @@
     if (tab === "users") renderUsers(); else renderTesters();
   }
 
+  // Détail des appareils d'un compte (clic sur le nombre d'appareils).
+  const open = new Set();
+  const devCount = (u) => u.devices.length + (u.pcVersion || u.pcSeen ? 1 : 0);
+  function devRow(u) {
+    const cards = u.devices.slice().sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0)).map((d) => {
+      const name = d.name || d.model || "Appareil Android";
+      const model = d.model && d.model !== name ? ` · ${esc(d.model)}` : "";
+      return `<div class="dev-card"><div class="n">📺 ${esc(name)}</div>
+        <div class="sub">Android${d.version ? " · v" + esc(d.version) : " · version inconnue"}${model}</div>
+        <div class="sub">Actif ${esc(ago(d.lastSeen))} · ajouté le ${esc(date(d.addedAt))}</div></div>`;
+    });
+    if (u.pcVersion || u.pcSeen) {
+      cards.push(`<div class="dev-card"><div class="n">💻 PC Windows</div>
+        <div class="sub">${u.pcVersion ? "v" + esc(u.pcVersion) : "version inconnue"}</div>
+        <div class="sub">Actif ${esc(ago(u.pcSeen))}</div></div>`);
+    }
+    return `<tr class="dev-row"><td colspan="7"><div class="dev-list">${cards.join("")}</div></td></tr>`;
+  }
+
   function renderUsers() {
     const q = $("q").value.trim().toLowerCase();
     const f = $("filter").value;
@@ -373,7 +398,7 @@
         <td class="num">${date(u.createdAt)}</td>
         <td class="num">${ago(u.lastSeen)}</td>
         <td><span class="badge b-${p}">${PLANS[p]}</span>${u.blocked ? ' <span class="badge b-blocked">Bloqué</span>' : ""}${until}</td>
-        <td class="num">${u.devices.length}${versionsOf(u)}</td>
+        <td class="num">${devCount(u) ? `<button type="button" class="devs" data-act="devs" aria-expanded="${open.has(u.uid)}">${devCount(u)} ▾</button>` : "0"}${versionsOf(u)}</td>
         <td>${esc(types)}${u.subCount ? `<div class="sub">${u.subCount} abonnement${u.subCount > 1 ? "s" : ""}</div>` : ""}</td>
         <td><div class="actions">
           <select aria-label="Formule de ${esc(u.email)}" data-act="plan">
@@ -383,7 +408,7 @@
           <button type="button" class="${u.blocked ? "secondary" : "ghost"} small" data-act="block">${u.blocked ? "Débloquer" : "Bloquer"}</button>
           <button type="button" class="ghost small danger" data-act="delete">Supprimer</button>
         </div></td>
-      </tr>`;
+      </tr>${open.has(u.uid) ? devRow(u) : ""}`;
     }).join("");
     $("table").innerHTML = `<table>
       <thead><tr><th>Compte</th><th>Inscrit le</th><th>Dernière activité</th><th>Formule</th><th>Appareils</th><th>Abonnement IPTV</th><th>Actions</th></tr></thead>
@@ -445,6 +470,11 @@
     const b = e.target.closest("button[data-act]");
     if (!b) return;
     const act = b.dataset.act;
+    if (act === "devs") {
+      const uid = b.closest("tr").dataset.uid;
+      if (open.has(uid)) open.delete(uid); else open.add(uid);
+      return render();
+    }
     b.disabled = true;
     try {
       if (act === "block") {
