@@ -9,6 +9,12 @@
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- Les activités en paysage font croire au Play Store que l'écran « paysage » est obligatoire,
+         et beaucoup de TV (Sony Bravia, Xiaomi, ADT-3…) ne le déclarent pas : l'appli y était
+         marquée « non compatible ». Idem pour le Wi-Fi (TV branchées en Ethernet). -->
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
     <application
         android:allowBackup="false"
