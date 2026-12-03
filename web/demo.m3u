@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 group-title="Démo Binaire",Apple – flux de test HD
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8
+#EXTINF:-1 group-title="Démo Binaire",Tears of Steel (film libre, Blender)
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.mp4/.m3u8
+#EXTINF:-1 group-title="Démo Binaire",Direct de test
+https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8
+#EXTINF:-1 group-title="Démo Binaire",Dolby – plusieurs langues et sous-titres
+http://d3rlna7iyyu8wu.cloudfront.net/skip_armstrong/skip_armstrong_multi_language_subs.m3u8
