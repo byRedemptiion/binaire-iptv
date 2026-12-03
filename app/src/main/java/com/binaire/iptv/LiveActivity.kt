@@ -94,7 +94,12 @@ class LiveActivity : BaseActivity() {
 
         liveBadge.background = BTheme.rounded(this, 5f, accent)
         epgBar.progressTintList = ColorStateList.valueOf(accent)
-        findViewById<FrameLayout>(R.id.previewBox).foreground = BTheme.rounded(this, 14f, 0, accent, 2.5f)
+        findViewById<FrameLayout>(R.id.previewBox).apply {
+            foreground = BTheme.rounded(this@LiveActivity, 14f, 0, accent, 2.5f)
+            // Au doigt : toucher l'aperçu ouvre la chaîne en plein écran.
+            setOnClickListener { focusedItem?.let(::openFullscreen) }
+            isFocusable = false // ne change rien à la navigation télécommande
+        }
 
         search.visibility = View.VISIBLE
         search.hint = getString(R.string.live_search)
@@ -138,7 +143,7 @@ class LiveActivity : BaseActivity() {
             lifecycleScope, accent,
             isFavorite = ::isFav,
             onFocus = ::onChannelFocused,
-            onClick = ::openFullscreen,
+            onClick = ::onChannelClick,
             onLongClick = ::toggleFavorite
         )
         rvChannels.layoutManager = LinearLayoutManager(this)
@@ -199,6 +204,19 @@ class LiveActivity : BaseActivity() {
         } else {
             tvEmpty.visibility = View.GONE
         }
+    }
+
+    /**
+     * Télécommande : OK = plein écran (l'aperçu suit déjà le focus).
+     * Au doigt : 1er appui = aperçu de la chaîne, 2e appui (ou appui sur l'aperçu) = plein écran.
+     */
+    private fun onChannelClick(item: Item) {
+        val box = findViewById<View>(R.id.previewBox)
+        if (rvChannels.isInTouchMode && prefs.livePreview && box.isShown && focusedItem?.id != item.id) {
+            onChannelFocused(item)
+            return
+        }
+        openFullscreen(item)
     }
 
     private fun onChannelFocused(item: Item) {
