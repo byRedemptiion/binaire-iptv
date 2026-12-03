@@ -88,6 +88,14 @@ class LiveActivity : BaseActivity() {
         liveBadge = findViewById(R.id.liveBadge)
         epgTime = findViewById(R.id.epgTime)
         epgTitle = findViewById(R.id.epgTitle)
+        // Écran bas (téléphone à l'horizontale) : la case programme est petite, le titre tient sur 1 ligne.
+        (epgTitle.parent as View).post {
+            val panel = epgTitle.parent as View
+            if (panel.height in 1 until (130 * resources.displayMetrics.density).toInt()) {
+                epgTitle.maxLines = 1
+                epgTitle.textSize = 14f
+            }
+        }
         epgBar = findViewById(R.id.epgBar)
         epgDesc = findViewById(R.id.epgDesc)
         epgNext = findViewById(R.id.epgNext)
