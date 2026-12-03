@@ -103,6 +103,22 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Retours des testeurs (page retours.html) : tout le monde écrit, seul l'admin lit.
+    match /feedback/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['kind', 'text', 'device', 'name', 'email', 'createdAt'])
+        && request.resource.data.kind in ['Bug', 'Idée', 'Avis']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1500
+        && request.resource.data.device is string
+        && request.resource.data.device.size() <= 40
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 100;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Demandes d'activation par QR code (code à 6 caractères).
     match /activations/{code} {
       allow create: if signedIn()

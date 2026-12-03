@@ -170,6 +170,7 @@
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tab-users" aria-selected="true">Utilisateurs</button>
         <button type="button" role="tab" id="tab-testers" aria-selected="false">Testeurs</button>
+        <button type="button" role="tab" id="tab-feedback" aria-selected="false">Retours</button>
       </div>
       <input type="search" id="q" placeholder="Rechercher un e-mail ou un prénom…">
       <select id="filter" aria-label="Filtrer">
@@ -224,6 +225,7 @@
 
   let users = [];
   let testers = [];
+  let feedback = [];
   let tab = "users";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -313,6 +315,10 @@
       const s = await getDocs(collection(db, "testers"));
       testers = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     } catch (e) { testers = []; }
+    try {
+      const s = await getDocs(collection(db, "feedback"));
+      feedback = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (e) { feedback = []; }
     users.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     show("v-dash");
     render();
@@ -330,7 +336,8 @@
       [fresh, "nouveaux cette semaine"],
       [active, "actifs cette semaine"],
       [premium, `premium (dont ${paying} payants)`],
-      [testers.length, "testeurs inscrits"]
+      [testers.length, "testeurs inscrits"],
+      [feedback.filter((f) => !f.done).length, "retours à traiter"]
     ];
     $("stats").innerHTML = cards.map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join("");
   }
@@ -339,18 +346,20 @@
     tab = t;
     $("tab-users").setAttribute("aria-selected", t === "users");
     $("tab-testers").setAttribute("aria-selected", t === "testers");
+    $("tab-feedback").setAttribute("aria-selected", t === "feedback");
     $("filter").classList.toggle("hidden", t !== "users");
     $("copy-gmail").classList.toggle("hidden", t !== "testers");
     render();
   }
   $("tab-users").onclick = () => setTab("users");
   $("tab-testers").onclick = () => setTab("testers");
+  $("tab-feedback").onclick = () => setTab("feedback");
   $("q").oninput = () => render();
   $("filter").onchange = () => render();
 
   function render() {
     renderStats();
-    if (tab === "users") renderUsers(); else renderTesters();
+    if (tab === "users") renderUsers(); else if (tab === "feedback") renderFeedback(); else renderTesters();
   }
 
   // Détail des appareils d'un compte (clic sur le nombre d'appareils).
@@ -414,6 +423,34 @@
       <thead><tr><th>Compte</th><th>Inscrit le</th><th>Dernière activité</th><th>Formule</th><th>Appareils</th><th>Abonnement IPTV</th><th>Actions</th></tr></thead>
       <tbody>${rows}</tbody></table>`;
     $("note").textContent = `${list.length} compte${list.length > 1 ? "s" : ""} affiché${list.length > 1 ? "s" : ""}. Les codes IPTV des utilisateurs ne sont jamais visibles ici.`;
+  }
+
+  // Retours envoyés depuis retours.html (bugs, idées, avis).
+  const KIND_ICON = { "Bug": "🐞", "Idée": "💡", "Avis": "💬" };
+  function renderFeedback() {
+    const q = $("q").value.trim().toLowerCase();
+    const list = feedback.filter((f) => !q || [f.text, f.name, f.email, f.kind, f.device].some((v) => (v || "").toLowerCase().includes(q)));
+    if (!list.length) {
+      $("table").innerHTML = `<div class="empty">${feedback.length ? "Aucun retour ne correspond." : "Aucun retour pour l'instant. Partage la page retours.html à tes testeurs !"}</div>`;
+      $("note").textContent = "";
+      return;
+    }
+    const rows = list.map((f) => `<tr data-id="${esc(f.id)}"${f.done ? ' style="opacity:.55"' : ""}>
+        <td class="num">${date(f.createdAt)}</td>
+        <td>${KIND_ICON[f.kind] || ""} ${esc(f.kind || "—")}</td>
+        <td style="white-space:pre-wrap;max-width:520px">${esc(f.text || "")}</td>
+        <td>${esc(f.device || "—")}</td>
+        <td>${esc(f.name || "—")}${f.email ? `<div class="sub"><a href="mailto:${esc(f.email)}">${esc(f.email)}</a></div>` : ""}</td>
+        <td><div class="row" style="gap:6px">
+          ${f.done ? '<span class="badge b-yes">Traité ✓</span>' : '<button type="button" class="secondary small" data-act="fb-done">Traité</button>'}
+          <button type="button" class="ghost small" data-act="fb-del">Supprimer</button>
+        </div></td>
+      </tr>`).join("");
+    $("table").innerHTML = `<table>
+      <thead><tr><th>Reçu le</th><th>Type</th><th>Message</th><th>Appareil</th><th>De</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+    const open = feedback.filter((f) => !f.done).length;
+    $("note").textContent = `${list.length} retour${list.length > 1 ? "s" : ""}, dont ${open} à traiter.`;
   }
 
   function renderTesters() {
@@ -505,6 +542,17 @@
         await updateDoc(doc(db, "users", u.uid), { plan: "tester", grantedAt: Date.now() });
         u.plan = "tester";
         toast(`Premium offert à ${u.email}`);
+      } else if (act === "fb-done") {
+        const id = b.closest("tr").dataset.id;
+        await updateDoc(doc(db, "feedback", id), { done: true });
+        feedback.find((f) => f.id === id).done = true;
+        toast("Retour marqué comme traité");
+      } else if (act === "fb-del") {
+        const id = b.closest("tr").dataset.id;
+        if (!confirm("Supprimer définitivement ce retour ?")) { b.disabled = false; return; }
+        await deleteDoc(doc(db, "feedback", id));
+        feedback = feedback.filter((f) => f.id !== id);
+        toast("Retour supprimé");
       } else if (act === "invited") {
         const id = b.closest("tr").dataset.id;
         await updateDoc(doc(db, "testers", id), { invited: true });
