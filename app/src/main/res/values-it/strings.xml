@@ -446,4 +446,8 @@
     <string name="fmt_fill">Allungato</string>
     <string name="fmt_z115" formatted="false">Zoom +15%</string>
     <string name="fmt_z133">Zoom cinema</string>
+    <string name="acc_delete">Elimina il mio account</string>
+    <string name="acc_delete_msg">Il tuo account Binaire, gli abbonamenti salvati, i profili, i preferiti e i punti di ripresa saranno cancellati per sempre su tutti i dispositivi. Non si può annullare. Inserisci la password per confermare.</string>
+    <string name="acc_delete_btn">Elimina definitivamente</string>
+    <string name="acc_deleted">Account eliminato</string>
 </resources>

@@ -446,4 +446,8 @@
     <string name="fmt_fill">Gestreckt</string>
     <string name="fmt_z115" formatted="false">Zoom +15 %</string>
     <string name="fmt_z133">Kino-Zoom</string>
+    <string name="acc_delete">Mein Konto löschen</string>
+    <string name="acc_delete_msg">Dein Binaire-Konto, gespeicherte Abos, Profile, Favoriten und Fortsetzungspunkte werden auf allen Geräten endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Gib zur Bestätigung dein Passwort ein.</string>
+    <string name="acc_delete_btn">Endgültig löschen</string>
+    <string name="acc_deleted">Konto gelöscht</string>
 </resources>

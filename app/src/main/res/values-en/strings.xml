@@ -446,4 +446,8 @@
     <string name="fmt_fill">Stretched</string>
     <string name="fmt_z115" formatted="false">Zoom +15%</string>
     <string name="fmt_z133">Cinema zoom</string>
+    <string name="acc_delete">Delete my account</string>
+    <string name="acc_delete_msg">Your Binaire account, saved subscriptions, profiles, favorites and resume points will be permanently erased on all your devices. This cannot be undone. Enter your password to confirm.</string>
+    <string name="acc_delete_btn">Delete permanently</string>
+    <string name="acc_deleted">Account deleted</string>
 </resources>

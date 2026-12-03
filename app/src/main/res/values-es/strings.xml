@@ -446,4 +446,8 @@
     <string name="fmt_fill">Estirado</string>
     <string name="fmt_z115" formatted="false">Zoom +15 %</string>
     <string name="fmt_z133">Zoom cine</string>
+    <string name="acc_delete">Eliminar mi cuenta</string>
+    <string name="acc_delete_msg">Tu cuenta Binaire, suscripciones guardadas, perfiles, favoritos y puntos de reanudación se borrarán para siempre en todos tus dispositivos. No se puede deshacer. Introduce tu contraseña para confirmar.</string>
+    <string name="acc_delete_btn">Eliminar definitivamente</string>
+    <string name="acc_deleted">Cuenta eliminada</string>
 </resources>

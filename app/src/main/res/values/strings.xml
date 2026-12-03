@@ -481,4 +481,8 @@
     <string name="fmt_fill">Étiré</string>
     <string name="fmt_z115" formatted="false">Zoom +15 %</string>
     <string name="fmt_z133">Zoom cinéma</string>
+    <string name="acc_delete">Supprimer mon compte</string>
+    <string name="acc_delete_msg">Ton compte Binaire, tes abonnements enregistrés, tes profils, favoris et reprises seront effacés définitivement, sur tous tes appareils. Cette action est irréversible. Entre ton mot de passe pour confirmer.</string>
+    <string name="acc_delete_btn">Supprimer définitivement</string>
+    <string name="acc_deleted">Compte supprimé</string>
 </resources>

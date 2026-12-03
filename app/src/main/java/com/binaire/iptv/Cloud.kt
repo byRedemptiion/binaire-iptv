@@ -374,6 +374,22 @@ object Cloud {
         }
     }
 
+    /**
+     * Supprime définitivement le compte Binaire : abonnements, profils, appareils, fiche,
+     * puis l'identifiant de connexion lui-même. Le mot de passe est vérifié d'abord.
+     */
+    fun deleteAccount(ctx: Context, password: String) {
+        val email = ownerEmail(ctx) ?: throw CloudException("Appareil non relié à un compte", 0)
+        val (uid, idToken) = signInEmail(email, password)
+        for (col in listOf("subs", "profiles", "devices", "live")) {
+            val docs = runCatching { listDocs(idToken, "users/$uid/$col") }.getOrDefault(emptyList())
+            for ((id, _) in docs) runCatching { deleteDoc(idToken, "users/$uid/$col/$id") }
+        }
+        runCatching { deleteDoc(idToken, "users/$uid") }
+        postJson("https://identitytoolkit.googleapis.com/v1/accounts:delete?key=$API_KEY", JSONObject().put("idToken", idToken))
+        setOwner(ctx, null, null)
+    }
+
     /** Pays de l'appareil (code ISO 2 lettres, ex. "FR"), depuis la langue système. Vide si inconnu. */
     private fun deviceCountry(): String =
         runCatching { java.util.Locale.getDefault().country.uppercase() }.getOrNull()?.takeIf { it.length == 2 } ?: ""

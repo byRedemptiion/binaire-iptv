@@ -341,10 +341,10 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun accountMenu() {
-        val items = arrayOf(getString(R.string.acc_change_pseudo), getString(R.string.acc_change_email), getString(R.string.acc_change_pass))
+        val items = arrayOf(getString(R.string.acc_change_pseudo), getString(R.string.acc_change_email), getString(R.string.acc_change_pass), getString(R.string.acc_delete))
         AlertDialog.Builder(this)
             .setTitle(Cloud.ownerEmail(this) ?: getString(R.string.set_account_row))
-            .setItems(items) { _, w -> when (w) { 0 -> editPseudo(); 1 -> changeEmail(); 2 -> changePassword() } }
+            .setItems(items) { _, w -> when (w) { 0 -> editPseudo(); 1 -> changeEmail(); 2 -> changePassword(); 3 -> deleteAccount() } }
             .setNegativeButton(getString(R.string.common_cancel), null)
             .show()
     }
@@ -402,6 +402,22 @@ class SettingsActivity : BaseActivity() {
             .setNegativeButton(getString(R.string.common_cancel), null)
             .show()
         newMail.requestFocus()
+    }
+
+    private fun deleteAccount() {
+        val cur = field(getString(R.string.acc_current_pass), password = true)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.acc_delete))
+            .setMessage(getString(R.string.acc_delete_msg))
+            .setView(formBox(cur))
+            .setPositiveButton(getString(R.string.acc_delete_btn)) { _, _ ->
+                val p = cur.text.toString()
+                if (p.isEmpty()) { toast(getString(R.string.acc_need_pass)); return@setPositiveButton }
+                runAccountTask(getString(R.string.acc_deleted), { Cloud.deleteAccount(this, p) }) { refreshRows() }
+            }
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .show()
+        cur.requestFocus()
     }
 
     private fun changePassword() {

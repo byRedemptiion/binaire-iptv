@@ -293,6 +293,9 @@
         </label>
         <button type="button" class="secondary" id="me-pass-go">Changer le mot de passe</button>
         <div class="msg" id="me-sec-msg" role="alert"></div>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:6px 0">
+        <p class="lead" style="margin:0">Supprimer ton compte efface tes abonnements enregistrés, profils, favoris et reprises sur tous tes appareils. Le mot de passe actuel ci-dessus est demandé.</p>
+        <button type="button" class="secondary" id="me-del" style="color:#ff8a98">Supprimer mon compte</button>
       </div>
     </details>
 
@@ -310,7 +313,7 @@
     <button type="button" class="ghost" id="logout" style="margin-top:20px; width:100%">Se déconnecter</button>
   </section>
 
-  <footer>Binaire IPTV · Simple. Numérique. Intuitif.<br>L'appli lit ton abonnement, elle ne fournit aucune chaîne.</footer>
+  <footer>Binaire IPTV · Simple. Numérique. Intuitif.<br>L'appli lit ton abonnement, elle ne fournit aucune chaîne.<br><a href="confidentialite.html">Confidentialité</a> · <a href="suppression-compte.html">Supprimer son compte</a></footer>
 </main>
 
 <script src="i18n.js"></script>
@@ -319,7 +322,7 @@
   import {
     getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
     sendPasswordResetEmail, signOut, sendEmailVerification, reload,
-    EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail
+    EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, deleteUser
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp
@@ -472,6 +475,22 @@
       const c = err && err.code || "";
       msg("me-sec-msg", c.includes("email-already-in-use") ? "Cette adresse est déjà utilisée par un autre compte" : c.includes("invalid-email") ? "Adresse e-mail invalide" : "Impossible pour l'instant, vérifie ta connexion");
     }
+  };
+  $("me-del").onclick = async () => {
+    const q = "Supprimer définitivement ton compte Binaire ? Cette action est irréversible.";
+    if (!confirm(window.t ? t(q) : q)) return;
+    if (!(await reauth())) return;
+    try {
+      const uid = auth.currentUser.uid;
+      for (const col of ["subs", "profiles", "devices", "live"]) {
+        const snap = await getDocs(collection(db, "users", uid, col)).catch(() => null);
+        if (snap) await Promise.all(snap.docs.map((d) => deleteDoc(d.ref).catch(() => {})));
+      }
+      await deleteDoc(doc(db, "users", uid)).catch(() => {});
+      await deleteUser(auth.currentUser);
+      const done = "Ton compte a été supprimé.";
+      alert(window.t ? t(done) : done);
+    } catch (err) { msg("me-sec-msg", "Impossible pour l'instant, vérifie ta connexion"); }
   };
   $("me-pass-go").onclick = async () => {
     const np = $("me-pass").value;
