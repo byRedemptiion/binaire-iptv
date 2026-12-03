@@ -76,18 +76,25 @@ jobs:
           # puis on se rabat sur le Gradle déjà installé sur la machine de build.
           ok=""
           for i in 1 2 3 4; do
-            if ./gradlew testReleaseUnitTest assembleRelease --stacktrace; then ok=1; break; fi
+            if ./gradlew testDirectReleaseUnitTest assembleDirectRelease bundlePlayRelease --stacktrace; then ok=1; break; fi
             echo "Nouvel essai dans 45 s…"; sleep 45
           done
           if [ -z "$ok" ]; then
-            gradle --version && gradle testReleaseUnitTest assembleRelease --stacktrace
+            gradle --version && gradle testDirectReleaseUnitTest assembleDirectRelease bundlePlayRelease --stacktrace
           fi
-          cp app/build/outputs/apk/release/app-release.apk Binaire-IPTV.apk
+          cp app/build/outputs/apk/direct/release/app-direct-release.apk Binaire-IPTV.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab Binaire-IPTV-PlayStore.aab
 
       - uses: actions/upload-artifact@v4
         with:
           name: Binaire-IPTV-apk
           path: Binaire-IPTV.apk
+
+      # Fichier à envoyer dans la Play Console (non publié sur GitHub).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Binaire-IPTV-PlayStore-aab
+          path: Binaire-IPTV-PlayStore.aab
 
       - name: Publier la version (release créée à la main)
         if: env.PUBLISH == 'release'

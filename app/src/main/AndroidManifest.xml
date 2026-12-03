@@ -19,7 +19,8 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.Binaire"
         android:localeConfig="@xml/locales_config"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true"
+        android:enableOnBackInvokedCallback="false">
 
         <!-- Mémorise la langue choisie dans l'app et la réapplique au démarrage (API < 33). -->
         <service

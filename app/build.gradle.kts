@@ -11,12 +11,12 @@ val keystoreFile: String? = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace = "com.binaire.iptv"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.binaire.iptv"
         minSdk = 21
-        targetSdk = 35
+        targetSdk = 36  // exigé par Google Play depuis le 31/08/2026
         versionCode = appVersionCode
         versionName = appVersion
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
@@ -24,6 +24,19 @@ android {
 
     buildFeatures {
         buildConfig = true
+    }
+
+    // Deux versions de la même appli :
+    // - direct : distribuée par le site / Downloader, avec sa mise à jour intégrée ;
+    // - play   : Google Play (qui gère lui-même les mises à jour) — sans mise à jour
+    //            intégrée ni permission d'installer des APK, interdites sur le Play Store.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("direct") { dimension = "dist" }
+        create("play") {
+            dimension = "dist"
+            buildConfigField("String", "UPDATE_REPO", "\"\"")
+        }
     }
 
     signingConfigs {
