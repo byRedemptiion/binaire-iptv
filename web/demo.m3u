@@ -16,24 +16,22 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
 #EXTINF:-1 tvg-id="docu" tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/ch8.png" group-title="FR | Chaînes de démo",Docu
 https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/film1.jpg" group-title="FR | Films libres",Big Buck Bunny (2008)
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4
-#EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/film2.jpg" group-title="FR | Films libres",Elephants Dream (2006)
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/film3.jpg" group-title="FR | Films libres",Sintel (2010)
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4
+https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/film4.jpg" group-title="FR | Films libres",Tears of Steel (2012)
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.mp4/.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/film5.jpg" group-title="FR | Films libres",Le Grand Feu
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/film6.jpg" group-title="FR | Films libres",Évasion
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/serie1.jpg" group-title="FR | Séries de démo",Les Pixels S01E01
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/serie1.jpg" group-title="FR | Séries de démo",Les Pixels S01E02
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/serie1.jpg" group-title="FR | Séries de démo",Les Pixels S01E03
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/serie2.jpg" group-title="FR | Séries de démo",Station 7 S01E01
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.mp4/.m3u8
 #EXTINF:-1 tvg-logo="https://byredemptiion.github.io/binaire-iptv/demo/serie2.jpg" group-title="FR | Séries de démo",Station 7 S01E02
-https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4
+https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
