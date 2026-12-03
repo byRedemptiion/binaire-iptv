@@ -434,6 +434,29 @@ object Cloud {
         }
     }
 
+    @Volatile private var lastBeat = 0L
+
+    /**
+     * Signale la présence de l'appareil (dernière activité + version) pendant l'utilisation,
+     * au plus une fois par heure. Une TV garde souvent l'appli ouverte d'un jour à l'autre :
+     * sans ça, la dernière activité ne bougeait qu'au démarrage. Ne bloque jamais l'appli.
+     */
+    fun heartbeat(ctx: Context) {
+        val now = System.currentTimeMillis()
+        if (now - lastBeat < 3_600_000L) return
+        val owner = ownerUid(ctx) ?: return
+        val dev = deviceUid(ctx) ?: return
+        lastBeat = now
+        val app = ctx.applicationContext
+        Thread {
+            runCatching {
+                val v = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: ""
+                setDoc(token(app), "users/$owner/devices/$dev",
+                    mapOf("lastSeen" to System.currentTimeMillis(), "version" to v, "platform" to "android"))
+            }
+        }.start()
+    }
+
     /** Vérifie que l'appareil est toujours autorisé (false = retiré depuis le compte). */
     fun stillAuthorized(ctx: Context): Boolean {
         val owner = ownerUid(ctx) ?: return false

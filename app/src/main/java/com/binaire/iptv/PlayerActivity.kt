@@ -137,6 +137,7 @@ class PlayerActivity : AppCompatActivity() {
             finish()
             return
         }
+        Cloud.heartbeat(this) // dernière activité (admin), max 1×/heure
         setContentView(R.layout.activity_player)
         prefs = Prefs(this)
         watch = WatchStore(this)

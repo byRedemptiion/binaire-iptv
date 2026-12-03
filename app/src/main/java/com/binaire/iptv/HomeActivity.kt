@@ -130,6 +130,7 @@ class HomeActivity : BaseActivity() {
         if (isFinishing) return
         refreshCounts()
         setupProfileChip() // avatar/profil peut avoir changé (retour de « Qui regarde ? »)
+        Cloud.heartbeat(this) // dernière activité (admin), max 1×/heure
         if (!Session.updateChecked && Updater.enabled) {
             Session.updateChecked = true
             lifecycleScope.launch {
