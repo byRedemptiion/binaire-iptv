@@ -76,11 +76,11 @@ jobs:
           # puis on se rabat sur le Gradle déjà installé sur la machine de build.
           ok=""
           for i in 1 2 3 4; do
-            if ./gradlew testDirectReleaseUnitTest assembleDirectRelease bundlePlayRelease --stacktrace; then ok=1; break; fi
+            if ./gradlew testDirectReleaseUnitTest assembleDirectRelease --stacktrace && ./gradlew -Pbinaire.minify bundlePlayRelease --stacktrace; then ok=1; break; fi
             echo "Nouvel essai dans 45 s…"; sleep 45
           done
           if [ -z "$ok" ]; then
-            gradle --version && gradle testDirectReleaseUnitTest assembleDirectRelease bundlePlayRelease --stacktrace
+            gradle --version && gradle testDirectReleaseUnitTest assembleDirectRelease --stacktrace && gradle -Pbinaire.minify bundlePlayRelease --stacktrace
           fi
           cp app/build/outputs/apk/direct/release/app-direct-release.apk Binaire-IPTV.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab Binaire-IPTV-PlayStore.aab

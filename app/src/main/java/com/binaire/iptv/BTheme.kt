@@ -146,8 +146,8 @@ object BTheme {
     fun stylePlayerControls(root: View, accent: Int) {
         val ctx = root.context
         fun walk(v: View) {
-            val name = v.javaClass.simpleName
-            if (name.contains("TimeBar")) {
+            // Test par type (pas par nom de classe : R8 renomme les classes).
+            if (v is androidx.media3.ui.TimeBar) {
                 (v as? androidx.media3.ui.DefaultTimeBar)?.let {
                     it.setPlayedColor(accent)
                     it.setScrubberColor(accent)

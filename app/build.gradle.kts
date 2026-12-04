@@ -55,7 +55,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Optimisation R8 (code compressé, optimisé, obscurci), demandée par Google Play.
+            // Activée seulement quand le build la demande (-Pbinaire.minify) : la CI l'utilise pour
+            // le fichier Play Store, la version du site reste comme avant tant que R8 n'est pas validé.
+            val minify = providers.gradleProperty("binaire.minify").isPresent
+            isMinifyEnabled = minify
+            isShrinkResources = minify
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Clé fixe (obligatoire pour les mises à jour) quand elle est fournie, sinon clé de debug.
             signingConfig = if (keystoreFile != null) signingConfigs.getByName("release")
             else signingConfigs.getByName("debug")
