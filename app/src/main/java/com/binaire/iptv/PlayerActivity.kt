@@ -55,6 +55,15 @@ class PlayerActivity : AppCompatActivity() {
     private val guard by lazy { PlaybackGuard(this) { name -> kicked(name) } }
     private var takeoverRetries = 0
 
+    // Passage 4G/5G <-> Wi-Fi : l'ancienne connexion reste ouverte chez le fournisseur, qui voit
+    // alors 2 connexions et refuse la nouvelle (abonnement à 1 écran). On coupe proprement
+    // l'ancienne puis on reprend au même endroit, en réessayant le temps que le fournisseur la libère.
+    private var netCallback: android.net.ConnectivityManager.NetworkCallback? = null
+    private var currentNetwork: android.net.Network? = null
+    private var networkSwitchAt = 0L
+    private var networkRetries = 0
+    private var resumeAfterSwitch: Long? = null
+
     private var player: ExoPlayer? = null
     private var index = 0
     private var attempt = 0
@@ -87,6 +96,13 @@ class PlayerActivity : AppCompatActivity() {
             val refused = error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
                 error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
                 error.errorCode == PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE
+            if (refused && System.currentTimeMillis() - networkSwitchAt < 60_000 && networkRetries < 12) {
+                networkRetries++
+                showMessage(getString(R.string.player_network_switch), getString(R.string.player_network_retry, networkRetries))
+                val at = if (item.isLive) null else resumeAfterSwitch
+                handler.postDelayed({ if (player != null) play(index, attempt, at = at, keepClaim = true) }, 4000)
+                return
+            }
             if (refused && guard.mayBeBusy && System.currentTimeMillis() - guard.claimedAt < 45_000 && takeoverRetries < 12) {
                 takeoverRetries++
                 showMessage("Un instant…", getString(R.string.player_takeover, takeoverRetries))
@@ -114,7 +130,12 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_READY) takeoverRetries = 0
+            if (playbackState == Player.STATE_READY) {
+                takeoverRetries = 0
+                networkRetries = 0
+                resumeAfterSwitch = null
+                if (overlay.visibility == View.VISIBLE && networkSwitchAt > 0) overlay.visibility = View.GONE
+            }
             if (playbackState != Player.STATE_ENDED) return
             val item = current ?: return
             if (item.isLive) return
@@ -189,10 +210,43 @@ class PlayerActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         if (player == null && ::playerView.isInitialized) initPlayer()
+        watchNetwork()
+    }
+
+    private fun watchNetwork() {
+        if (netCallback != null) return
+        val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        currentNetwork = cm.activeNetwork
+        val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                handler.post {
+                    val previous = currentNetwork
+                    currentNetwork = network
+                    if (previous != null && previous != network) onNetworkSwitched()
+                }
+            }
+        }
+        runCatching { cm.registerDefaultNetworkCallback(cb) }.onSuccess { netCallback = cb }
+    }
+
+    private fun onNetworkSwitched() {
+        val p = player ?: return
+        val item = current ?: return
+        if (MultiTvHost.running) return
+        networkSwitchAt = System.currentTimeMillis()
+        networkRetries = 0
+        resumeAfterSwitch = if (item.isLive) null else p.currentPosition.takeIf { it > 0 }
+        // Ferme tout de suite les connexions de l'ancien réseau pour que le fournisseur les libère.
+        p.stop()
+        Thread { runCatching { XtreamClient.http.connectionPool.evictAll() } }.start()
+        showMessage(getString(R.string.player_network_switch), getString(R.string.player_network_wait))
+        handler.postDelayed({ if (player != null) play(index, attempt, at = resumeAfterSwitch, keepClaim = true) }, 2500)
     }
 
     override fun onStop() {
         super.onStop()
+        netCallback?.let { cb -> runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } }
+        netCallback = null
         savePosition()
         if (MultiTvHost.running) stopSharing(false)
         guard.stop()

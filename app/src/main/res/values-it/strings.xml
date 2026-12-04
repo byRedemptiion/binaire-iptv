@@ -450,4 +450,7 @@
     <string name="acc_delete_msg">Il tuo account Binaire, gli abbonamenti salvati, i profili, i preferiti e i punti di ripresa saranno cancellati per sempre su tutti i dispositivi. Non si può annullare. Inserisci la password per confermare.</string>
     <string name="acc_delete_btn">Elimina definitivamente</string>
     <string name="acc_deleted">Account eliminato</string>
+    <string name="player_network_switch">Cambio di rete…</string>
+    <string name="player_network_wait">Riconnessione allo stesso punto tra un attimo.</string>
+    <string name="player_network_retry">Il fornitore sta liberando la vecchia connessione (tentativo %1$d).</string>
 </resources>

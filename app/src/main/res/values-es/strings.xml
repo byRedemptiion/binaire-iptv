@@ -450,4 +450,7 @@
     <string name="acc_delete_msg">Tu cuenta Binaire, suscripciones guardadas, perfiles, favoritos y puntos de reanudación se borrarán para siempre en todos tus dispositivos. No se puede deshacer. Introduce tu contraseña para confirmar.</string>
     <string name="acc_delete_btn">Eliminar definitivamente</string>
     <string name="acc_deleted">Cuenta eliminada</string>
+    <string name="player_network_switch">Cambio de red…</string>
+    <string name="player_network_wait">Reconectando en el mismo punto en un momento.</string>
+    <string name="player_network_retry">El proveedor libera la conexión anterior (intento %1$d).</string>
 </resources>

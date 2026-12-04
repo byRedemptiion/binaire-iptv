@@ -485,4 +485,7 @@
     <string name="acc_delete_msg">Ton compte Binaire, tes abonnements enregistrés, tes profils, favoris et reprises seront effacés définitivement, sur tous tes appareils. Cette action est irréversible. Entre ton mot de passe pour confirmer.</string>
     <string name="acc_delete_btn">Supprimer définitivement</string>
     <string name="acc_deleted">Compte supprimé</string>
+    <string name="player_network_switch">Changement de réseau…</string>
+    <string name="player_network_wait">Reconnexion au même endroit dans un instant.</string>
+    <string name="player_network_retry">Le fournisseur libère l\'ancienne connexion (essai %1$d).</string>
 </resources>

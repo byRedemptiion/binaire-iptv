@@ -450,4 +450,7 @@
     <string name="acc_delete_msg">Dein Binaire-Konto, gespeicherte Abos, Profile, Favoriten und Fortsetzungspunkte werden auf allen Geräten endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Gib zur Bestätigung dein Passwort ein.</string>
     <string name="acc_delete_btn">Endgültig löschen</string>
     <string name="acc_deleted">Konto gelöscht</string>
+    <string name="player_network_switch">Netzwerk gewechselt…</string>
+    <string name="player_network_wait">Gleich geht es an derselben Stelle weiter.</string>
+    <string name="player_network_retry">Der Anbieter gibt die alte Verbindung frei (Versuch %1$d).</string>
 </resources>

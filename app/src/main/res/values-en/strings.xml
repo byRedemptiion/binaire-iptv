@@ -450,4 +450,7 @@
     <string name="acc_delete_msg">Your Binaire account, saved subscriptions, profiles, favorites and resume points will be permanently erased on all your devices. This cannot be undone. Enter your password to confirm.</string>
     <string name="acc_delete_btn">Delete permanently</string>
     <string name="acc_deleted">Account deleted</string>
+    <string name="player_network_switch">Network changed…</string>
+    <string name="player_network_wait">Reconnecting at the same spot in a moment.</string>
+    <string name="player_network_retry">The provider is releasing the old connection (attempt %1$d).</string>
 </resources>
