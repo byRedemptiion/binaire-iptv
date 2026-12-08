@@ -836,7 +836,7 @@
         const seen = seenAt ? seenAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + " à " + seenAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
         const row = document.createElement("div");
         row.className = "item";
-        row.innerHTML = `<div class="grow"><div class="t">${esc(d.name || "Appareil")}</div><div class="s">${esc(d.model || "")}</div>${seen ? `<div class="s">${esc(t("Vu le"))} ${esc(seen)}</div>` : ""}</div>`;
+        row.innerHTML = `<div class="grow"><div class="t">${esc(d.name || "Appareil")}</div><div class="s">${esc(d.model || "")}</div>${seen ? `<div class="s" style="white-space:normal">${esc(t("Vu le"))} ${esc(seen)}</div>` : ""}</div>`;
         const del = document.createElement("button");
         del.className = "secondary small"; del.textContent = "Retirer";
         del.onclick = async () => {
