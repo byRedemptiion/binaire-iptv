@@ -843,7 +843,24 @@
           await deleteDoc(doc(db, "users", uid, "devices", d.id));
           openAccount();
         };
-        row.append(del);
+        const ren = document.createElement("button");
+        ren.className = "secondary small"; ren.textContent = t("Renommer");
+        ren.style.marginRight = "8px";
+        ren.onclick = async () => {
+          const name = prompt(t("Nouveau nom pour cet appareil :"), d.name || d.model || "");
+          if (name === null) return;
+          const clean = name.trim().slice(0, 40);
+          if (!clean || clean === d.name) return;
+          ren.disabled = true;
+          try {
+            await updateDoc(doc(db, "users", uid, "devices", d.id), { name: clean });
+            openAccount();
+          } catch (err) {
+            ren.disabled = false;
+            alert(authError(err));
+          }
+        };
+        row.append(ren, del);
         devBox.append(row);
       }
     } catch (err) { devBox.innerHTML = `<p class="empty">${esc(authError(err))}</p>`; }

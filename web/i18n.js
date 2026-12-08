@@ -6,6 +6,8 @@
 
   var TR = {
     en: {
+      "Renommer": "Rename",
+      "Nouveau nom pour cet appareil :": "New name for this device:",
       "Prénom": "First name",
       "Ton appareil": "Your device",
       "Ton avis sur Binaire": "Your feedback on Binaire",
@@ -206,6 +208,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "Remove “%s”? It will no longer be able to read your subscriptions or profiles."
     },
     de: {
+      "Renommer": "Umbenennen",
+      "Nouveau nom pour cet appareil :": "Neuer Name für dieses Gerät:",
       "Prénom": "Vorname",
       "Ton appareil": "Dein Gerät",
       "Ton avis sur Binaire": "Deine Meinung zu Binaire",
@@ -406,6 +410,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "„%s“ entfernen? Es kann dann deine Abos und Profile nicht mehr lesen."
     },
     es: {
+      "Renommer": "Renombrar",
+      "Nouveau nom pour cet appareil :": "Nuevo nombre para este dispositivo:",
       "Prénom": "Nombre",
       "Ton appareil": "Tu dispositivo",
       "Ton avis sur Binaire": "Tu opinión sobre Binaire",
@@ -606,6 +612,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "¿Quitar «%s»? Ya no podrá leer tus suscripciones ni tus perfiles."
     },
     it: {
+      "Renommer": "Rinomina",
+      "Nouveau nom pour cet appareil :": "Nuovo nome per questo dispositivo:",
       "Prénom": "Nome",
       "Ton appareil": "Il tuo dispositivo",
       "Ton avis sur Binaire": "La tua opinione su Binaire",
