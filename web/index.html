@@ -832,10 +832,11 @@
       const devs = (await getDocs(collection(db, "users", uid, "devices"))).docs.map((d) => ({ id: d.id, ...d.data() }));
       devBox.innerHTML = devs.length ? "" : '<p class="empty">Aucun appareil. Ouvre Binaire IPTV sur ta TV et scanne le QR code.</p>';
       for (const d of devs.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0))) {
-        const seen = d.lastSeen ? new Date(d.lastSeen).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
+        const seenAt = d.lastSeen ? new Date(d.lastSeen) : null;
+        const seen = seenAt ? seenAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + " à " + seenAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
         const row = document.createElement("div");
         row.className = "item";
-        row.innerHTML = `<div class="grow"><div class="t">${esc(d.name || "Appareil")}</div><div class="s">${esc(d.model || "")}${seen ? " · vu le " + esc(seen) : ""}</div></div>`;
+        row.innerHTML = `<div class="grow"><div class="t">${esc(d.name || "Appareil")}</div><div class="s">${esc(d.model || "")}</div>${seen ? `<div class="s">${esc(t("Vu le"))} ${esc(seen)}</div>` : ""}</div>`;
         const del = document.createElement("button");
         del.className = "secondary small"; del.textContent = "Retirer";
         del.onclick = async () => {
