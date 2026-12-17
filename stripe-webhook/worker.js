@@ -1,0 +1,112 @@
+// Binaire IPTV — webhook Stripe → Firestore (Cloudflare Worker, gratuit).
+// Secrets (jamais dans le code) : STRIPE_WEBHOOK_SECRET, FIREBASE_SERVICE_ACCOUNT (JSON).
+const GRACE = 2 * 86400e3; // 2 jours de marge si Stripe réessaie un prélèvement
+const KEEP = new Set(["founder", "lifetime"]); // jamais rétrogradés par Stripe
+
+export default {
+  async fetch(req, env) {
+    if (req.method !== "POST") return new Response("Binaire IPTV · webhook Stripe OK", { status: 200 });
+    const body = await req.text();
+    if (!(await verify(body, req.headers.get("stripe-signature") || "", env.STRIPE_WEBHOOK_SECRET)))
+      return new Response("bad signature", { status: 400 });
+    const ev = JSON.parse(body);
+    try {
+      const fs = new Firestore(env);
+      await handle(ev, fs);
+      return new Response("ok");
+    } catch (e) {
+      console.log("erreur", ev.type, e.stack || e);
+      return new Response("error", { status: 500 }); // Stripe réessaiera
+    }
+  },
+};
+
+export async function handle(ev, fs) {
+  const o = ev.data.object;
+  if (ev.type === "checkout.session.completed") {
+    const uid = o.client_reference_id;
+    if (!uid || o.mode !== "subscription") return;
+    const yearly = (o.amount_total || 0) >= 1000;
+    await fs.set(`stripe/${o.customer}`, { uid, sub: o.subscription || "", email: o.customer_details?.email || "" });
+    await grant(fs, uid, yearly ? "yearly" : "monthly", Date.now() + (yearly ? 366 : 31) * 86400e3, o.customer);
+  } else if (ev.type === "invoice.paid") {
+    const map = await fs.get(`stripe/${o.customer}`);
+    if (!map?.uid) return; // premier paiement : géré par checkout.session.completed
+    const line = (o.lines?.data || []).find(l => l.period?.end) || {};
+    const start = (line.period?.start || 0) * 1000, end = (line.period?.end || 0) * 1000;
+    if (!end) return;
+    await grant(fs, map.uid, end - start > 40 * 86400e3 ? "yearly" : "monthly", end, o.customer);
+  } else if (ev.type === "customer.subscription.deleted") {
+    const map = await fs.get(`stripe/${o.customer}`);
+    if (!map?.uid) return;
+    const u = await fs.get(`users/${map.uid}`);
+    if (!u || KEEP.has(u.plan) || u.planSource !== "stripe") return;
+    const end = (o.ended_at || o.current_period_end || Date.now() / 1000) * 1000;
+    await fs.set(`users/${map.uid}`, { planUntil: Math.min(u.planUntil || end, end + GRACE) });
+  }
+}
+
+async function grant(fs, uid, plan, until, customer) {
+  const u = (await fs.get(`users/${uid}`)) || {};
+  if (KEEP.has(u.plan)) { await fs.set(`users/${uid}`, { stripeCustomer: customer }); return; }
+  await fs.set(`users/${uid}`, {
+    plan, planUntil: Math.max(u.planUntil || 0, until + GRACE), planSource: "stripe",
+    grantedAt: u.grantedAt && ["monthly", "yearly"].includes(u.plan) ? u.grantedAt : Date.now(),
+    stripeCustomer: customer,
+  });
+}
+
+// ---- Signature Stripe (HMAC-SHA256) ----
+export async function verify(body, header, secret) {
+  if (!secret) return false;
+  const parts = Object.fromEntries(header.split(",").map(p => p.split("=")).filter(p => p.length === 2 && p[0] === "t"));
+  const sigs = header.split(",").filter(p => p.startsWith("v1=")).map(p => p.slice(3));
+  const t = parts.t;
+  if (!t || !sigs.length || Math.abs(Date.now() / 1000 - Number(t)) > 600) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${body}`)));
+  return sigs.some(s => s.length === mac.length && eq(s, mac));
+}
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const eq = (a, b) => { let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+
+// ---- Firestore REST avec compte de service ----
+export class Firestore {
+  constructor(env) { this.env = env; this.sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT); this.base = `https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents/`; }
+  async token() {
+    if (this.tok) return this.tok;
+    const now = Math.floor(Date.now() / 1000);
+    const b64 = s => btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+    const unsigned = b64(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64(JSON.stringify({
+      iss: this.sa.client_email, scope: "https://www.googleapis.com/auth/datastore",
+      aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+    const der = Uint8Array.from(atob(this.sa.private_key.replace(/-----[^-]+-----|\s/g, "")), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+    const jwt = unsigned + "." + b64(String.fromCharCode(...new Uint8Array(sig)));
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + jwt });
+    const j = await r.json();
+    if (!j.access_token) throw new Error("token Google: " + JSON.stringify(j));
+    return (this.tok = j.access_token);
+  }
+  async get(path) {
+    const r = await fetch(this.base + path, { headers: { authorization: "Bearer " + (await this.token()) } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("get " + path + " " + r.status + " " + (await r.text()));
+    return decode((await r.json()).fields || {});
+  }
+  async set(path, data) {
+    const mask = Object.keys(data).map(k => "updateMask.fieldPaths=" + encodeURIComponent(k)).join("&");
+    const r = await fetch(this.base + path + "?" + mask, { method: "PATCH",
+      headers: { authorization: "Bearer " + (await this.token()), "content-type": "application/json" },
+      body: JSON.stringify({ fields: encode(data) }) });
+    if (!r.ok) throw new Error("set " + path + " " + r.status + " " + (await r.text()));
+  }
+}
+const encode = d => Object.fromEntries(Object.entries(d).map(([k, v]) => [k,
+  typeof v === "number" ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) }]));
+const decode = f => Object.fromEntries(Object.entries(f).map(([k, v]) => [k,
+  "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue :
+  "stringValue" in v ? v.stringValue : "booleanValue" in v ? v.booleanValue : null]));

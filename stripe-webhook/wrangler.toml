@@ -1,0 +1,7 @@
+name = "binaire-stripe"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+PROJECT_ID = "binaire-iptv"
