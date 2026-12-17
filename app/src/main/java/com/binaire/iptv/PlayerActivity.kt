@@ -285,7 +285,32 @@ class PlayerActivity : AppCompatActivity() {
             .build()
         p.addListener(listener)
         p.playWhenReady = true
-        playerView.player = p
+        // Boutons « précédent / suivant » du lecteur : épisode (ou chaîne) précédent / suivant de la liste.
+        // Le lecteur ne contient qu'un élément à la fois, ces boutons seraient sinon grisés.
+        playerView.player = object : androidx.media3.common.ForwardingPlayer(p) {
+            private fun hasNext() = index < playlist.size - 1
+            private fun hasPrev() = index > 0
+            override fun getAvailableCommands(): Player.Commands {
+                val b = super.getAvailableCommands().buildUpon()
+                if (hasNext()) b.addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                if (hasPrev()) b.addAll(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                return b.build()
+            }
+            override fun isCommandAvailable(command: Int): Boolean = when (command) {
+                Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> hasNext() || super.isCommandAvailable(command)
+                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> hasPrev() || super.isCommandAvailable(command)
+                else -> super.isCommandAvailable(command)
+            }
+            override fun hasNextMediaItem() = hasNext()
+            override fun hasPreviousMediaItem() = hasPrev()
+            override fun seekToNext() { if (hasNext()) play(index + 1, 0) }
+            override fun seekToNextMediaItem() { if (hasNext()) play(index + 1, 0) }
+            override fun seekToPrevious() {
+                // Comme partout : au-delà de 5 s, « précédent » revient au début ; sinon élément précédent.
+                if (current?.isLive != true && p.currentPosition > 5000) p.seekTo(0) else if (hasPrev()) play(index - 1, 0) else p.seekTo(0)
+            }
+            override fun seekToPreviousMediaItem() { if (hasPrev()) play(index - 1, 0) }
+        }
         player = p
         play(index, 0)
     }
