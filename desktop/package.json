@@ -25,9 +25,11 @@
       "renderer/**/*"
     ],
     "win": {
-      "target": "nsis",
-      "icon": "assets/icon.ico",
-      "artifactName": "Binaire-IPTV-Installeur.exe"
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -40,7 +42,8 @@
       "uninstallerIcon": "assets/icon.ico",
       "installerHeaderIcon": "assets/icon.ico",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Binaire-IPTV-Installeur.exe"
     },
     "extraResources": [
       {
@@ -50,6 +53,9 @@
           "**/*"
         ]
       }
-    ]
+    ],
+    "portable": {
+      "artifactName": "Binaire-IPTV-Windows.exe"
+    }
   }
 }
