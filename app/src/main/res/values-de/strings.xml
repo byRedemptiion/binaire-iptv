@@ -484,4 +484,6 @@
     <string name="filters_adult_title">Erwachsenen-Kategorien</string>
     <string name="filters_adult_hide">Ausblenden</string>
     <string name="filters_adult_show">Anzeigen</string>
+    <string name="player_prev_episode">⏮  Vorherige Folge</string>
+    <string name="player_next_episode">Nächste Folge  ⏭</string>
 </resources>

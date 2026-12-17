@@ -49,6 +49,18 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var btnFormat: TextView
     private lateinit var btnMultiTv: TextView
     private lateinit var topBar: View
+    private lateinit var epBar: View
+    private lateinit var btnPrevEp: TextView
+    private lateinit var btnNextEp: TextView
+
+    /** Épisode précédent / suivant : seulement pour une série (liste d'épisodes), visible avec les contrôles. */
+    private fun updateEpBar(controllerVisibility: Int = if (::playerView.isInitialized && playerView.isControllerFullyVisible) View.VISIBLE else View.GONE) {
+        if (!::epBar.isInitialized) return
+        val isEpisode = current?.watch?.kind == "episode" && playlist.size > 1
+        epBar.visibility = if (isEpisode && controllerVisibility == View.VISIBLE) View.VISIBLE else View.GONE
+        btnPrevEp.visibility = if (index > 0) View.VISIBLE else View.GONE
+        btnNextEp.visibility = if (index < playlist.size - 1) View.VISIBLE else View.GONE
+    }
     private lateinit var multiTvBadge: TextView
     private var tracksDecided = false
     private lateinit var btnBack: View
@@ -187,6 +199,15 @@ class PlayerActivity : AppCompatActivity() {
         btnAudio.setOnClickListener { cycleAudio() }
         btnSubs.setOnClickListener { cycleSubs() }
         btnFormat.setOnClickListener { cycleFormat() }
+        epBar = findViewById(R.id.epBar)
+        btnPrevEp = findViewById(R.id.btnPrevEp)
+        btnNextEp = findViewById(R.id.btnNextEp)
+        btnPrevEp.setOnClickListener { if (index > 0) play(index - 1, 0) }
+        btnNextEp.setOnClickListener { if (index < playlist.size - 1) play(index + 1, 0) }
+        for (b in listOf(btnPrevEp, btnNextEp)) {
+            b.background = BTheme.selector(this, 12f, 0xCC000000.toInt(), BTheme.soft(accent), BTheme.WHITE, null, 2f)
+            BTheme.zoomOnFocus(b, 1.04f)
+        }
         for (b in listOf(btnAudio, btnSubs, btnFormat, btnOptions, btnMultiTv, btnBack)) {
             b.background = BTheme.selector(this, 12f, 0xCC000000.toInt(), BTheme.soft(accent), BTheme.WHITE, null, 2f)
             BTheme.zoomOnFocus(b, 1.04f)
@@ -194,7 +215,7 @@ class PlayerActivity : AppCompatActivity() {
         btnBack.setOnClickListener { finish() }
         btnOptions.setOnClickListener { showOptions() }
         btnMultiTv.setOnClickListener { multiTvClicked() }
-        playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> topBar.visibility = v; btnBack.visibility = v })
+        playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> topBar.visibility = v; btnBack.visibility = v; updateEpBar(v) })
         BTheme.stylePlayerControls(playerView, accent)
         applyResizeMode()
         refreshQuick()
@@ -288,28 +309,28 @@ class PlayerActivity : AppCompatActivity() {
         // Boutons « précédent / suivant » du lecteur : épisode (ou chaîne) précédent / suivant de la liste.
         // Le lecteur ne contient qu'un élément à la fois, ces boutons seraient sinon grisés.
         playerView.player = object : androidx.media3.common.ForwardingPlayer(p) {
-            private fun hasNext() = index < playlist.size - 1
-            private fun hasPrev() = index > 0
+            private fun canNext() = index < playlist.size - 1
+            private fun canPrev() = index > 0
             override fun getAvailableCommands(): Player.Commands {
                 val b = super.getAvailableCommands().buildUpon()
-                if (hasNext()) b.addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-                if (hasPrev()) b.addAll(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                if (canNext()) b.addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                if (canPrev()) b.addAll(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
                 return b.build()
             }
             override fun isCommandAvailable(command: Int): Boolean = when (command) {
-                Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> hasNext() || super.isCommandAvailable(command)
-                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> hasPrev() || super.isCommandAvailable(command)
+                Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> canNext() || super.isCommandAvailable(command)
+                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> canPrev() || super.isCommandAvailable(command)
                 else -> super.isCommandAvailable(command)
             }
-            override fun hasNextMediaItem() = hasNext()
-            override fun hasPreviousMediaItem() = hasPrev()
-            override fun seekToNext() { if (hasNext()) play(index + 1, 0) }
-            override fun seekToNextMediaItem() { if (hasNext()) play(index + 1, 0) }
+            override fun hasNextMediaItem() = canNext()
+            override fun hasPreviousMediaItem() = canPrev()
+            override fun seekToNext() { if (canNext()) play(index + 1, 0) }
+            override fun seekToNextMediaItem() { if (canNext()) play(index + 1, 0) }
             override fun seekToPrevious() {
                 // Comme partout : au-delà de 5 s, « précédent » revient au début ; sinon élément précédent.
-                if (current?.isLive != true && p.currentPosition > 5000) p.seekTo(0) else if (hasPrev()) play(index - 1, 0) else p.seekTo(0)
+                if (current?.isLive != true && p.currentPosition > 5000) p.seekTo(0) else if (canPrev()) play(index - 1, 0) else p.seekTo(0)
             }
-            override fun seekToPreviousMediaItem() { if (hasPrev()) play(index - 1, 0) }
+            override fun seekToPreviousMediaItem() { if (canPrev()) play(index - 1, 0) }
         }
         player = p
         play(index, 0)
@@ -342,6 +363,7 @@ class PlayerActivity : AppCompatActivity() {
         }
         if (resumeAt > 0) p.setMediaItem(media, resumeAt) else p.setMediaItem(media)
         p.prepare()
+        updateEpBar()
         if (tryIndex == 0) showOverlay(item, resumeAt)
     }
 
