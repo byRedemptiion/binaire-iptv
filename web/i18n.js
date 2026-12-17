@@ -6,6 +6,8 @@
 
   var TR = {
     en: {
+      "Fondateur de Binaire": "Binaire Founder",
+      "Premium à vie · Créateur de l'appli": "Lifetime Premium · Creator of the app",
       "Gérer mon abonnement (factures, carte, résiliation)": "Manage my subscription (invoices, card, cancel)",
       "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "Thanks for your payment! Premium will be activated on this account within a few hours.",
       "Ma formule": "My plan",
@@ -239,6 +241,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "Remove “%s”? It will no longer be able to read your subscriptions or profiles."
     },
     de: {
+      "Fondateur de Binaire": "Binaire-Gründer",
+      "Premium à vie · Créateur de l'appli": "Premium auf Lebenszeit · Schöpfer der App",
       "Gérer mon abonnement (factures, carte, résiliation)": "Mein Abo verwalten (Rechnungen, Karte, Kündigung)",
       "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "Danke für deine Zahlung! Premium wird in den nächsten Stunden auf diesem Konto aktiviert.",
       "Ma formule": "Mein Tarif",
@@ -472,6 +476,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "„%s“ entfernen? Es kann dann deine Abos und Profile nicht mehr lesen."
     },
     es: {
+      "Fondateur de Binaire": "Fundador de Binaire",
+      "Premium à vie · Créateur de l'appli": "Premium de por vida · Creador de la app",
       "Gérer mon abonnement (factures, carte, résiliation)": "Gestionar mi suscripción (facturas, tarjeta, cancelar)",
       "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "¡Gracias por tu pago! Premium se activará en esta cuenta en las próximas horas.",
       "Ma formule": "Mi plan",
@@ -705,6 +711,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "¿Quitar «%s»? Ya no podrá leer tus suscripciones ni tus perfiles."
     },
     it: {
+      "Fondateur de Binaire": "Fondatore di Binaire",
+      "Premium à vie · Créateur de l'appli": "Premium a vita · Creatore dell'app",
       "Gérer mon abonnement (factures, carte, résiliation)": "Gestisci il mio abbonamento (fatture, carta, disdetta)",
       "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "Grazie per il pagamento! Premium verrà attivato su questo account entro poche ore.",
       "Ma formule": "Il mio piano",

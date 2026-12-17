@@ -472,4 +472,6 @@
     <string name="premium_how_site">Per passare a Premium: %1$s → Il mio account → Il mio piano.</string>
     <string name="premium_connect">Collega un account</string>
     <string name="premium_open_site">Apri il sito</string>
+    <string name="premium_chip_founder">👑 Fondatore</string>
+    <string name="premium_title_founder">👑 Fondatore di Binaire</string>
 </resources>

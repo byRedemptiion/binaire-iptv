@@ -109,6 +109,7 @@
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
   .b-free { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
   .b-tester { background: rgba(162, 123, 246, 0.18); color: var(--violet); }
+  .b-founder { background: linear-gradient(135deg, rgba(232,185,49,.35), rgba(229,32,58,.35)); color: #ffe08a; }
   .b-gift, .b-lifetime { background: rgba(232, 185, 49, 0.16); color: var(--gold); }
   .b-monthly, .b-yearly { background: rgba(60, 207, 122, 0.15); color: var(--ok); }
   .b-trial { background: rgba(80, 160, 255, 0.16); color: #7fb6ff; }
@@ -221,6 +222,7 @@
 
   const PLANS = {
     free: "Gratuit",
+    founder: "👑 Fondateur",
     tester: "Testeur",
     gift: "Premium offert",
     monthly: "Mensuel",
@@ -230,7 +232,7 @@
   };
   const PAID = new Set(["monthly", "yearly", "lifetime"]);
   const SOURCES = { play: "Google Play", stripe: "Site (Stripe)", admin: "Activé à la main" };
-  const PREMIUM = new Set(["tester", "gift", "monthly", "yearly", "lifetime"]);
+  const PREMIUM = new Set(["founder", "tester", "gift", "monthly", "yearly", "lifetime"]);
   const DAY = 86400000;
 
   let users = [];
@@ -430,7 +432,7 @@
         <td>${esc(types)}${u.subCount ? `<div class="sub">${u.subCount} abonnement${u.subCount > 1 ? "s" : ""}</div>` : ""}</td>
         <td><div class="actions">
           <select aria-label="Formule de ${esc(u.email)}" data-act="plan">
-            ${["free", "tester", "gift", "monthly", "yearly", "lifetime"].map((k) => `<option value="${k}" ${k === (u.plan || "free") ? "selected" : ""}>${PLANS[k]}${PAID.has(k) ? " (payé)" : ""}</option>`).join("")}
+            ${["free", "tester", "gift", "monthly", "yearly", "lifetime", "founder"].map((k) => `<option value="${k}" ${k === (u.plan || "free") ? "selected" : ""}>${PLANS[k]}${PAID.has(k) ? " (payé)" : ""}</option>`).join("")}
           </select>
           <button type="button" class="${u.blocked ? "secondary" : "ghost"} small" data-act="block">${u.blocked ? "Débloquer" : "Bloquer"}</button>
           <button type="button" class="ghost small danger" data-act="delete">Supprimer</button>

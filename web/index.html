@@ -832,6 +832,7 @@
   function planState(u) {
     const now = Date.now();
     const p = u.plan || "free";
+    if (p === "founder") return { k: "founder", title: "👑 " + t("Fondateur de Binaire"), sub: t("Premium à vie · Créateur de l'appli") };
     if (p === "lifetime") return { k: "lifetime", title: t("Premium à vie"), sub: t("Merci pour ton soutien !") };
     if (p === "gift" || p === "tester") return { k: p, title: t("Premium offert"), sub: p === "tester" ? t("Merci d'avoir testé Binaire !") : "" };
     if ((p === "monthly" || p === "yearly") && (!u.planUntil || u.planUntil > now))
@@ -856,8 +857,8 @@
     const premium = st.k !== "free";
     const box = $("plan-now");
     box.className = "plan-now" + (premium ? " premium" : "");
-    box.innerHTML = `<div class="ico">${premium ? "⭐" : "📺"}</div><div><div class="t">${esc(st.title)}</div>${st.sub ? `<div class="s">${esc(st.sub)}</div>` : ""}</div>`;
-    const paid = ["monthly", "yearly", "lifetime", "gift", "tester"].includes(st.k);
+    box.innerHTML = `<div class="ico">${st.k === "founder" ? "👑" : premium ? "⭐" : "📺"}</div><div><div class="t">${esc(st.title)}</div>${st.sub ? `<div class="s">${esc(st.sub)}</div>` : ""}</div>`;
+    const paid = ["monthly", "yearly", "lifetime", "gift", "tester", "founder"].includes(st.k);
     $("offers").innerHTML = paid ? "" : OFFERS.map((o) => `<div class="offer${o.best ? " best" : ""}">
         <div><b>${esc(t(o.name))}</b></div><div class="p">${esc(o.price)}</div><div class="d">${esc(t(o.per))}</div>
         ${o.link ? `<a class="btn-link" href="${esc(o.link)}?client_reference_id=${encodeURIComponent(uid)}&prefilled_email=${encodeURIComponent(auth.currentUser.email || "")}" target="_blank" rel="noopener"><button type="button" style="width:100%;margin-top:8px">${esc(t("Choisir"))}</button></a>`

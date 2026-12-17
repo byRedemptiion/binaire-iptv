@@ -507,4 +507,6 @@
     <string name="premium_how_site">Pour passer Premium : %1$s → Mon compte → Ma formule.</string>
     <string name="premium_connect">Connecter un compte</string>
     <string name="premium_open_site">Ouvrir le site</string>
+    <string name="premium_chip_founder">👑 Fondateur</string>
+    <string name="premium_title_founder">👑 Fondateur de Binaire</string>
 </resources>

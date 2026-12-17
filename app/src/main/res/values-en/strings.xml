@@ -472,4 +472,6 @@
     <string name="premium_how_site">To go Premium: %1$s → My account → My plan.</string>
     <string name="premium_connect">Link an account</string>
     <string name="premium_open_site">Open the website</string>
+    <string name="premium_chip_founder">👑 Founder</string>
+    <string name="premium_title_founder">👑 Binaire Founder</string>
 </resources>

@@ -88,6 +88,7 @@ class HomeActivity : BaseActivity() {
         chip.text = when (st.kind) {
             "trial" -> getString(R.string.premium_chip_trial, Premium.daysLeft(st.until))
             "free", "none" -> getString(R.string.premium_chip_free)
+            "founder" -> getString(R.string.premium_chip_founder)
             else -> getString(R.string.premium_chip_premium)
         }
         val gold = 0xFFE8B931.toInt()
@@ -102,6 +103,7 @@ class HomeActivity : BaseActivity() {
         val title = when (st.kind) {
             "monthly" -> getString(R.string.premium_title_monthly)
             "yearly" -> getString(R.string.premium_title_yearly)
+            "founder" -> getString(R.string.premium_title_founder)
             "lifetime" -> getString(R.string.premium_title_lifetime)
             "gift" -> getString(R.string.premium_title_gift)
             "trial" -> getString(R.string.premium_title_trial)

@@ -52,6 +52,7 @@ object Premium {
     private fun compute(plan: String?, planUntil: Long, trialUntil: Long): Status {
         val now = System.currentTimeMillis()
         return when {
+            plan == "founder" -> Status("founder")
             plan == "lifetime" -> Status("lifetime")
             plan == "gift" || plan == "tester" -> Status("gift")
             (plan == "monthly" || plan == "yearly") && (planUntil == 0L || planUntil > now) -> Status(plan, planUntil.takeIf { it > 0 })
