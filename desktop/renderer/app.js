@@ -101,9 +101,11 @@ function applyBackground() { document.body.className = "bg-" + (localStorage.get
 function tickClock() { const el = $("clock"); if (el) { const d = new Date(); el.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); } }
 applyBackground();
 // Mises à jour : vérifiées au démarrage puis toutes les 6 h, bandeau « Mettre à jour ».
-async function checkUpdate() {
+async function checkUpdate(manual) {
   if (!window.binaire || !window.binaire.updateCheck) return;
   const u = await window.binaire.updateCheck().catch(() => null);
+  if (manual === true && !u) return toast("Impossible de vérifier pour l'instant, réessaie plus tard.");
+  if (manual === true && !u.newer) return toast("Tu as déjà la dernière version (v" + ((window.binaire && window.binaire.version) || "?") + ")");
   if (!u || !u.newer || document.getElementById("updBar")) return;
   const bar = document.createElement("div"); bar.id = "updBar"; bar.className = "updbar";
   bar.innerHTML = `<span>🎉 Nouvelle version <b>v${esc(u.version)}</b> disponible</span><button id="updGo">Mettre à jour</button><button class="ghost" id="updLater">Plus tard</button>`;
@@ -279,6 +281,7 @@ function isPremium(u) {
 $("lockSubscribe").onclick = () => window.open("https://byredemptiion.github.io/binaire-iptv/", "_blank");
 $("lockRetry").onclick = () => { $("lock-msg").className = "msg"; loadAccount(); };
 $("lockLogout").onclick = () => signOut(auth);
+$("setUpdate").onclick = () => checkUpdate(true);
 function showPlan(u) {
   const now = Date.now(), p = u.plan || "free";
   let txt = "Gratuit", gold = true;
