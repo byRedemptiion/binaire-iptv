@@ -20,7 +20,22 @@ const $ = (id) => document.getElementById(id);
 const ACCENTS = ["#E5203A", "#3B7BF6", "#16A34A", "#EA7A0C", "#8B5CF6", "#DB2777", "#0E9F9A", "#C9A227"];
 
 // Réglages de nettoyage/affichage (locaux au PC)
-function getCfg() { try { return Object.assign({ clean: true, merge: true, adult: false }, JSON.parse(localStorage.getItem("cfg") || "{}")); } catch (e) { return { clean: true, merge: true, adult: false }; } }
+const ALLQ = { "4K": true, FHD: true, HD: true, SD: true };
+function getCfg() {
+  let c; try { c = Object.assign({ clean: true, merge: true, adult: false }, JSON.parse(localStorage.getItem("cfg") || "{}")); } catch (e) { c = { clean: true, merge: true, adult: false }; }
+  c.q = Object.assign({}, ALLQ, c.q || {});
+  return c;
+}
+// Qualité indiquée dans un nom de catégorie ou de chaîne (null si aucune).
+function qualityOf(s) {
+  s = s || "";
+  if (/(^|[^A-Z0-9])(4K|UHD|2160P?)(?![A-Z0-9])/i.test(s) || /⁴ᴷ|ᵁᴴᴰ/.test(s)) return "4K";
+  if (/(^|[^A-Z0-9])(FHD|1080[PI]?)(?![A-Z0-9])/i.test(s) || /ᶠᴴᴰ/.test(s)) return "FHD";
+  if (/(^|[^A-Z0-9])(HD|720P?)(?![A-Z0-9])/i.test(s) || /ᴴᴰ/.test(s)) return "HD";
+  if (/(^|[^A-Z0-9])(SD|LQ|576P?)(?![A-Z0-9])/i.test(s) || /ˢᴰ|ᴸQ/.test(s)) return "SD";
+  return null;
+}
+function qualityAllowed(s, cfg) { const q = qualityOf(s); return !q || cfg.q[q] !== false; }
 function setCfg(c) { localStorage.setItem("cfg", JSON.stringify(c)); }
 function cleanName(s) {
   let n = (s || "").trim();
@@ -33,6 +48,7 @@ function isAdultName(s) { return /(adult|xxx|porn|\bsex\b|\+?18\+?|hot\b)/i.test
 function applyCleanup(kind, items) {
   const cfg = getCfg();
   let out = items;
+  if (kind === KIND.LIVE) out = out.filter((it) => qualityAllowed(it.name, cfg));
   if (cfg.clean) out = out.map((it) => Object.assign({}, it, { name: cleanName(it.name) }));
   if (cfg.merge && kind === KIND.LIVE) {
     const seen = new Set();
@@ -457,7 +473,12 @@ function openSettings() {
   $("cfgMpv").onchange = () => localStorage.setItem("mpv", $("cfgMpv").checked ? "1" : "0");
   const cfg = getCfg();
   $("cfgClean").checked = cfg.clean; $("cfgMerge").checked = cfg.merge; $("cfgAdult").checked = cfg.adult;
-  const saveCfg = () => setCfg({ clean: $("cfgClean").checked, merge: $("cfgMerge").checked, adult: $("cfgAdult").checked });
+  document.querySelectorAll(".cfgQ").forEach((c) => { c.checked = cfg.q[c.dataset.q] !== false; });
+  const saveCfg = () => {
+    const q = {}; document.querySelectorAll(".cfgQ").forEach((c) => { q[c.dataset.q] = c.checked; });
+    setCfg({ clean: $("cfgClean").checked, merge: $("cfgMerge").checked, adult: $("cfgAdult").checked, q });
+  };
+  document.querySelectorAll(".cfgQ").forEach((c) => { c.onchange = saveCfg; });
   $("cfgClean").onchange = saveCfg; $("cfgMerge").onchange = saveCfg; $("cfgAdult").onchange = saveCfg;
   $("setInfo").textContent = sub ? `${subTypeLabel(sub)} · profil ${profile?.name || ""}. ` + (uid ? "Favoris, Ma liste et reprises synchronisés avec ton compte (TV, téléphone, PC)." : "Favoris et reprises enregistrés sur ce PC.") : "Aucun abonnement.";
   show("settings");
@@ -477,6 +498,7 @@ async function openBrowse(kind) {
   try {
     let cats = await prov.categories(kind);
     if (getCfg().adult || profile?.kid) cats = cats.filter((c) => !isAdultName(c.name));
+    if (kind === KIND.LIVE) { const cq = getCfg(); cats = cats.filter((c) => qualityAllowed(c.name, cq)); }
     const head = [{ id: "__fav", name: "★ Favoris" }];
     if (kind === KIND.MOVIE || kind === KIND.SERIES) head.unshift({ id: "__resume", name: "▶ En cours" });
     const rows = [...head, ...cats];
