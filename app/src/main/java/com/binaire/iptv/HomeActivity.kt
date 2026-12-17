@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,6 +82,61 @@ class HomeActivity : BaseActivity() {
     }
 
     /** Pastille du profil en haut à droite : ouvre « Qui regarde ? ». */
+    /** Pastille de formule en haut : Gratuit, Essai (jours restants) ou Premium. */
+    private fun setupPremiumChip(st: Premium.Status) {
+        val chip: TextView = findViewById(R.id.headerPremium)
+        chip.text = when (st.kind) {
+            "trial" -> getString(R.string.premium_chip_trial, Premium.daysLeft(st.until))
+            "free", "none" -> getString(R.string.premium_chip_free)
+            else -> getString(R.string.premium_chip_premium)
+        }
+        val gold = 0xFFE8B931.toInt()
+        chip.setTextColor(if (st.active) gold else BTheme.WHITE)
+        chip.background = BTheme.selector(this, 18f, BTheme.PANEL, accent, BTheme.WHITE, null, 2f)
+        chip.visibility = View.VISIBLE
+        chip.setOnClickListener { showPremiumInfo(st) }
+    }
+
+    private fun showPremiumInfo(st: Premium.Status) {
+        val fmt = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG)
+        val title = when (st.kind) {
+            "monthly" -> getString(R.string.premium_title_monthly)
+            "yearly" -> getString(R.string.premium_title_yearly)
+            "lifetime" -> getString(R.string.premium_title_lifetime)
+            "gift" -> getString(R.string.premium_title_gift)
+            "trial" -> getString(R.string.premium_title_trial)
+            else -> getString(R.string.premium_title_free)
+        }
+        val status = when {
+            st.kind == "trial" && st.until != null -> getString(R.string.premium_until, fmt.format(Date(st.until)))
+            (st.kind == "monthly" || st.kind == "yearly") && st.until != null -> getString(R.string.premium_renews, fmt.format(Date(st.until)))
+            st.kind == "none" -> getString(R.string.premium_need_account)
+            st.kind == "free" -> getString(R.string.premium_trial_over)
+            else -> getString(R.string.premium_thanks)
+        }
+        val body = buildString {
+            append(status).append("\n\n")
+            append(getString(R.string.premium_benefits))
+            if (!st.active || st.kind == "trial") {
+                append("\n\n")
+                append(
+                    if (st.kind == "none") ""
+                    else if (BuildConfig.FLAVOR == "play") getString(R.string.premium_how_play)
+                    else getString(R.string.premium_how_site, Cloud.WEB_URL)
+                )
+            }
+        }.trim()
+        val b = androidx.appcompat.app.AlertDialog.Builder(this).setTitle(title).setMessage(body)
+            .setPositiveButton(android.R.string.ok, null)
+        if (st.kind == "none") b.setNeutralButton(R.string.premium_connect) { _, _ -> startActivity(Intent(this, ActivateActivity::class.java)) }
+        else if (!st.active || st.kind == "trial") {
+            if (BuildConfig.FLAVOR != "play") b.setNeutralButton(R.string.premium_open_site) { _, _ ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Cloud.WEB_URL))) }
+            }
+        }
+        b.show()
+    }
+
     private fun setupProfileChip() {
         val chip: TextView = findViewById(R.id.headerProfile)
         val p = Profiles.current(this)
@@ -130,6 +186,11 @@ class HomeActivity : BaseActivity() {
         if (isFinishing) return
         refreshCounts()
         setupProfileChip() // avatar/profil peut avoir changé (retour de « Qui regarde ? »)
+        setupPremiumChip(Premium.cached(this))
+        lifecycleScope.launch {
+            val st = withContext(kotlinx.coroutines.Dispatchers.IO) { Premium.refresh(this@HomeActivity) }
+            if (!isFinishing) setupPremiumChip(st)
+        }
         Cloud.heartbeat(this) // dernière activité (admin), max 1×/heure
         if (!Session.updateChecked && Updater.enabled) {
             Session.updateChecked = true

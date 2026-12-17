@@ -453,4 +453,23 @@
     <string name="player_network_switch">Cambio de red…</string>
     <string name="player_network_wait">Reconectando en el mismo punto en un momento.</string>
     <string name="player_network_retry">El proveedor libera la conexión anterior (intento %1$d).</string>
+    <string name="premium_chip_free">Gratis</string>
+    <string name="premium_chip_trial">⭐ Prueba · %1$d d</string>
+    <string name="premium_chip_premium">⭐ Premium</string>
+    <string name="premium_title_free">Versión gratuita</string>
+    <string name="premium_title_trial">Prueba Premium gratis</string>
+    <string name="premium_title_monthly">Premium mensual</string>
+    <string name="premium_title_yearly">Premium anual</string>
+    <string name="premium_title_lifetime">Premium de por vida</string>
+    <string name="premium_title_gift">Premium regalado</string>
+    <string name="premium_until">Tu prueba Premium dura hasta el %1$s.</string>
+    <string name="premium_renews">Se renueva el %1$s.</string>
+    <string name="premium_need_account">Vincula una cuenta Binaire y disfruta 7 días de Premium gratis.</string>
+    <string name="premium_trial_over">Tu prueba Premium ha terminado. Ver sigue siendo gratis.</string>
+    <string name="premium_thanks">¡Gracias por tu apoyo!</string>
+    <string name="premium_benefits">Premium incluye:\n• Perfiles familiares con avatares y PIN\n• Sincronización entre tus dispositivos\n• Multi-TV en varias pantallas\n• Avisos de nuevos episodios\n• Versión para PC Windows\n\n2,99 € al mes o 19,99 € al año.</string>
+    <string name="premium_how_play">La suscripción desde la app llega muy pronto.</string>
+    <string name="premium_how_site">Para pasar a Premium: %1$s → Mi cuenta → Mi plan.</string>
+    <string name="premium_connect">Vincular una cuenta</string>
+    <string name="premium_open_site">Abrir la web</string>
 </resources>

@@ -453,4 +453,23 @@
     <string name="player_network_switch">Network changed…</string>
     <string name="player_network_wait">Reconnecting at the same spot in a moment.</string>
     <string name="player_network_retry">The provider is releasing the old connection (attempt %1$d).</string>
+    <string name="premium_chip_free">Free</string>
+    <string name="premium_chip_trial">⭐ Trial · %1$d d</string>
+    <string name="premium_chip_premium">⭐ Premium</string>
+    <string name="premium_title_free">Free version</string>
+    <string name="premium_title_trial">Free Premium trial</string>
+    <string name="premium_title_monthly">Monthly Premium</string>
+    <string name="premium_title_yearly">Yearly Premium</string>
+    <string name="premium_title_lifetime">Lifetime Premium</string>
+    <string name="premium_title_gift">Premium (gift)</string>
+    <string name="premium_until">Your Premium trial lasts until %1$s.</string>
+    <string name="premium_renews">Renews on %1$s.</string>
+    <string name="premium_need_account">Link a Binaire account to get 7 days of Premium for free.</string>
+    <string name="premium_trial_over">Your Premium trial has ended. Watching stays free.</string>
+    <string name="premium_thanks">Thanks for your support!</string>
+    <string name="premium_benefits">Premium includes:\n• Family profiles with avatars and PIN\n• Sync across all your devices\n• Multi-TV on several screens\n• New episode notifications\n• Windows PC version\n\n€2.99 per month or €19.99 per year.</string>
+    <string name="premium_how_play">Subscribing directly in the app is coming very soon.</string>
+    <string name="premium_how_site">To go Premium: %1$s → My account → My plan.</string>
+    <string name="premium_connect">Link an account</string>
+    <string name="premium_open_site">Open the website</string>
 </resources>

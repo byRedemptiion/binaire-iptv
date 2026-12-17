@@ -453,4 +453,23 @@
     <string name="player_network_switch">Netzwerk gewechselt…</string>
     <string name="player_network_wait">Gleich geht es an derselben Stelle weiter.</string>
     <string name="player_network_retry">Der Anbieter gibt die alte Verbindung frei (Versuch %1$d).</string>
+    <string name="premium_chip_free">Kostenlos</string>
+    <string name="premium_chip_trial">⭐ Test · %1$d T</string>
+    <string name="premium_chip_premium">⭐ Premium</string>
+    <string name="premium_title_free">Kostenlose Version</string>
+    <string name="premium_title_trial">Kostenlose Premium-Testphase</string>
+    <string name="premium_title_monthly">Premium monatlich</string>
+    <string name="premium_title_yearly">Premium jährlich</string>
+    <string name="premium_title_lifetime">Premium auf Lebenszeit</string>
+    <string name="premium_title_gift">Premium geschenkt</string>
+    <string name="premium_until">Deine Premium-Testphase läuft bis %1$s.</string>
+    <string name="premium_renews">Verlängerung am %1$s.</string>
+    <string name="premium_need_account">Verbinde ein Binaire-Konto und erhalte 7 Tage Premium gratis.</string>
+    <string name="premium_trial_over">Deine Premium-Testphase ist beendet. Schauen bleibt kostenlos.</string>
+    <string name="premium_thanks">Danke für deine Unterstützung!</string>
+    <string name="premium_benefits">Premium bietet:\n• Familienprofile mit Avataren und PIN\n• Synchronisierung auf allen Geräten\n• Multi-TV auf mehreren Bildschirmen\n• Benachrichtigungen bei neuen Folgen\n• Windows-PC-Version\n\n2,99 € pro Monat oder 19,99 € pro Jahr.</string>
+    <string name="premium_how_play">Das Abo direkt in der App kommt sehr bald.</string>
+    <string name="premium_how_site">Premium holen: %1$s → Mein Konto → Mein Tarif.</string>
+    <string name="premium_connect">Konto verbinden</string>
+    <string name="premium_open_site">Website öffnen</string>
 </resources>
