@@ -45,6 +45,47 @@ function httpGet(url, headers = {}, redirects = 0) {
   });
 }
 ipcMain.on("app-version", (e) => { e.returnValue = app.getVersion(); });
+
+// ---------- Mises à jour : release GitHub « windows-latest » (version dans la description) ----------
+const RELEASE_API = "https://api.github.com/repos/byRedemptiion/binaire-iptv/releases/tags/windows-latest";
+const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+ipcMain.handle("update-check", async () => {
+  const r = await httpGet(RELEASE_API, { "User-Agent": "Binaire-IPTV", Accept: "application/vnd.github+json" });
+  if (!r.ok) return null;
+  try {
+    const j = JSON.parse(r.body);
+    const m = /version\s*:?\s*v?(\d+\.\d+\.\d+)/i.exec(j.body || "");
+    const asset = (j.assets || []).find((a) => /Installeur\.exe$/i.test(a.name));
+    if (!m || !asset) return null;
+    return { version: m[1], url: asset.browser_download_url, newer: newer(m[1], app.getVersion()),
+      portable: !!process.env.PORTABLE_EXECUTABLE_FILE || !app.isPackaged };
+  } catch (e) { return null; }
+});
+function download(url, dest, onProgress, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    https.get(url, { headers: { "User-Agent": "Binaire-IPTV" } }, (res) => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects < 6) {
+        res.resume(); return resolve(download(new URL(res.headers.location, url).toString(), dest, onProgress, redirects + 1));
+      }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error("HTTP " + res.statusCode)); }
+      const total = +res.headers["content-length"] || 0; let got = 0;
+      const out = fs.createWriteStream(dest);
+      res.on("data", (c) => { got += c.length; if (total) onProgress(Math.round(got * 100 / total)); });
+      res.pipe(out); out.on("finish", () => out.close(() => resolve(dest))); out.on("error", reject);
+    }).on("error", reject);
+  });
+}
+ipcMain.handle("update-install", async (e, url) => {
+  try {
+    const dest = path.join(app.getPath("temp"), "Binaire-IPTV-Installeur.exe");
+    await download(url, dest, (p) => { try { e.sender.send("update-progress", p); } catch (_) {} });
+    crashLog("MAJ : installation de " + url);
+    // Installation silencieuse puis relance automatique de l'appli.
+    spawn(dest, ["/S", "--updated", "--force-run"], { detached: true, stdio: "ignore" }).unref();
+    setTimeout(() => app.quit(), 500);
+    return { ok: true };
+  } catch (err) { return { ok: false, error: err.message }; }
+});
 ipcMain.handle("http-get", (_e, url, headers) => httpGet(url, headers || {}));
 
 // ---------- Lecteur mpv (moteur de VLC) : son AC3/DTS, pistes audio & sous-titres ----------

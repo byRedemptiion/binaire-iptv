@@ -60,6 +60,9 @@ jobs:
             Set-Content -Encoding UTF8 resources/mpvconf/mpv.conf "osc=no`r`nborder=yes`r`nkeep-open=no"
             Write-Host "uosc installe"
           }
+      - id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
       - run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
@@ -70,6 +73,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: windows-latest
-          name: Binaire IPTV — Windows (maquette)
+          name: Binaire IPTV — Windows
+          body: "version ${{ steps.ver.outputs.v }}"
           files: desktop/dist/*.exe
           make_latest: false

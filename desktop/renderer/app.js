@@ -100,6 +100,26 @@ const esc = (s) => String(s ?? "");
 function applyBackground() { document.body.className = "bg-" + (localStorage.getItem("bg") || "binaire"); }
 function tickClock() { const el = $("clock"); if (el) { const d = new Date(); el.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); } }
 applyBackground();
+// Mises à jour : vérifiées au démarrage puis toutes les 6 h, bandeau « Mettre à jour ».
+async function checkUpdate() {
+  if (!window.binaire || !window.binaire.updateCheck) return;
+  const u = await window.binaire.updateCheck().catch(() => null);
+  if (!u || !u.newer || document.getElementById("updBar")) return;
+  const bar = document.createElement("div"); bar.id = "updBar"; bar.className = "updbar";
+  bar.innerHTML = `<span>🎉 Nouvelle version <b>v${esc(u.version)}</b> disponible</span><button id="updGo">Mettre à jour</button><button class="ghost" id="updLater">Plus tard</button>`;
+  document.body.appendChild(bar);
+  $("updLater").onclick = () => bar.remove();
+  $("updGo").onclick = async () => {
+    if (u.portable) { window.open("https://byredemptiion.github.io/binaire-iptv/telechargement.html", "_blank"); return; }
+    $("updGo").disabled = true; $("updLater").remove();
+    bar.querySelector("span").textContent = "Téléchargement de la mise à jour… 0 %";
+    window.binaire.onUpdateProgress((p) => { bar.querySelector("span").textContent = "Téléchargement de la mise à jour… " + p + " %"; });
+    const r = await window.binaire.updateInstall(u.url);
+    bar.querySelector("span").textContent = r && r.ok ? "Installation… l'appli va redémarrer toute seule." : "Échec du téléchargement, réessaie plus tard.";
+    if (!(r && r.ok)) $("updGo").disabled = false;
+  };
+}
+setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 6 * 3600e3);
 { const v = document.createElement("div"); v.className = "appver"; v.textContent = "Binaire IPTV PC · v" + ((window.binaire && window.binaire.version) || "?"); document.body.appendChild(v); }
 tickClock(); setInterval(tickClock, 15000);
 
