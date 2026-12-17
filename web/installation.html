@@ -142,10 +142,17 @@
   .btn.sec { background: rgba(255,255,255,.12); }
   .card + .card { margin-top: 12px; }
 </style>
+<style>
+  .topnav { display:flex; gap:8px; flex-wrap:wrap; margin: -6px 0 20px; }
+  .topnav a { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:0 14px; border-radius:21px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); color:#f2f4f8; font-weight:700; font-size:14px; text-decoration:none; white-space:nowrap; }
+  .topnav a:hover { border-color:#e5203a; }
+  .topnav a.on { background:#e5203a; border-color:#e5203a; color:#fff; }
+</style>
 </head>
 <body>
 <main>
 <header><a href="index.html"><img src="logo.png" alt="Binaire IPTV"></a><a class="who" href="index.html">Espace compte</a></header>
+  <nav class="topnav"><a href="telechargement.html">⬇️ Téléchargement</a><a href="installation.html" class="on">❓ Installation &amp; aide</a><a href="index.html">👤 Mon compte</a></nav>
 <div id="welcome" class="card hidden" style="border-color:rgba(60,207,122,.5);margin-bottom:18px"><b style="color:var(--ok)">✅ Adresse e-mail confirmée, bienvenue sur Binaire IPTV !</b><p style="margin:6px 0 0;color:var(--muted)">Ton compte est prêt et tu profites de <b>7 jours de Premium offerts</b>. Installe maintenant l'appli sur ta télé ou ton téléphone, puis connecte-la avec ton e-mail et ton mot de passe.</p></div>
 <h1>Installer Binaire IPTV</h1>
 <p class="lead">Choisis ton appareil, suis les étapes. Compte 2 minutes. Juste les liens et QR codes ? Va sur la <a href="telechargement.html">page Téléchargement</a>.</p>

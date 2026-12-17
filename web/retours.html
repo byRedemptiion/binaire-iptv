@@ -149,12 +149,19 @@
   textarea:focus { border-color: var(--accent); }
   .count { font-size: 12px; color: var(--faint); text-align: right; }
 </style>
+<style>
+  .topnav { display:flex; gap:8px; flex-wrap:wrap; margin: -6px 0 20px; }
+  .topnav a { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:0 14px; border-radius:21px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); color:#f2f4f8; font-weight:700; font-size:14px; text-decoration:none; white-space:nowrap; }
+  .topnav a:hover { border-color:#e5203a; }
+  .topnav a.on { background:#e5203a; border-color:#e5203a; color:#fff; }
+</style>
 </head>
 <body>
 <main>
   <header>
     <img src="logo.png" alt="Binaire IPTV">
   </header>
+  <nav class="topnav"><a href="telechargement.html">⬇️ Téléchargement</a><a href="installation.html">❓ Installation &amp; aide</a><a href="index.html">👤 Mon compte</a></nav>
   <section id="v-form">
     <h1>Ton avis sur Binaire</h1>
     <p class="lead">Un bug, une idée, un truc qui t'a plu ? Dis-le ici : chaque retour est lu et aide à améliorer l'appli.</p>

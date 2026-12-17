@@ -156,10 +156,17 @@
   .dl .btn { margin: 12px 0 0; }
   .dl .grow { flex: 1; }
 </style>
+<style>
+  .topnav { display:flex; gap:8px; flex-wrap:wrap; margin: -6px 0 20px; }
+  .topnav a { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:0 14px; border-radius:21px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); color:#f2f4f8; font-weight:700; font-size:14px; text-decoration:none; white-space:nowrap; }
+  .topnav a:hover { border-color:#e5203a; }
+  .topnav a.on { background:#e5203a; border-color:#e5203a; color:#fff; }
+</style>
 </head>
 <body>
 <main>
 <header><a href="index.html"><img src="logo.png" alt="Binaire IPTV"></a><a class="who" href="index.html">Espace compte</a></header>
+  <nav class="topnav"><a href="telechargement.html" class="on">⬇️ Téléchargement</a><a href="installation.html">❓ Installation &amp; aide</a><a href="index.html">👤 Mon compte</a></nav>
 <h1>Télécharger Binaire IPTV</h1>
 <p class="lead">Choisis ta version. Un seul compte Binaire pour tous tes appareils.</p>
 <div class="dl">
