@@ -512,4 +512,11 @@
     <string name="premium_chip_monthly">⭐ Mensuel</string>
     <string name="premium_chip_yearly">⭐ Annuel</string>
     <string name="premium_chip_lifetime">⭐ À vie</string>
+    <string name="filters_title">Comment afficher tes listes ?</string>
+    <string name="filters_all">Tout afficher : toutes les versions de chaque chaîne et film (modifiable ensuite dans Réglages)</string>
+    <string name="filters_merge">Regrouper les doublons : une seule ligne par chaîne et film, dans ta qualité préférée</string>
+    <string name="filters_quality_title">Quelle qualité préfères-tu ?</string>
+    <string name="filters_adult_title">Catégories adultes</string>
+    <string name="filters_adult_hide">Les masquer</string>
+    <string name="filters_adult_show">Les afficher</string>
 </resources>

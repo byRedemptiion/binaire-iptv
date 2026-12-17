@@ -477,4 +477,11 @@
     <string name="premium_chip_monthly">⭐ Monthly</string>
     <string name="premium_chip_yearly">⭐ Yearly</string>
     <string name="premium_chip_lifetime">⭐ Lifetime</string>
+    <string name="filters_title">How should your lists be shown?</string>
+    <string name="filters_all">Show everything: every version of each channel and film (can be changed later in Settings)</string>
+    <string name="filters_merge">Group duplicates: one line per channel and film, in your preferred quality</string>
+    <string name="filters_quality_title">Which quality do you prefer?</string>
+    <string name="filters_adult_title">Adult categories</string>
+    <string name="filters_adult_hide">Hide them</string>
+    <string name="filters_adult_show">Show them</string>
 </resources>

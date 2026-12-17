@@ -477,4 +477,11 @@
     <string name="premium_chip_monthly">⭐ Mensile</string>
     <string name="premium_chip_yearly">⭐ Annuale</string>
     <string name="premium_chip_lifetime">⭐ A vita</string>
+    <string name="filters_title">Come mostrare le tue liste?</string>
+    <string name="filters_all">Mostra tutto: tutte le versioni di ogni canale e film (modificabile poi nelle Impostazioni)</string>
+    <string name="filters_merge">Raggruppa i doppioni: una riga per canale e film, nella qualità preferita</string>
+    <string name="filters_quality_title">Quale qualità preferisci?</string>
+    <string name="filters_adult_title">Categorie per adulti</string>
+    <string name="filters_adult_hide">Nasconderle</string>
+    <string name="filters_adult_show">Mostrarle</string>
 </resources>

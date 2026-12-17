@@ -118,6 +118,11 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = HashSet(sp.getStringSet("countries", emptySet()) ?: emptySet())
         set(v) = sp.edit().putStringSet("countries", v).apply()
 
+    /** Assistant « comment afficher tes listes » déjà passé pour ce profil. */
+    var filtersConfigured: Boolean
+        get() = sp.getBoolean("filters_done", false)
+        set(v) = sp.edit().putBoolean("filters_done", v).apply()
+
     var cleanNames: Boolean
         get() = sp.getBoolean("clean_names", true)
         set(v) = sp.edit().putBoolean("clean_names", v).apply()

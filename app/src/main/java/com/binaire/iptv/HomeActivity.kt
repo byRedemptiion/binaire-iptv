@@ -24,6 +24,8 @@ class HomeActivity : BaseActivity() {
         setupHeader(null, showBack = false)
         findViewById<ImageView>(R.id.headerLogo).layoutParams.height = dp(46f)
 
+        if (!prefs.filtersConfigured) findViewById<View>(R.id.root).post { askFilters() }
+
         val nLive = Session.items(Kind.LIVE).size
         val nMovies = Session.items(Kind.MOVIE).size
         val nSeries = Session.items(Kind.SERIES).size
@@ -172,6 +174,38 @@ class HomeActivity : BaseActivity() {
         findViewById<View>(R.id.tileTv)?.findViewById<TextView>(R.id.tileSub)?.text = "${Session.items(Kind.LIVE).size} chaînes en direct"
         findViewById<View>(R.id.tileFilms)?.findViewById<TextView>(R.id.tileSub)?.text = "${Session.items(Kind.MOVIE).size} films"
         findViewById<View>(R.id.tileSeries)?.findViewById<TextView>(R.id.tileSub)?.text = "${Session.items(Kind.SERIES).size} séries"
+    }
+
+    /**
+     * Premier passage sur ce profil : rien n'est filtré d'office, on demande comment afficher les listes
+     * (toutes les versions ou doublons regroupés, qualité préférée, catégories adultes).
+     */
+    private fun askFilters() {
+        if (isFinishing) return
+        val finish = { merge: Boolean, quality: String, hideAdult: Boolean ->
+            prefs.mergeDuplicates = merge
+            prefs.preferredQuality = quality
+            prefs.hideAdult = hideAdult
+            prefs.filtersConfigured = true
+            rebuildWithProgress { recreate() }
+        }
+        val askAdult = { merge: Boolean, quality: String ->
+            if (Profiles.current(this)?.kid == true) finish(merge, quality, true)
+            else androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.filters_adult_title)
+                .setItems(arrayOf(getString(R.string.filters_adult_hide), getString(R.string.filters_adult_show))) { _, w -> finish(merge, quality, w == 0) }
+                .setCancelable(false).show()
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.filters_title)
+            .setItems(arrayOf(getString(R.string.filters_all), getString(R.string.filters_merge))) { _, which ->
+                if (which == 0) askAdult(false, "auto")
+                else androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.filters_quality_title)
+                    .setItems(Library.qualityChoices.map { it.second }.toTypedArray()) { _, q -> askAdult(true, Library.qualityChoices[q].first) }
+                    .setCancelable(false).show()
+            }
+            .setCancelable(false).show()
     }
 
     override fun onResume() {
