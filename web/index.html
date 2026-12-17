@@ -823,10 +823,11 @@
   // ---------- Ma formule (Gratuit / Premium) ----------
   // Liens de paiement Stripe : à remplir quand le compte Stripe de ML Digital est prêt.
   const OFFERS = [
-    { id: "monthly", name: "Mensuel", price: "2,99 €", per: "par mois", link: "" },
-    { id: "yearly", name: "Annuel", price: "29,99 €", per: "par an · 2 mois offerts", link: "", best: true }
+    { id: "monthly", name: "Mensuel", price: "2,99 €", per: "par mois", link: "https://buy.stripe.com/fZu6ozbqe9zAgym7KP1gs00" },
+    { id: "yearly", name: "Annuel", price: "29,99 €", per: "par an · 2 mois offerts", link: "https://buy.stripe.com/6oU14f9i68vwbe2aX11gs01", best: true }
   ];
   const TRIAL_DAYS = 7;
+  const PORTAL = "https://billing.stripe.com/p/login/fZu6ozbqe9zAgym7KP1gs00";
   const fmtDate = (t) => new Date(t).toLocaleDateString(document.documentElement.lang || "fr-FR", { day: "numeric", month: "long", year: "numeric" });
   function planState(u) {
     const now = Date.now();
@@ -863,6 +864,14 @@
           : `<button type="button" class="secondary" disabled style="width:100%;margin-top:8px">${esc(t("Bientôt disponible"))}</button>`}
       </div>`).join("");
     $("plan-hint").textContent = paid ? "" : t("Sur Google Play, l'abonnement se prend directement dans l'appli. Résiliable à tout moment.");
+    // Abonnement payé sur le site : lien vers le portail Stripe (résilier, changer de carte, factures).
+    if ((st.k === "monthly" || st.k === "yearly") && u.planSource !== "play") {
+      $("offers").innerHTML = `<a href="${PORTAL}?prefilled_email=${encodeURIComponent(auth.currentUser.email || "")}" target="_blank" rel="noopener"><button type="button" class="secondary" style="width:100%">${esc(t("Gérer mon abonnement (factures, carte, résiliation)"))}</button></a>`;
+    }
+    // Retour de Stripe après paiement : le Premium est activé à la main pour l'instant.
+    if (new URLSearchParams(location.search).has("paye") && !paid) {
+      $("plan-hint").textContent = t("Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.");
+    }
   }
 
   // ---------- Mon compte ----------

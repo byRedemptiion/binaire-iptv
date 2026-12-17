@@ -6,6 +6,8 @@
 
   var TR = {
     en: {
+      "Gérer mon abonnement (factures, carte, résiliation)": "Manage my subscription (invoices, card, cancel)",
+      "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "Thanks for your payment! Premium will be activated on this account within a few hours.",
       "Ma formule": "My plan",
       "Gratuit": "Free",
       "TV en direct, films et séries": "Live TV, movies and series",
@@ -237,6 +239,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "Remove “%s”? It will no longer be able to read your subscriptions or profiles."
     },
     de: {
+      "Gérer mon abonnement (factures, carte, résiliation)": "Mein Abo verwalten (Rechnungen, Karte, Kündigung)",
+      "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "Danke für deine Zahlung! Premium wird in den nächsten Stunden auf diesem Konto aktiviert.",
       "Ma formule": "Mein Tarif",
       "Gratuit": "Kostenlos",
       "TV en direct, films et séries": "Live-TV, Filme und Serien",
@@ -468,6 +472,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "„%s“ entfernen? Es kann dann deine Abos und Profile nicht mehr lesen."
     },
     es: {
+      "Gérer mon abonnement (factures, carte, résiliation)": "Gestionar mi suscripción (facturas, tarjeta, cancelar)",
+      "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "¡Gracias por tu pago! Premium se activará en esta cuenta en las próximas horas.",
       "Ma formule": "Mi plan",
       "Gratuit": "Gratis",
       "TV en direct, films et séries": "TV en directo, películas y series",
@@ -699,6 +705,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "¿Quitar «%s»? Ya no podrá leer tus suscripciones ni tus perfiles."
     },
     it: {
+      "Gérer mon abonnement (factures, carte, résiliation)": "Gestisci il mio abbonamento (fatture, carta, disdetta)",
+      "Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.": "Grazie per il pagamento! Premium verrà attivato su questo account entro poche ore.",
       "Ma formule": "Il mio piano",
       "Gratuit": "Gratis",
       "TV en direct, films et séries": "TV in diretta, film e serie",
