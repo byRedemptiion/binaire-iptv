@@ -12,13 +12,13 @@
   <div class="center">
     <div class="card" style="width:440px">
       <div class="brand">Binaire<b>IPTV</b></div>
-      <div class="tabs" role="tablist">
+      <div class="tabs hidden" role="tablist">
         <button type="button" id="mAccount" aria-selected="true">Mon compte</button>
         <button type="button" id="mDirect" aria-selected="false">Mon abonnement</button>
       </div>
 
       <form class="stack" id="f-login">
-        <p class="lead" id="accLead">Connecte-toi pour retrouver tes abonnements et profils sur tous tes appareils.</p>
+        <p class="lead" id="accLead">Connecte-toi avec ton compte Binaire pour retrouver tes abonnements et profils. La version PC fait partie de Premium (7 jours d'essai offerts).</p>
         <input type="email" id="email" placeholder="E-mail" autocomplete="username">
         <input type="password" id="pass" placeholder="Mot de passe" autocomplete="current-password">
         <div class="msg" id="l-msg"></div>
@@ -50,6 +50,24 @@
         <div class="msg" id="d-msg"></div>
         <button id="d-go" type="submit">Lancer</button>
       </form>
+    </div>
+  </div>
+</section>
+
+<!-- Version PC réservée à Premium -->
+<section id="locked" class="hidden">
+  <div class="center">
+    <div class="card" style="width:500px;text-align:center">
+      <div style="font-size:44px">⭐</div>
+      <div class="brand" style="font-size:22px;margin:6px 0 10px">La version PC fait partie de <b>Premium</b></div>
+      <p class="lead" id="lockLead">Ton essai Premium est terminé. Passe à Premium pour regarder Binaire IPTV sur ton PC.</p>
+      <p class="lead" style="margin-top:6px">2,99 € par mois ou 29,99 € par an · sans engagement.<br>Sur ta télé et ton téléphone, la version Gratuite reste disponible.</p>
+      <div class="stack" style="margin-top:16px">
+        <button id="lockSubscribe">Passer à Premium</button>
+        <button class="sec" id="lockRetry">J'ai payé, actualiser</button>
+        <button class="ghost" id="lockLogout">Changer de compte</button>
+      </div>
+      <div class="msg" id="lock-msg"></div>
     </div>
   </div>
 </section>

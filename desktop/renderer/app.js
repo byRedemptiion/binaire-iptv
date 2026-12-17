@@ -74,7 +74,7 @@ async function tryMpv(opts) {
   return false;
 }
 
-const views = ["login", "who", "home", "browse", "settings"];
+const views = ["login", "locked", "who", "home", "browse", "settings"];
 const show = (v) => views.forEach((x) => $(x).classList.toggle("hidden", x !== v));
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2400); }
 function setAccent(i) { document.documentElement.style.setProperty("--accent", ACCENTS[(+i) || 0] || ACCENTS[0]); }
@@ -194,14 +194,28 @@ onAuthStateChanged(auth, async (user) => {
     uid = user.uid;
     return loadAccount();
   }
-  if (localStorage.getItem("useLocal") === "1" && localStorage.getItem("localSub")) return startLocal();
+  // Version PC = Premium : plus d'accès sans compte Binaire.
+  localStorage.removeItem("useLocal");
   show("login");
 });
 
 async function loadAccount() {
   // Version PC utilisée (affichée dans le panneau admin).
   setDoc(doc(db, "users", uid), { pcVersion: (window.binaire && window.binaire.version) || "", pcSeen: Date.now() }, { merge: true }).catch(() => {});
-  getDoc(doc(db, "users", uid)).then((s) => showPlan(s.exists() ? s.data() : {})).catch(() => {});
+  // Version PC réservée à Premium (essai de 7 jours démarré au premier usage du compte).
+  let u = null;
+  try { const s = await getDoc(doc(db, "users", uid)); u = s.exists() ? s.data() : {}; } catch (e) { u = null; }
+  if (u) {
+    if (!u.trialUntil && (!u.plan || u.plan === "free")) {
+      const until = Date.now() + 7 * 864e5;
+      try { await setDoc(doc(db, "users", uid), { trialUntil: until }, { merge: true }); u.trialUntil = until; } catch (e) {}
+    }
+    showPlan(u);
+    if (!isPremium(u)) {
+      $("lockLead").textContent = u.trialUntil ? "Ton essai Premium de 7 jours est terminé. Passe à Premium pour continuer à regarder Binaire IPTV sur ton PC." : "Passe à Premium pour regarder Binaire IPTV sur ton PC.";
+      return show("locked");
+    }
+  }
   try {
     const sSnap = await getDocs(collection(db, "users", uid, "subs"));
     subs = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -217,6 +231,15 @@ async function loadAccount() {
 }
 
 // ---------- Formule (à droite du titre) ----------
+function isPremium(u) {
+  const now = Date.now(), p = u.plan || "free";
+  if (["founder", "lifetime", "gift", "tester"].includes(p)) return true;
+  if ((p === "monthly" || p === "yearly") && (!u.planUntil || u.planUntil > now)) return true;
+  return (u.trialUntil || 0) > now;
+}
+$("lockSubscribe").onclick = () => window.open("https://byredemptiion.github.io/binaire-iptv/", "_blank");
+$("lockRetry").onclick = () => { $("lock-msg").className = "msg"; loadAccount(); };
+$("lockLogout").onclick = () => signOut(auth);
 function showPlan(u) {
   const now = Date.now(), p = u.plan || "free";
   let txt = "Gratuit", gold = true;
