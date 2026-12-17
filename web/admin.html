@@ -234,6 +234,12 @@
   const SOURCES = { play: "Google Play", stripe: "Site (Stripe)", admin: "Activé à la main" };
   const PREMIUM = new Set(["founder", "tester", "gift", "monthly", "yearly", "lifetime"]);
   const DAY = 86400000;
+  const premiumNow = (u) => {
+    const p = u.plan || "free", now = Date.now();
+    if (["founder", "tester", "gift", "lifetime"].includes(p)) return true;
+    if ((p === "monthly" || p === "yearly") && (!u.planUntil || u.planUntil > now)) return true;
+    return (u.trialUntil || 0) > now - DAY; // 1 jour de marge
+  };
 
   let users = [];
   let testers = [];
@@ -246,6 +252,8 @@
   const versionsOf = (u) => {
     const tags = [...new Set(u.devices.map((d) => d.version).filter(Boolean))].map((v) => "📺 " + v);
     if (u.pcVersion) tags.push("💻 " + u.pcVersion);
+    // Utilise le PC sans Premium actif (appli modifiée ?) : utilisation PC récente alors que la formule est terminée.
+    if (u.pcSeen && Date.now() - u.pcSeen < 7 * DAY && !premiumNow(u)) tags.push("⚠️ PC sans Premium");
     return tags.length ? `<div class="sub">${esc(tags.join(" · "))}</div>` : "";
   };
   // Drapeau emoji depuis un code pays ISO 2 lettres (ex. "FR" -> 🇫🇷).

@@ -100,6 +100,7 @@ const esc = (s) => String(s ?? "");
 function applyBackground() { document.body.className = "bg-" + (localStorage.getItem("bg") || "binaire"); }
 function tickClock() { const el = $("clock"); if (el) { const d = new Date(); el.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); } }
 applyBackground();
+{ const v = document.createElement("div"); v.className = "appver"; v.textContent = "Binaire IPTV PC · v" + ((window.binaire && window.binaire.version) || "?"); document.body.appendChild(v); }
 tickClock(); setInterval(tickClock, 15000);
 
 // ---------- Connexion ----------
@@ -216,8 +217,7 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 async function loadAccount() {
-  // Version PC utilisée (affichée dans le panneau admin).
-  setDoc(doc(db, "users", uid), { pcVersion: (window.binaire && window.binaire.version) || "", pcSeen: Date.now() }, { merge: true }).catch(() => {});
+  const pcVer = (window.binaire && window.binaire.version) || "";
   // Version PC réservée à Premium (essai de 7 jours démarré au premier usage du compte).
   let u = null;
   try { const s = await getDoc(doc(db, "users", uid)); u = s.exists() ? s.data() : {}; } catch (e) { u = null; }
@@ -229,9 +229,12 @@ async function loadAccount() {
     showPlan(u);
     if (!isPremium(u)) {
       $("lockLead").textContent = u.trialUntil ? "Ton essai Premium de 7 jours est terminé. Passe à Premium pour continuer à regarder Binaire IPTV sur ton PC." : "Passe à Premium pour regarder Binaire IPTV sur ton PC.";
+      setDoc(doc(db, "users", uid), { pcVersion: pcVer, pcLocked: Date.now() }, { merge: true }).catch(() => {});
       return show("locked");
     }
   }
+  // Version PC utilisée + dernière utilisation (panneau admin) — seulement si l'accès est accordé.
+  setDoc(doc(db, "users", uid), { pcVersion: pcVer, pcSeen: Date.now() }, { merge: true }).catch(() => {});
   try {
     const sSnap = await getDocs(collection(db, "users", uid, "subs"));
     subs = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));

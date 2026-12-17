@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("binaire", {
   platform: process.platform,
-  version: "0.8.11",
+  version: ipcRenderer.sendSync("app-version"),
   httpGet: (url, headers) => ipcRenderer.invoke("http-get", url, headers),
   mpvAvailable: () => ipcRenderer.invoke("mpv-available"),
   mpvPlay: (opts) => ipcRenderer.invoke("mpv-play", opts),

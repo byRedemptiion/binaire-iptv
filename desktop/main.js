@@ -44,6 +44,7 @@ function httpGet(url, headers = {}, redirects = 0) {
     req.end();
   });
 }
+ipcMain.on("app-version", (e) => { e.returnValue = app.getVersion(); });
 ipcMain.handle("http-get", (_e, url, headers) => httpGet(url, headers || {}));
 
 // ---------- Lecteur mpv (moteur de VLC) : son AC3/DTS, pistes audio & sous-titres ----------
