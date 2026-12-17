@@ -18,14 +18,14 @@ jobs:
         run: echo "::warning::Ajoute les secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, STRIPE_WEBHOOK_SECRET et FIREBASE_SERVICE_ACCOUNT pour déployer."
       - name: Déploie sur Cloudflare Workers
         if: env.CF_TOKEN != ''
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: stripe-webhook
-          secrets: |
-            STRIPE_WEBHOOK_SECRET
-            FIREBASE_SERVICE_ACCOUNT
+        working-directory: stripe-webhook
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          npx --yes wrangler@4 deploy
+          for k in STRIPE_WEBHOOK_SECRET FIREBASE_SERVICE_ACCOUNT; do
+            if [ -n "${!k}" ]; then printf '%s' "${!k}" | npx --yes wrangler@4 secret put $k; else echo "::warning::$k pas encore défini"; fi
+          done
