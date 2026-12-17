@@ -146,6 +146,7 @@
 <body>
 <main>
 <header><a href="index.html"><img src="logo.png" alt="Binaire IPTV"></a><a class="who" href="index.html">Espace compte</a></header>
+<div id="welcome" class="card hidden" style="border-color:rgba(60,207,122,.5);margin-bottom:18px"><b style="color:var(--ok)">✅ Adresse e-mail confirmée, bienvenue sur Binaire IPTV !</b><p style="margin:6px 0 0;color:var(--muted)">Ton compte est prêt et tu profites de <b>7 jours de Premium offerts</b>. Installe maintenant l'appli sur ta télé ou ton téléphone, puis connecte-la avec ton e-mail et ton mot de passe.</p></div>
 <h1>Installer Binaire IPTV</h1>
 <p class="lead">Choisis ton appareil, suis les étapes. Compte 2 minutes.</p>
 <div class="dev" role="tablist">
@@ -230,6 +231,7 @@
 <footer><a href="index.html">Espace compte</a> · <a href="installation.html">Installation</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="suppression-compte.html">Supprimer son compte</a></footer>
 </main>
 <script>
+if(new URLSearchParams(location.search).has("bienvenue")) document.getElementById("welcome").classList.remove("hidden");
 const bs=[...document.querySelectorAll(".dev button")];
 function show(d){bs.forEach(b=>b.setAttribute("aria-selected",b.dataset.d===d));document.querySelectorAll("section[data-p]").forEach(s=>s.classList.toggle("hidden",s.dataset.p!==d));history.replaceState(null,"","#"+d);}
 bs.forEach(b=>b.onclick=()=>show(b.dataset.d));

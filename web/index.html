@@ -358,6 +358,8 @@
     sendPasswordResetEmail, signOut, sendEmailVerification, reload,
     EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, deleteUser
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  // Après le clic dans l'e-mail de confirmation → page d'installation avec message de bienvenue.
+  const VERIFY_LINK = { url: "https://byredemptiion.github.io/binaire-iptv/installation.html?bienvenue=1" };
   import {
     getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -452,7 +454,7 @@
       if (mode === "signup") {
         pendingSignup = { name: $("a-name").value.trim(), country: detectCountry() };
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        try { await sendEmailVerification(cred.user); } catch (err) { /* renvoyable depuis l'écran suivant */ }
+        try { await sendEmailVerification(cred.user, VERIFY_LINK); } catch (err) { /* renvoyable depuis l'écran suivant */ }
       } else await signInWithEmailAndPassword(auth, email, pass);
     } catch (err) {
       const c = (err && err.code) || "";
@@ -616,7 +618,7 @@
   $("vf-check").onclick = () => checkVerified(true);
   $("vf-resend").onclick = async () => {
     try {
-      await sendEmailVerification(auth.currentUser);
+      await sendEmailVerification(auth.currentUser, VERIFY_LINK);
       msg("vf-msg", "E-mail renvoyé.", true);
     } catch (err) {
       msg("vf-msg", authError(err));
