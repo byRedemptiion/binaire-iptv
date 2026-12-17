@@ -6,6 +6,8 @@
 
   var TR = {
     en: {
+      "Sur le compte": "On the account",
+      "pas toi ? Changer de compte": "not you? Switch account",
       "Fondateur de Binaire": "Binaire Founder",
       "Premium à vie · Créateur de l'appli": "Lifetime Premium · Creator of the app",
       "Gérer mon abonnement (factures, carte, résiliation)": "Manage my subscription (invoices, card, cancel)",
@@ -241,6 +243,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "Remove “%s”? It will no longer be able to read your subscriptions or profiles."
     },
     de: {
+      "Sur le compte": "Auf dem Konto",
+      "pas toi ? Changer de compte": "nicht du? Konto wechseln",
       "Fondateur de Binaire": "Binaire-Gründer",
       "Premium à vie · Créateur de l'appli": "Premium auf Lebenszeit · Schöpfer der App",
       "Gérer mon abonnement (factures, carte, résiliation)": "Mein Abo verwalten (Rechnungen, Karte, Kündigung)",
@@ -476,6 +480,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "„%s“ entfernen? Es kann dann deine Abos und Profile nicht mehr lesen."
     },
     es: {
+      "Sur le compte": "En la cuenta",
+      "pas toi ? Changer de compte": "¿no eres tú? Cambiar de cuenta",
       "Fondateur de Binaire": "Fundador de Binaire",
       "Premium à vie · Créateur de l'appli": "Premium de por vida · Creador de la app",
       "Gérer mon abonnement (factures, carte, résiliation)": "Gestionar mi suscripción (facturas, tarjeta, cancelar)",
@@ -711,6 +717,8 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "¿Quitar «%s»? Ya no podrá leer tus suscripciones ni tus perfiles."
     },
     it: {
+      "Sur le compte": "Sull'account",
+      "pas toi ? Changer de compte": "non sei tu? Cambia account",
       "Fondateur de Binaire": "Fondatore di Binaire",
       "Premium à vie · Créateur de l'appli": "Premium a vita · Creatore dell'app",
       "Gérer mon abonnement (factures, carte, résiliation)": "Gestisci il mio abbonamento (fatture, carta, disdetta)",

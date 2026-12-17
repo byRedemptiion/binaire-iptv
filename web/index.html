@@ -258,6 +258,7 @@
       <p class="lead" style="margin:0">Un appareil demande l'accès à ton compte avec le code</p>
       <div class="code" id="ap-code"></div>
       <p class="hint" id="ap-model" style="margin:0"></p>
+      <p class="hint" style="margin:0">Sur le compte <b id="ap-acct"></b> · <a href="#" id="ap-switch">pas toi ? Changer de compte</a></p>
       <label style="text-align:left">Nom de l'appareil
         <input type="text" id="ap-name" maxlength="30" placeholder="TV du salon">
       </label>
@@ -483,6 +484,8 @@
     }
   };
   $("logout").onclick = () => signOut(auth);
+  // Code TV en cours : se déconnecter sans perdre le code (ex. compte prêté resté connecté sur le téléphone).
+  $("ap-switch").onclick = (e) => { e.preventDefault(); signOut(auth); };
 
   // ---------- Mon profil : pseudo, e-mail, mot de passe ----------
   $("f-me").onsubmit = async (e) => {
@@ -755,6 +758,7 @@
   async function startApprove(code) {
     pendingCode = code;
     msg("ap-msg", "");
+    $("ap-acct").textContent = (auth.currentUser && auth.currentUser.email) || "";
     show("v-loading");
     let snap;
     try {
