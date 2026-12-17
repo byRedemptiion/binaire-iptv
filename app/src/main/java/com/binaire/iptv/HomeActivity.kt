@@ -85,16 +85,7 @@ class HomeActivity : BaseActivity() {
     /** Pastille de formule en haut : Gratuit, Essai (jours restants) ou Premium. */
     private fun setupPremiumChip(st: Premium.Status) {
         val chip: TextView = findViewById(R.id.headerPremium)
-        chip.text = when (st.kind) {
-            "trial" -> getString(R.string.premium_chip_trial, Premium.daysLeft(st.until))
-            "free", "none" -> getString(R.string.premium_chip_free)
-            "founder" -> getString(R.string.premium_chip_founder)
-            else -> getString(R.string.premium_chip_premium)
-        }
-        val gold = 0xFFE8B931.toInt()
-        chip.setTextColor(if (st.active) gold else BTheme.WHITE)
-        chip.background = BTheme.selector(this, 18f, BTheme.PANEL, accent, BTheme.WHITE, null, 2f)
-        chip.visibility = View.VISIBLE
+        styleFormulaChip(chip, st, clickable = true)
         chip.setOnClickListener { showPremiumInfo(st) }
     }
 

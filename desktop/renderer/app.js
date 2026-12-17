@@ -201,6 +201,7 @@ onAuthStateChanged(auth, async (user) => {
 async function loadAccount() {
   // Version PC utilisée (affichée dans le panneau admin).
   setDoc(doc(db, "users", uid), { pcVersion: (window.binaire && window.binaire.version) || "", pcSeen: Date.now() }, { merge: true }).catch(() => {});
+  getDoc(doc(db, "users", uid)).then((s) => showPlan(s.exists() ? s.data() : {})).catch(() => {});
   try {
     const sSnap = await getDocs(collection(db, "users", uid, "subs"));
     subs = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -213,6 +214,19 @@ async function loadAccount() {
   // Choix du profil
   if (profiles.length === 1) return selectProfile(profiles[0]);
   renderWho();
+}
+
+// ---------- Formule (à droite du titre) ----------
+function showPlan(u) {
+  const now = Date.now(), p = u.plan || "free";
+  let txt = "Gratuit", gold = true;
+  if (p === "founder") txt = "👑 Fondateur";
+  else if (p === "lifetime") txt = "⭐ À vie";
+  else if (p === "gift" || p === "tester") txt = "⭐ Premium";
+  else if ((p === "monthly" || p === "yearly") && (!u.planUntil || u.planUntil > now)) txt = p === "monthly" ? "⭐ Mensuel" : "⭐ Annuel";
+  else if (u.trialUntil > now) txt = "⭐ Essai · " + Math.ceil((u.trialUntil - now) / 864e5) + " j";
+  else gold = false;
+  document.querySelectorAll(".planChip").forEach((c) => { c.textContent = txt; c.classList.toggle("gold", gold); c.classList.remove("hidden"); });
 }
 
 // ---------- Qui regarde ----------

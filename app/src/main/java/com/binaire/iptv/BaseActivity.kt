@@ -85,8 +85,34 @@ abstract class BaseActivity : AppCompatActivity() {
         }
         val divider: View? = findViewById(R.id.headerDivider)
         divider?.visibility = if (title.isNullOrEmpty()) View.GONE else View.VISIBLE
+        // Formule du compte à droite du logo, sur toutes les pages (simple badge, non focalisable).
+        (findViewById<TextView>(R.id.headerPremium))?.let { chip ->
+            val st = Premium.cached(this)
+            if (st.kind == "none") chip.visibility = View.GONE
+            else styleFormulaChip(chip, st, clickable = false)
+        }
         clockView = findViewById(R.id.clock)
         clockView?.visibility = if (prefs.showClock) View.VISIBLE else View.GONE
+    }
+
+    /** Texte de la formule : 👑 Fondateur, ⭐ Mensuel, ⭐ Annuel, ⭐ À vie, ⭐ Essai · N j, Gratuit… */
+    protected fun formulaLabel(st: Premium.Status): String = when (st.kind) {
+        "trial" -> getString(R.string.premium_chip_trial, Premium.daysLeft(st.until))
+        "free", "none" -> getString(R.string.premium_chip_free)
+        "founder" -> getString(R.string.premium_chip_founder)
+        "monthly" -> getString(R.string.premium_chip_monthly)
+        "yearly" -> getString(R.string.premium_chip_yearly)
+        "lifetime" -> getString(R.string.premium_chip_lifetime)
+        else -> getString(R.string.premium_chip_premium)
+    }
+
+    protected fun styleFormulaChip(chip: TextView, st: Premium.Status, clickable: Boolean) {
+        chip.text = formulaLabel(st)
+        chip.setTextColor(if (st.active) 0xFFE8B931.toInt() else BTheme.WHITE)
+        chip.background = BTheme.selector(this, 18f, BTheme.PANEL, accent, BTheme.WHITE, null, 2f)
+        chip.isFocusable = clickable
+        chip.isClickable = clickable
+        chip.visibility = View.VISIBLE
     }
 
     /** Plein écran : pas de barres système (téléphones), comme sur une TV. */

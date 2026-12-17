@@ -509,4 +509,7 @@
     <string name="premium_open_site">Ouvrir le site</string>
     <string name="premium_chip_founder">👑 Fondateur</string>
     <string name="premium_title_founder">👑 Fondateur de Binaire</string>
+    <string name="premium_chip_monthly">⭐ Mensuel</string>
+    <string name="premium_chip_yearly">⭐ Annuel</string>
+    <string name="premium_chip_lifetime">⭐ À vie</string>
 </resources>

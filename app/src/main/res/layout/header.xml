@@ -32,6 +32,22 @@
         android:contentDescription="@string/app_name"
         android:src="@drawable/logo" />
 
+    <TextView
+        android:id="@+id/headerPremium"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_marginStart="12dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:singleLine="true"
+        android:textColor="@color/text"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <View
         android:id="@+id/headerDivider"
         android:layout_width="1dp"
@@ -65,21 +81,6 @@
         android:inputType="text"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/headerPremium"
-        android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:layout_marginEnd="10dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:singleLine="true"
-        android:textColor="@color/text"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
 
     <TextView
         android:id="@+id/headerMultiTv"
