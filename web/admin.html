@@ -111,6 +111,7 @@
   .b-tester { background: rgba(162, 123, 246, 0.18); color: var(--violet); }
   .b-gift, .b-lifetime { background: rgba(232, 185, 49, 0.16); color: var(--gold); }
   .b-monthly, .b-yearly { background: rgba(60, 207, 122, 0.15); color: var(--ok); }
+  .b-trial { background: rgba(80, 160, 255, 0.16); color: #7fb6ff; }
   .b-blocked { background: rgba(229, 32, 58, 0.18); color: var(--warn); }
   .b-yes { background: rgba(60, 207, 122, 0.15); color: var(--ok); }
   .actions { display: flex; gap: 6px; align-items: center; }
@@ -176,8 +177,14 @@
       <select id="filter" aria-label="Filtrer">
         <option value="all">Tous</option>
         <option value="premium">Premium (payant ou offert)</option>
-        <option value="free">Gratuit</option>
+        <option value="paying">Payants</option>
+        <option value="monthly">— Mensuel</option>
+        <option value="yearly">— Annuel</option>
+        <option value="lifetime">— À vie</option>
+        <option value="gift">Premium offert</option>
         <option value="tester">Testeurs</option>
+        <option value="trial">En essai 7 jours</option>
+        <option value="free">Gratuit</option>
         <option value="blocked">Bloqués</option>
       </select>
       <button type="button" class="secondary hidden" id="copy-gmail">Copier les Gmail pour Google Play</button>
@@ -218,8 +225,11 @@
     gift: "Premium offert",
     monthly: "Mensuel",
     yearly: "Annuel",
-    lifetime: "À vie"
+    lifetime: "À vie",
+    trial: "Essai Premium"
   };
+  const PAID = new Set(["monthly", "yearly", "lifetime"]);
+  const SOURCES = { play: "Google Play", stripe: "Site (Stripe)", admin: "Activé à la main" };
   const PREMIUM = new Set(["tester", "gift", "monthly", "yearly", "lifetime"]);
   const DAY = 86400000;
 
@@ -257,8 +267,9 @@
   function planOf(u) {
     const p = u.plan || "free";
     // Formule payante échue : retour au gratuit.
-    if ((p === "monthly" || p === "yearly") && u.planUntil && u.planUntil < Date.now()) return "free";
-    return PLANS[p] ? p : "free";
+    if ((p === "monthly" || p === "yearly") && u.planUntil && u.planUntil < Date.now()) return u.trialUntil > Date.now() ? "trial" : "free";
+    if (p === "free" && u.trialUntil && u.trialUntil > Date.now()) return "trial";
+    return PLANS[p] && p !== "trial" ? p : "free";
   }
 
   // ---------- Connexion ----------
@@ -328,7 +339,8 @@
   function renderStats() {
     const week = Date.now() - 7 * DAY;
     const premium = users.filter((u) => PREMIUM.has(planOf(u))).length;
-    const paying = users.filter((u) => ["monthly", "yearly", "lifetime"].includes(planOf(u))).length;
+    const paying = users.filter((u) => PAID.has(planOf(u))).length;
+    const count = (k) => users.filter((u) => planOf(u) === k).length;
     const active = users.filter((u) => u.lastSeen && u.lastSeen > week).length;
     const fresh = users.filter((u) => u.createdAt && u.createdAt > week).length;
     const cards = [
@@ -336,6 +348,8 @@
       [fresh, "nouveaux cette semaine"],
       [active, "actifs cette semaine"],
       [premium, `premium (dont ${paying} payants)`],
+      [`${count("monthly")} · ${count("yearly")} · ${count("lifetime")}`, "mensuel · annuel · à vie"],
+      [count("trial"), "en essai 7 jours"],
       [testers.length, "testeurs inscrits"],
       [feedback.filter((f) => !f.done).length, "retours à traiter"]
     ];
@@ -388,6 +402,8 @@
       if (q && !(u.email || "").toLowerCase().includes(q)) return false;
       const p = planOf(u);
       if (f === "premium") return PREMIUM.has(p);
+      if (f === "paying") return PAID.has(p);
+      if (["monthly", "yearly", "lifetime", "gift", "trial"].includes(f)) return p === f;
       if (f === "free") return p === "free";
       if (f === "tester") return p === "tester";
       if (f === "blocked") return !!u.blocked;
@@ -400,19 +416,21 @@
     }
     const rows = list.map((u) => {
       const p = planOf(u);
-      const until = (p === "monthly" || p === "yearly") && u.planUntil ? `<div class="sub">jusqu'au ${date(u.planUntil)}</div>` : "";
+      const until = p === "trial" ? `<div class="sub">jusqu'au ${date(u.trialUntil)}</div>`
+        : (p === "monthly" || p === "yearly") && u.planUntil ? `<div class="sub">renouvellement le ${date(u.planUntil)}</div>`
+        : PREMIUM.has(p) && u.grantedAt ? `<div class="sub">depuis le ${date(u.grantedAt)}</div>` : "";
+      const source = PAID.has(p) && u.planSource ? `<div class="sub">${esc(SOURCES[u.planSource] || u.planSource)}</div>` : "";
       const types = u.subTypes && u.subTypes.length ? u.subTypes.join(", ") : (u.subCount === 0 ? "aucun" : "—");
       return `<tr data-uid="${esc(u.uid)}">
         <td><div class="email">${flag(u.country)}${esc(u.name || u.email || "(sans e-mail)")}</div><div class="sub">${u.name ? esc(u.email || "") + " · " : ""}${esc(u.uid.slice(0, 8))}…</div></td>
         <td class="num">${date(u.createdAt)}</td>
         <td class="num">${ago(u.lastSeen)}</td>
-        <td><span class="badge b-${p}">${PLANS[p]}</span>${u.blocked ? ' <span class="badge b-blocked">Bloqué</span>' : ""}${until}</td>
+        <td><span class="badge b-${p}">${PLANS[p]}</span>${u.blocked ? ' <span class="badge b-blocked">Bloqué</span>' : ""}${until}${source}</td>
         <td class="num">${devCount(u) ? `<button type="button" class="devs" data-act="devs" aria-expanded="${open.has(u.uid)}">${devCount(u)} ▾</button>` : "0"}${versionsOf(u)}</td>
         <td>${esc(types)}${u.subCount ? `<div class="sub">${u.subCount} abonnement${u.subCount > 1 ? "s" : ""}</div>` : ""}</td>
         <td><div class="actions">
           <select aria-label="Formule de ${esc(u.email)}" data-act="plan">
-            ${["free", "tester", "gift"].map((k) => `<option value="${k}" ${k === (u.plan || "free") ? "selected" : ""}>${PLANS[k]}</option>`).join("")}
-            ${["monthly", "yearly", "lifetime"].includes(u.plan) ? `<option value="${esc(u.plan)}" selected disabled>${PLANS[u.plan]} (payé)</option>` : ""}
+            ${["free", "tester", "gift", "monthly", "yearly", "lifetime"].map((k) => `<option value="${k}" ${k === (u.plan || "free") ? "selected" : ""}>${PLANS[k]}${PAID.has(k) ? " (payé)" : ""}</option>`).join("")}
           </select>
           <button type="button" class="${u.blocked ? "secondary" : "ghost"} small" data-act="block">${u.blocked ? "Débloquer" : "Bloquer"}</button>
           <button type="button" class="ghost small danger" data-act="delete">Supprimer</button>
@@ -489,12 +507,28 @@
     const uid = sel.closest("tr").dataset.uid;
     const u = users.find((x) => x.uid === uid);
     const plan = sel.value;
+    // Formule payante activée à la main (ex. paiement reçu sur le site) : on prolonge à partir
+    // de la fin de la formule en cours si elle court encore, sinon à partir d'aujourd'hui.
+    let data;
+    if (plan === "monthly" || plan === "yearly") {
+      const n = prompt(plan === "monthly" ? "Combien de mois payés ?" : "Combien d'années payées ?", "1");
+      const k = parseInt(n, 10);
+      if (!k || k < 1) { sel.value = u.plan || "free"; return; }
+      const from = new Date(Math.max(Date.now(), u.plan === plan && u.planUntil ? u.planUntil : 0));
+      if (plan === "monthly") from.setMonth(from.getMonth() + k); else from.setFullYear(from.getFullYear() + k);
+      data = { plan, planUntil: from.getTime(), grantedAt: Date.now(), planSource: "admin" };
+    } else if (plan === "lifetime") {
+      if (!confirm("Activer le Premium à vie (payé) pour " + (u.email || "ce compte") + " ?")) { sel.value = u.plan || "free"; return; }
+      data = { plan, planUntil: deleteField(), grantedAt: Date.now(), planSource: "admin" };
+    } else if (plan === "free") {
+      data = { plan: deleteField(), planUntil: deleteField(), grantedAt: deleteField(), planSource: deleteField() };
+    } else {
+      data = { plan, planUntil: deleteField(), grantedAt: Date.now(), planSource: deleteField() };
+    }
     sel.disabled = true;
     try {
-      await updateDoc(doc(db, "users", uid), plan === "free"
-        ? { plan: deleteField(), grantedAt: deleteField() }
-        : { plan, grantedAt: Date.now() });
-      if (plan === "free") { delete u.plan; delete u.grantedAt; } else { u.plan = plan; u.grantedAt = Date.now(); }
+      await updateDoc(doc(db, "users", uid), data);
+      for (const [k, v] of Object.entries(data)) { if (typeof v === "object" && v !== null) delete u[k]; else u[k] = v; }
       toast(`${u.email} : ${PLANS[plan]}`);
       render();
     } catch (err) {

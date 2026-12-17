@@ -30,7 +30,16 @@ service cloud.firestore {
 
     // Champs que seul l'administrateur (ou plus tard le serveur de paiement) peut écrire.
     function adminKeys() {
-      return ['plan', 'planUntil', 'blocked', 'grantedAt', 'note'];
+      return ['plan', 'planUntil', 'blocked', 'grantedAt', 'note', 'trialUntil', 'planSource'];
+    }
+
+    // Essai Premium de 7 jours : démarré une seule fois par le compte (site ou appli),
+    // jamais prolongé par l'utilisateur (seul l'admin peut le modifier ensuite).
+    function startsTrial() {
+      return !resource.data.keys().hasAny(['trialUntil'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['trialUntil'])
+        && request.resource.data.trialUntil is int
+        && request.resource.data.trialUntil <= request.time.toMillis() + 8 * 86400000;
     }
 
     function isDevice(uid) {
@@ -43,6 +52,8 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(adminKeys());
       allow update: if isOwner(uid) && isVerified()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(adminKeys());
+      allow update: if (isOwner(uid) && isVerified()) && startsTrial();
+      allow update: if isDevice(uid) && startsTrial();
       allow read: if isDevice(uid);
       // Administrateur : voit la fiche (jamais les codes IPTV) et gère la formule.
       allow read: if isAdmin();

@@ -121,6 +121,21 @@
   .hint { font-size: 13px; color: var(--faint); }
   a { color: #ff9aa7; }
   .hidden { display: none !important; }
+  .plan-now { display: flex; align-items: center; gap: 12px; }
+  .plan-now .ico { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex: none; background: rgba(255,255,255,.08); }
+  .plan-now.premium .ico { background: linear-gradient(135deg, #e8b931, #e5203a); }
+  .plan-now .t { font-weight: 800; font-size: 18px; }
+  .plan-now .s { font-size: 13px; color: var(--muted); }
+  .compare { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .compare th, .compare td { padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: center; }
+  .compare th:first-child, .compare td:first-child { text-align: left; }
+  .compare td.y { color: #3ccf7a; font-weight: 800; }
+  .compare td.n { color: var(--faint); }
+  .offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .offer { border: 2px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px; text-align: center; }
+  .offer.best { border-color: var(--accent); }
+  .offer .p { font-size: 22px; font-weight: 800; margin: 4px 0; }
+  .offer .d { font-size: 12px; color: var(--faint); min-height: 16px; }
   footer { margin-top: 30px; text-align: center; font-size: 12px; color: var(--faint); }
 </style>
 </head>
@@ -269,6 +284,25 @@
       <div class="msg" id="c-msg" role="alert"></div>
       <button type="submit" class="secondary">Continuer</button>
     </form>
+
+    <h2>Ma formule</h2>
+    <div class="card stack" id="plan-box">
+      <div class="plan-now" id="plan-now"><div class="ico">⏳</div><div><div class="t">Chargement…</div></div></div>
+      <table class="compare" aria-label="Gratuit ou Premium">
+        <thead><tr><th></th><th>Gratuit</th><th>Premium</th></tr></thead>
+        <tbody>
+          <tr><td>TV en direct, films et séries</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Reprise, favoris, VF/VO, sous-titres</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Profils famille avec avatars et code</td><td class="n">1 profil</td><td class="y">✓</td></tr>
+          <tr><td>Synchronisation entre tous tes appareils</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Multi-TV (plusieurs écrans)</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Notifications de nouveaux épisodes</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Version PC Windows</td><td class="n">—</td><td class="y">✓</td></tr>
+        </tbody>
+      </table>
+      <div class="offers" id="offers"></div>
+      <p class="hint" id="plan-hint" style="margin:0"></p>
+    </div>
 
     <h2>Mon profil</h2>
     <form id="f-me" class="card stack" novalidate>
@@ -786,12 +820,58 @@
     await startApprove(c);
   };
 
+  // ---------- Ma formule (Gratuit / Premium) ----------
+  // Liens de paiement Stripe : à remplir quand le compte Stripe de ML Digital est prêt.
+  const OFFERS = [
+    { id: "monthly", name: "Mensuel", price: "2,99 €", per: "par mois", link: "" },
+    { id: "yearly", name: "Annuel", price: "19,99 €", per: "par an · soit 1,67 €/mois", link: "", best: true }
+  ];
+  const TRIAL_DAYS = 7;
+  const fmtDate = (t) => new Date(t).toLocaleDateString(document.documentElement.lang || "fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  function planState(u) {
+    const now = Date.now();
+    const p = u.plan || "free";
+    if (p === "lifetime") return { k: "lifetime", title: t("Premium à vie"), sub: t("Merci pour ton soutien !") };
+    if (p === "gift" || p === "tester") return { k: p, title: t("Premium offert"), sub: p === "tester" ? t("Merci d'avoir testé Binaire !") : "" };
+    if ((p === "monthly" || p === "yearly") && (!u.planUntil || u.planUntil > now))
+      return { k: p, title: p === "monthly" ? t("Premium mensuel") : t("Premium annuel"), sub: u.planUntil ? t("Renouvellement le") + " " + fmtDate(u.planUntil) : "" };
+    if (u.trialUntil && u.trialUntil > now)
+      return { k: "trial", title: t("Essai Premium gratuit"), sub: t("Jusqu'au") + " " + fmtDate(u.trialUntil) };
+    return { k: "free", title: t("Version gratuite"), sub: u.trialUntil ? t("Ton essai Premium est terminé.") : "" };
+  }
+  async function renderPlan(uid) {
+    let u = {};
+    try {
+      const d = await getDoc(doc(db, "users", uid));
+      u = d.exists() ? d.data() : {};
+      // Premier passage : on démarre l'essai Premium de 7 jours (une seule fois par compte).
+      if (d.exists() && !u.trialUntil && (!u.plan || u.plan === "free")) {
+        const until = Date.now() + TRIAL_DAYS * 86400000;
+        await updateDoc(doc(db, "users", uid), { trialUntil: until });
+        u.trialUntil = until;
+      }
+    } catch (e) { /* la carte reste utilisable en lecture seule */ }
+    const st = planState(u);
+    const premium = st.k !== "free";
+    const box = $("plan-now");
+    box.className = "plan-now" + (premium ? " premium" : "");
+    box.innerHTML = `<div class="ico">${premium ? "⭐" : "📺"}</div><div><div class="t">${esc(st.title)}</div>${st.sub ? `<div class="s">${esc(st.sub)}</div>` : ""}</div>`;
+    const paid = ["monthly", "yearly", "lifetime", "gift", "tester"].includes(st.k);
+    $("offers").innerHTML = paid ? "" : OFFERS.map((o) => `<div class="offer${o.best ? " best" : ""}">
+        <div><b>${esc(t(o.name))}</b></div><div class="p">${esc(o.price)}</div><div class="d">${esc(t(o.per))}</div>
+        ${o.link ? `<a class="btn-link" href="${esc(o.link)}?client_reference_id=${encodeURIComponent(uid)}&prefilled_email=${encodeURIComponent(auth.currentUser.email || "")}" target="_blank" rel="noopener"><button type="button" style="width:100%;margin-top:8px">${esc(t("Choisir"))}</button></a>`
+          : `<button type="button" class="secondary" disabled style="width:100%;margin-top:8px">${esc(t("Bientôt disponible"))}</button>`}
+      </div>`).join("");
+    $("plan-hint").textContent = paid ? "" : t("Sur Google Play, l'abonnement se prend directement dans l'appli. Résiliable à tout moment.");
+  }
+
   // ---------- Mon compte ----------
   async function openAccount() {
     show("v-account");
     const uid = auth.currentUser.uid;
     msg("me-msg", ""); msg("me-sec-msg", "");
     getDoc(doc(db, "users", uid)).then((d) => { $("me-name").value = (d.exists() && d.data().name) || ""; }).catch(() => {});
+    renderPlan(uid);
     const subsBox = $("subs");
     const devBox = $("devices");
     const profBox = $("profiles");
