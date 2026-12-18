@@ -486,4 +486,23 @@
     <string name="filters_adult_show">Anzeigen</string>
     <string name="player_prev_episode">⏮  Vorherige Folge</string>
     <string name="player_next_episode">Nächste Folge  ⏭</string>
+    <string name="sub_style_title">Untertitelstil</string>
+    <string name="sub_style_size">Größe: %s</string>
+    <string name="sub_style_color">Farbe: %s</string>
+    <string name="sub_style_bg">Hintergrund: %s</string>
+    <string name="sub_style_edge">Rand: %s</string>
+    <string name="sub_size_small">Klein</string>
+    <string name="sub_size_normal">Normal</string>
+    <string name="sub_size_large">Groß</string>
+    <string name="sub_size_xlarge">Sehr groß</string>
+    <string name="sub_color_white">Weiß</string>
+    <string name="sub_color_yellow">Gelb</string>
+    <string name="sub_color_cyan">Cyan</string>
+    <string name="sub_color_green">Grün</string>
+    <string name="sub_bg_none">Keiner</string>
+    <string name="sub_bg_semi">Halbtransparent</string>
+    <string name="sub_bg_black">Schwarz</string>
+    <string name="sub_edge_outline">Schwarzer Rand</string>
+    <string name="sub_edge_shadow">Schatten</string>
+    <string name="sub_edge_none">Keiner</string>
 </resources>

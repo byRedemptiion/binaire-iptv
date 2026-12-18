@@ -218,6 +218,9 @@ class PlayerActivity : AppCompatActivity() {
         playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> topBar.visibility = v; btnBack.visibility = v; updateEpBar(v) })
         BTheme.stylePlayerControls(playerView, accent)
         applyResizeMode()
+        applySubtitleStyle()
+        // Le bouton ⚙ en bas du lecteur ouvre le style des sous-titres (l'audio est en haut).
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { showSubtitleStyle() }
         refreshQuick()
         index = Session.playIndex.coerceIn(0, playlist.size - 1)
 
@@ -403,6 +406,54 @@ class PlayerActivity : AppCompatActivity() {
 
     // ---------- Options : format d'image, audio, sous-titres ----------
     private fun applyResizeMode() = BTheme.applyImageFormat(playerView, prefs.resizeMode)
+
+    // ---------- Style des sous-titres (bouton ⚙ en bas du lecteur) ----------
+    private val subSizes get() = listOf("small" to getString(R.string.sub_size_small), "normal" to getString(R.string.sub_size_normal),
+        "large" to getString(R.string.sub_size_large), "xlarge" to getString(R.string.sub_size_xlarge))
+    private val subColors get() = listOf("white" to getString(R.string.sub_color_white), "yellow" to getString(R.string.sub_color_yellow),
+        "cyan" to getString(R.string.sub_color_cyan), "green" to getString(R.string.sub_color_green))
+    private val subBgs get() = listOf("none" to getString(R.string.sub_bg_none), "semi" to getString(R.string.sub_bg_semi), "black" to getString(R.string.sub_bg_black))
+    private val subEdges get() = listOf("outline" to getString(R.string.sub_edge_outline), "shadow" to getString(R.string.sub_edge_shadow), "none" to getString(R.string.sub_edge_none))
+
+    private fun applySubtitleStyle() {
+        val sv = playerView.subtitleView ?: return
+        val fg = when (prefs.subColor) { "yellow" -> 0xFFFFE14D.toInt(); "cyan" -> 0xFF5CE1E6.toInt(); "green" -> 0xFF7CFC8A.toInt(); else -> 0xFFFFFFFF.toInt() }
+        val bg = when (prefs.subBg) { "semi" -> 0x99000000.toInt(); "black" -> 0xFF000000.toInt(); else -> 0x00000000 }
+        val edge = when (prefs.subEdge) {
+            "shadow" -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW
+            "none" -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_NONE
+            else -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE
+        }
+        sv.setApplyEmbeddedStyles(false)
+        sv.setApplyEmbeddedFontSizes(false)
+        sv.setStyle(androidx.media3.ui.CaptionStyleCompat(fg, bg, 0x00000000, edge, 0xFF000000.toInt(), android.graphics.Typeface.DEFAULT_BOLD))
+        val scale = when (prefs.subSize) { "small" -> 0.8f; "large" -> 1.3f; "xlarge" -> 1.6f; else -> 1f }
+        sv.setFractionalTextSize(androidx.media3.ui.SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * scale)
+    }
+
+    private fun showSubtitleStyle() {
+        fun label(list: List<Pair<String, String>>, v: String) = list.firstOrNull { it.first == v }?.second ?: list.first().second
+        val rows = listOf(
+            getString(R.string.sub_style_size, label(subSizes, prefs.subSize)) to Triple(subSizes, prefs.subSize) { v: String -> prefs.subSize = v },
+            getString(R.string.sub_style_color, label(subColors, prefs.subColor)) to Triple(subColors, prefs.subColor) { v: String -> prefs.subColor = v },
+            getString(R.string.sub_style_bg, label(subBgs, prefs.subBg)) to Triple(subBgs, prefs.subBg) { v: String -> prefs.subBg = v },
+            getString(R.string.sub_style_edge, label(subEdges, prefs.subEdge)) to Triple(subEdges, prefs.subEdge) { v: String -> prefs.subEdge = v },
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.sub_style_title)
+            .setItems(rows.map { it.first }.toTypedArray()) { _, w ->
+                val (choices, cur, set) = rows[w].second
+                AlertDialog.Builder(this)
+                    .setTitle(rows[w].first.substringBefore(":").trim())
+                    .setSingleChoiceItems(choices.map { it.second }.toTypedArray(), choices.indexOfFirst { it.first == cur }) { d, i ->
+                        set(choices[i].first); applySubtitleStyle(); d.dismiss(); showSubtitleStyle()
+                    }
+                    .setNegativeButton(getString(R.string.common_close), null)
+                    .show()
+            }
+            .setNegativeButton(getString(R.string.common_close), null)
+            .show()
+    }
 
     private class TrackChoice(val label: String, val apply: () -> Unit)
 

@@ -94,6 +94,20 @@ class Prefs private constructor(context: Context, profileId: String?) {
         set(v) = sp.edit().putBoolean("large_buffer", v).apply()
 
     /** Format d'image : fit (ajusté), zoom (recadré), fill (étiré). */
+    // Style des sous-titres (lecteur) : taille, couleur, fond, contour.
+    var subSize: String
+        get() = sp.getString("sub_size", "normal") ?: "normal"
+        set(v) = sp.edit().putString("sub_size", v).apply()
+    var subColor: String
+        get() = sp.getString("sub_color", "white") ?: "white"
+        set(v) = sp.edit().putString("sub_color", v).apply()
+    var subBg: String
+        get() = sp.getString("sub_bg", "none") ?: "none"
+        set(v) = sp.edit().putString("sub_bg", v).apply()
+    var subEdge: String
+        get() = sp.getString("sub_edge", "outline") ?: "outline"
+        set(v) = sp.edit().putString("sub_edge", v).apply()
+
     var resizeMode: String
         get() = sp.getString("resize", "fit") ?: "fit"
         set(v) = sp.edit().putString("resize", v).apply()
