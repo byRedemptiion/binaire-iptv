@@ -6,6 +6,19 @@ const KEEP = new Set(["founder", "lifetime"]); // jamais rétrogradés par Strip
 export default {
   async fetch(req, env) {
     if (req.method !== "POST") return new Response("Binaire IPTV · webhook Stripe OK", { status: 200 });
+    if (new URL(req.url).pathname === "/play") {
+      // Achat Google Play envoyé par l'appli : vérifié auprès de Google avant d'activer le Premium.
+      try {
+        const { uid, token } = await req.json();
+        if (!uid || !token || typeof uid !== "string" || typeof token !== "string" || token.length > 2000) return new Response("bad request", { status: 400 });
+        const fs = new Firestore(env);
+        const res = await handlePlay(uid, token, fs, (t) => playGet(fs, t));
+        return new Response(JSON.stringify(res), { status: res.ok ? 200 : 403, headers: { "content-type": "application/json" } });
+      } catch (e) {
+        console.log("erreur play", e.stack || e);
+        return new Response("error", { status: 500 });
+      }
+    }
     const body = await req.text();
     if (!(await verify(body, req.headers.get("stripe-signature") || "", env.STRIPE_WEBHOOK_SECRET)))
       return new Response("bad signature", { status: 400 });
@@ -46,14 +59,37 @@ export async function handle(ev, fs) {
   }
 }
 
-async function grant(fs, uid, plan, until, customer) {
+async function grant(fs, uid, plan, until, customer, source = "stripe", extra = {}) {
   const u = (await fs.get(`users/${uid}`)) || {};
-  if (KEEP.has(u.plan)) { await fs.set(`users/${uid}`, { stripeCustomer: customer }); return; }
+  const ids = source === "stripe" ? { stripeCustomer: customer } : extra;
+  if (KEEP.has(u.plan)) { await fs.set(`users/${uid}`, ids); return; }
   await fs.set(`users/${uid}`, {
-    plan, planUntil: Math.max(u.planUntil || 0, until + GRACE), planSource: "stripe",
+    plan, planUntil: Math.max(u.planUntil || 0, until + GRACE), planSource: source,
     grantedAt: u.grantedAt && ["monthly", "yearly"].includes(u.plan) ? u.grantedAt : Date.now(),
-    stripeCustomer: customer,
+    ...ids,
   });
+}
+
+// ---- Google Play ----
+const PACKAGE = "com.binaire.iptv";
+async function playGet(fs, token) {
+  const r = await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE}/purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`,
+    { headers: { authorization: "Bearer " + (await fs.token()) } });
+  if (!r.ok) throw new Error("play " + r.status + " " + (await r.text()));
+  return r.json();
+}
+
+export async function handlePlay(uid, token, fs, get) {
+  const sub = await get(token);
+  const owner = sub.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+  if (owner !== uid) return { ok: false, reason: "compte" };
+  const ACTIVE = ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_CANCELED"];
+  const items = sub.lineItems || [];
+  const expiry = Math.max(0, ...items.map((i) => Date.parse(i.expiryTime || "") || 0));
+  if (!ACTIVE.includes(sub.subscriptionState) || expiry <= Date.now()) return { ok: false, reason: sub.subscriptionState || "inconnu" };
+  const yearly = items.some((i) => i.offerDetails?.basePlanId === "annuel");
+  await grant(fs, uid, yearly ? "yearly" : "monthly", expiry, "", "play", { playToken: token.slice(0, 1500) });
+  return { ok: true, plan: yearly ? "yearly" : "monthly", until: expiry };
 }
 
 // ---- Signature Stripe (HMAC-SHA256) ----
@@ -78,7 +114,7 @@ export class Firestore {
     const now = Math.floor(Date.now() / 1000);
     const b64 = s => btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
     const unsigned = b64(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64(JSON.stringify({
-      iss: this.sa.client_email, scope: "https://www.googleapis.com/auth/datastore",
+      iss: this.sa.client_email, scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/androidpublisher",
       aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
     const der = Uint8Array.from(atob(this.sa.private_key.replace(/-----[^-]+-----|\s/g, "")), c => c.charCodeAt(0));
     const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);

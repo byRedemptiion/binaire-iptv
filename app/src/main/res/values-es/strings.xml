@@ -468,7 +468,7 @@
     <string name="premium_trial_over">Tu prueba Premium ha terminado. Ver sigue siendo gratis.</string>
     <string name="premium_thanks">¡Gracias por tu apoyo!</string>
     <string name="premium_benefits">Premium incluye:\n• Perfiles familiares con avatares y PIN\n• Sincronización entre tus dispositivos\n• Multi-TV en varias pantallas\n• Avisos de nuevos episodios\n• Versión para PC Windows\n\n2,99 € al mes o 29,99 € al año.</string>
-    <string name="premium_how_play">La suscripción desde la app llega muy pronto.</string>
+    <string name="premium_how_play">Pulsa «Suscribirse» para pagar con Google Play. Sin compromiso, cancelable en cualquier momento en Google Play.</string>
     <string name="premium_how_site">Para pasar a Premium: %1$s → Mi cuenta → Mi plan.</string>
     <string name="premium_connect">Vincular una cuenta</string>
     <string name="premium_open_site">Abrir la web</string>
@@ -524,4 +524,10 @@
     <string name="reminder_channel">Recordatorios de la guía</string>
     <string name="reminder_notif_title">📺 %s empieza pronto</string>
     <string name="reminder_notif_text">A las %1$s en %2$s</string>
+    <string name="billing_subscribe">Suscribirse</string>
+    <string name="billing_choose">Elige tu plan Premium</string>
+    <string name="billing_monthly">Mensual · %s al mes</string>
+    <string name="billing_yearly">Anual · %s al año (2 meses gratis)</string>
+    <string name="billing_unavailable">Suscripción no disponible ahora, inténtalo más tarde.</string>
+    <string name="billing_thanks">¡Gracias! Tu Premium está activo ⭐</string>
 </resources>

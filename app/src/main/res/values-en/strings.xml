@@ -468,7 +468,7 @@
     <string name="premium_trial_over">Your Premium trial has ended. Watching stays free.</string>
     <string name="premium_thanks">Thanks for your support!</string>
     <string name="premium_benefits">Premium includes:\n• Family profiles with avatars and PIN\n• Sync across all your devices\n• Multi-TV on several screens\n• New episode notifications\n• Windows PC version\n\n€2.99 per month or €29.99 per year.</string>
-    <string name="premium_how_play">Subscribing directly in the app is coming very soon.</string>
+    <string name="premium_how_play">Tap “Subscribe” to pay with Google Play. No commitment, cancel anytime in Google Play.</string>
     <string name="premium_how_site">To go Premium: %1$s → My account → My plan.</string>
     <string name="premium_connect">Link an account</string>
     <string name="premium_open_site">Open the website</string>
@@ -524,4 +524,10 @@
     <string name="reminder_channel">TV guide reminders</string>
     <string name="reminder_notif_title">📺 %s starts soon</string>
     <string name="reminder_notif_text">At %1$s on %2$s</string>
+    <string name="billing_subscribe">Subscribe</string>
+    <string name="billing_choose">Choose your Premium plan</string>
+    <string name="billing_monthly">Monthly · %s per month</string>
+    <string name="billing_yearly">Yearly · %s per year (2 months free)</string>
+    <string name="billing_unavailable">Subscription unavailable right now, try again later.</string>
+    <string name="billing_thanks">Thanks! Your Premium is active ⭐</string>
 </resources>

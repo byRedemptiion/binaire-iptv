@@ -468,7 +468,7 @@
     <string name="premium_trial_over">Deine Premium-Testphase ist beendet. Schauen bleibt kostenlos.</string>
     <string name="premium_thanks">Danke für deine Unterstützung!</string>
     <string name="premium_benefits">Premium bietet:\n• Familienprofile mit Avataren und PIN\n• Synchronisierung auf allen Geräten\n• Multi-TV auf mehreren Bildschirmen\n• Benachrichtigungen bei neuen Folgen\n• Windows-PC-Version\n\n2,99 € pro Monat oder 29,99 € pro Jahr.</string>
-    <string name="premium_how_play">Das Abo direkt in der App kommt sehr bald.</string>
+    <string name="premium_how_play">Tippe auf „Abonnieren“, um mit Google Play zu bezahlen. Ohne Bindung, jederzeit in Google Play kündbar.</string>
     <string name="premium_how_site">Premium holen: %1$s → Mein Konto → Mein Tarif.</string>
     <string name="premium_connect">Konto verbinden</string>
     <string name="premium_open_site">Website öffnen</string>
@@ -524,4 +524,10 @@
     <string name="reminder_channel">TV-Erinnerungen</string>
     <string name="reminder_notif_title">📺 %s beginnt gleich</string>
     <string name="reminder_notif_text">Um %1$s auf %2$s</string>
+    <string name="billing_subscribe">Abonnieren</string>
+    <string name="billing_choose">Wähle dein Premium-Abo</string>
+    <string name="billing_monthly">Monatlich · %s pro Monat</string>
+    <string name="billing_yearly">Jährlich · %s pro Jahr (2 Monate gratis)</string>
+    <string name="billing_unavailable">Abo derzeit nicht verfügbar, versuche es später.</string>
+    <string name="billing_thanks">Danke! Dein Premium ist aktiv ⭐</string>
 </resources>

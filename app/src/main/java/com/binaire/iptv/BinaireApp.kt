@@ -8,5 +8,6 @@ class BinaireApp : Application() {
         CrashReporter.install(this)
         CrashReporter.sendPending(this)
         runCatching { Reminders.start(this) }
+        runCatching { StoreBilling.sync(this) }
     }
 }

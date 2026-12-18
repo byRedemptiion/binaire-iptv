@@ -468,7 +468,7 @@
     <string name="premium_trial_over">La tua prova Premium è terminata. La visione resta gratuita.</string>
     <string name="premium_thanks">Grazie per il tuo supporto!</string>
     <string name="premium_benefits">Premium include:\n• Profili famiglia con avatar e PIN\n• Sincronizzazione su tutti i dispositivi\n• Multi-TV su più schermi\n• Notifiche di nuovi episodi\n• Versione PC Windows\n\n2,99 € al mese o 29,99 € all\'anno.</string>
-    <string name="premium_how_play">L\'abbonamento direttamente nell\'app arriva prestissimo.</string>
+    <string name="premium_how_play">Premi «Abbonati» per pagare con Google Play. Senza vincoli, disdicibile in qualsiasi momento su Google Play.</string>
     <string name="premium_how_site">Per passare a Premium: %1$s → Il mio account → Il mio piano.</string>
     <string name="premium_connect">Collega un account</string>
     <string name="premium_open_site">Apri il sito</string>
@@ -524,4 +524,10 @@
     <string name="reminder_channel">Promemoria della guida</string>
     <string name="reminder_notif_title">📺 %s inizia a breve</string>
     <string name="reminder_notif_text">Alle %1$s su %2$s</string>
+    <string name="billing_subscribe">Abbonati</string>
+    <string name="billing_choose">Scegli il tuo piano Premium</string>
+    <string name="billing_monthly">Mensile · %s al mese</string>
+    <string name="billing_yearly">Annuale · %s all\'anno (2 mesi gratis)</string>
+    <string name="billing_unavailable">Abbonamento non disponibile ora, riprova più tardi.</string>
+    <string name="billing_thanks">Grazie! Il tuo Premium è attivo ⭐</string>
 </resources>

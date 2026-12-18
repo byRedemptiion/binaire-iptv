@@ -1,4 +1,4 @@
-import { handle, verify } from "./worker.js";
+import { handle, verify, handlePlay } from "./worker.js";
 import crypto from "node:crypto";
 const db = { "users/U1": { plan: "free", trialUntil: 1 }, "users/F": { plan: "founder" } };
 const fs = { get: async p => db[p] ? { ...db[p] } : null, set: async (p, d) => { db[p] = { ...(db[p] || {}), ...d }; } };
@@ -17,4 +17,11 @@ const sec = "whsec_test", body = '{"a":1}', t = Math.floor(Date.now() / 1000);
 const sig = crypto.createHmac("sha256", sec).update(`${t}.${body}`).digest("hex");
 console.assert(await verify(body, `t=${t},v1=${sig}`, sec), "sig ok");
 console.assert(!(await verify(body, `t=${t},v1=${sig.replace(/.$/, "0")}`, sec)), "sig bad");
+const fut = new Date(Date.now() + 30 * day).toISOString();
+const r1 = await handlePlay("U2", "tok", fs, async () => ({ subscriptionState: "SUBSCRIPTION_STATE_ACTIVE", externalAccountIdentifiers: { obfuscatedExternalAccountId: "U2" }, lineItems: [{ expiryTime: fut, offerDetails: { basePlanId: "annuel" } }] }));
+console.assert(r1.ok && db["users/U2"].plan === "yearly" && db["users/U2"].planSource === "play", "play ok");
+const r2 = await handlePlay("U3", "tok", fs, async () => ({ subscriptionState: "SUBSCRIPTION_STATE_ACTIVE", externalAccountIdentifiers: { obfuscatedExternalAccountId: "AUTRE" }, lineItems: [{ expiryTime: fut }] }));
+console.assert(!r2.ok && !db["users/U3"], "play wrong uid");
+const r3 = await handlePlay("F", "tok", fs, async () => ({ subscriptionState: "SUBSCRIPTION_STATE_ACTIVE", externalAccountIdentifiers: { obfuscatedExternalAccountId: "F" }, lineItems: [{ expiryTime: fut }] }));
+console.assert(db["users/F"].plan === "founder", "play founder kept");
 console.log("tests OK", db["users/U1"]);
