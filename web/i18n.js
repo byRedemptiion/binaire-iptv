@@ -6,6 +6,11 @@
 
   var TR = {
     en: {
+      "En t'abonnant, tu acceptes les": "By subscribing, you accept the",
+      "conditions de vente": "terms of sale",
+      "Conditions de vente": "Terms of sale",
+      "Mentions légales": "Legal notice",
+      ". Sans engagement, résiliable à tout moment.": ". No commitment, cancel anytime.",
       "Sur le compte": "On the account",
       "pas toi ? Changer de compte": "not you? Switch account",
       "Fondateur de Binaire": "Binaire Founder",
@@ -243,6 +248,11 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "Remove “%s”? It will no longer be able to read your subscriptions or profiles."
     },
     de: {
+      "En t'abonnant, tu acceptes les": "Mit dem Abo akzeptierst du die",
+      "conditions de vente": "Verkaufsbedingungen",
+      "Conditions de vente": "Verkaufsbedingungen",
+      "Mentions légales": "Impressum",
+      ". Sans engagement, résiliable à tout moment.": ". Ohne Bindung, jederzeit kündbar.",
       "Sur le compte": "Auf dem Konto",
       "pas toi ? Changer de compte": "nicht du? Konto wechseln",
       "Fondateur de Binaire": "Binaire-Gründer",
@@ -480,6 +490,11 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "„%s“ entfernen? Es kann dann deine Abos und Profile nicht mehr lesen."
     },
     es: {
+      "En t'abonnant, tu acceptes les": "Al suscribirte, aceptas las",
+      "conditions de vente": "condiciones de venta",
+      "Conditions de vente": "Condiciones de venta",
+      "Mentions légales": "Aviso legal",
+      ". Sans engagement, résiliable à tout moment.": ". Sin compromiso, cancelable en cualquier momento.",
       "Sur le compte": "En la cuenta",
       "pas toi ? Changer de compte": "¿no eres tú? Cambiar de cuenta",
       "Fondateur de Binaire": "Fundador de Binaire",
@@ -717,6 +732,11 @@
       "Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.": "¿Quitar «%s»? Ya no podrá leer tus suscripciones ni tus perfiles."
     },
     it: {
+      "En t'abonnant, tu acceptes les": "Abbonandoti, accetti le",
+      "conditions de vente": "condizioni di vendita",
+      "Conditions de vente": "Condizioni di vendita",
+      "Mentions légales": "Note legali",
+      ". Sans engagement, résiliable à tout moment.": ". Senza vincoli, disdicibile in qualsiasi momento.",
       "Sur le compte": "Sull'account",
       "pas toi ? Changer de compte": "non sei tu? Cambia account",
       "Fondateur de Binaire": "Fondatore di Binaire",
