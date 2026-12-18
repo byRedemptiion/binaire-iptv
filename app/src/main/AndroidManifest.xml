@@ -16,7 +16,15 @@
     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
+    <!-- Recherche vocale : voir si une appli de reconnaissance vocale est installée (Android 11+). -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
+        android:name=".BinaireApp"
         android:allowBackup="false"
         android:largeHeap="true"
         android:banner="@drawable/banner"

@@ -83,6 +83,7 @@ class LiveActivity : BaseActivity() {
         rvChannels = findViewById(R.id.rvChannels)
         tvEmpty = findViewById(R.id.tvEmpty)
         search = findViewById(R.id.headerSearch)
+        enableVoiceSearch(search)
         previewView = findViewById(R.id.preview)
         previewHint = findViewById(R.id.previewHint)
         liveBadge = findViewById(R.id.liveBadge)

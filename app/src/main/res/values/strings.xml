@@ -540,4 +540,9 @@
     <string name="sub_edge_outline">Contour noir</string>
     <string name="sub_edge_shadow">Ombre</string>
     <string name="sub_edge_none">Aucun</string>
+    <string name="player_next_in">Épisode suivant dans %d s</string>
+    <string name="player_play_now">Lire maintenant</string>
+    <string name="player_cancel_next">Annuler</string>
+    <string name="voice_search">Recherche vocale</string>
+    <string name="voice_search_prompt">Dis ce que tu cherches</string>
 </resources>

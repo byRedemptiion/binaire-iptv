@@ -505,4 +505,9 @@
     <string name="sub_edge_outline">Contorno negro</string>
     <string name="sub_edge_shadow">Sombra</string>
     <string name="sub_edge_none">Ninguno</string>
+    <string name="player_next_in">Siguiente episodio en %d s</string>
+    <string name="player_play_now">Reproducir ahora</string>
+    <string name="player_cancel_next">Cancelar</string>
+    <string name="voice_search">Búsqueda por voz</string>
+    <string name="voice_search_prompt">Di lo que buscas</string>
 </resources>

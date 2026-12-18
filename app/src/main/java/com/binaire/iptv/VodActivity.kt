@@ -71,6 +71,7 @@ class VodActivity : BaseActivity() {
         rvRows = findViewById(R.id.rvRows)
         tvEmpty = findViewById(R.id.tvEmpty)
         search = findViewById(R.id.headerSearch)
+        enableVoiceSearch(search)
         if (isShortScreen) {
             // Téléphone : toute la hauteur pour les rangées.
             findViewById<View>(R.id.heroBox).visibility = View.GONE
@@ -116,8 +117,8 @@ class VodActivity : BaseActivity() {
         val cats = Session.cats(kind)
         val counts = Session.items(kind).groupingBy { it.categoryId }.eachCount()
         val usedCats = cats.filter { (counts[it.id] ?: 0) > 0 }
-        chipIds = listOf("__home", "__list") + usedCats.map { it.id }
-        chipAdapter.submit(listOf(getString(R.string.vod_home), "Ma liste") + usedCats.map { it.name }, 0)
+        chipIds = listOf("__home", "__list", "__new") + usedCats.map { it.id }
+        chipAdapter.submit(listOf(getString(R.string.vod_home), "Ma liste", "🆕 " + getString(R.string.vod_recent)) + usedCats.map { it.name }, 0)
 
         rvRows.itemAnimator = null
         refresh()
@@ -143,6 +144,7 @@ class VodActivity : BaseActivity() {
                     val ids = watch.myListIds(kind)
                     all.filter { it.id in ids }
                 }
+                chip == "__new" -> all.filter { it.added > 0 }.sortedByDescending { it.added }.take(300)
                 else -> all.filter { it.categoryId == chip }
             }
             showGrid(list.map(::cardFor))

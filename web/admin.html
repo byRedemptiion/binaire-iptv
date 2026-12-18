@@ -173,6 +173,7 @@
         <button type="button" role="tab" id="tab-users" aria-selected="true">Utilisateurs</button>
         <button type="button" role="tab" id="tab-testers" aria-selected="false">Testeurs</button>
         <button type="button" role="tab" id="tab-feedback" aria-selected="false">Retours</button>
+        <button type="button" role="tab" id="tab-crashes" aria-selected="false">Plantages</button>
       </div>
       <input type="search" id="q" placeholder="Rechercher un e-mail ou un prénom…">
       <select id="filter" aria-label="Filtrer">
@@ -244,6 +245,7 @@
   let users = [];
   let testers = [];
   let feedback = [];
+  let crashes = [];
   let tab = "users";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -340,6 +342,10 @@
       const s = await getDocs(collection(db, "feedback"));
       feedback = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     } catch (e) { feedback = []; }
+    try {
+      const s = await getDocs(collection(db, "crashes"));
+      crashes = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0));
+    } catch (e) { crashes = []; }
     users.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     show("v-dash");
     render();
@@ -361,7 +367,8 @@
       [`${count("monthly")} · ${count("yearly")} · ${count("lifetime")}`, "mensuel · annuel · à vie"],
       [count("trial"), "en essai 7 jours"],
       [testers.length, "testeurs inscrits"],
-      [feedback.filter((f) => !f.done).length, "retours à traiter"]
+      [feedback.filter((f) => !f.done).length, "retours à traiter"],
+      [crashes.filter((c) => c.at > week).length, "plantages cette semaine"]
     ];
     $("stats").innerHTML = cards.map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join("");
   }
@@ -371,6 +378,7 @@
     $("tab-users").setAttribute("aria-selected", t === "users");
     $("tab-testers").setAttribute("aria-selected", t === "testers");
     $("tab-feedback").setAttribute("aria-selected", t === "feedback");
+    $("tab-crashes").setAttribute("aria-selected", t === "crashes");
     $("filter").classList.toggle("hidden", t !== "users");
     $("copy-gmail").classList.toggle("hidden", t !== "testers");
     render();
@@ -378,12 +386,13 @@
   $("tab-users").onclick = () => setTab("users");
   $("tab-testers").onclick = () => setTab("testers");
   $("tab-feedback").onclick = () => setTab("feedback");
+  $("tab-crashes").onclick = () => setTab("crashes");
   $("q").oninput = () => render();
   $("filter").onchange = () => render();
 
   function render() {
     renderStats();
-    if (tab === "users") renderUsers(); else if (tab === "feedback") renderFeedback(); else renderTesters();
+    if (tab === "users") renderUsers(); else if (tab === "feedback") renderFeedback(); else if (tab === "crashes") renderCrashes(); else renderTesters();
   }
 
   // Détail des appareils d'un compte (clic sur le nombre d'appareils).
@@ -479,6 +488,37 @@
       <tbody>${rows}</tbody></table>`;
     const open = feedback.filter((f) => !f.done).length;
     $("note").textContent = `${list.length} retour${list.length > 1 ? "s" : ""}, dont ${open} à traiter.`;
+  }
+
+  // Plantages remontés automatiquement par l'appli Android (CrashReporter).
+  function renderCrashes() {
+    const q = $("q").value.trim().toLowerCase();
+    const byUid = new Map(users.map((u) => [u.uid, u]));
+    const list = crashes.filter((c) => !q || [c.stack, c.model, c.version].some((v) => (v || "").toLowerCase().includes(q)));
+    if (!list.length) {
+      $("table").innerHTML = `<div class="empty">${crashes.length ? "Aucun plantage ne correspond." : "Aucun plantage remonté. 🎉"}</div>`;
+      $("note").textContent = "";
+      return;
+    }
+    const rows = list.map((c) => {
+      const lines = (c.stack || "").split("\n");
+      const head = lines[0] || "";
+      const where = lines.find((l) => l.includes("com.binaire.iptv")) || lines[1] || "";
+      const u = byUid.get(c.owner);
+      return `<tr data-id="${esc(c.id)}">
+        <td class="num">${date(c.at)}</td>
+        <td>${esc(c.version || "—")}<div class="sub">${esc(c.flavor || "")}</div></td>
+        <td>${esc(c.model || "—")}<div class="sub">Android ${esc(c.android || "")}</div></td>
+        <td>${u ? esc(u.email || u.uid) : '<span class="sub">appareil non relié</span>'}</td>
+        <td style="max-width:560px"><b>${esc(head)}</b><div class="sub">${esc(where.trim())}</div>
+          <details><summary class="sub" style="cursor:pointer">Détail complet</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:320px;overflow:auto">${esc(c.stack || "")}</pre></details></td>
+        <td><button type="button" class="ghost small" data-act="crash-del">Supprimer</button></td>
+      </tr>`;
+    }).join("");
+    $("table").innerHTML = `<table>
+      <thead><tr><th>Le</th><th>Version</th><th>Appareil</th><th>Compte</th><th>Erreur</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+    $("note").textContent = `${list.length} plantage${list.length > 1 ? "s" : ""}. Envoie-moi l'erreur (« Détail complet ») pour que je la corrige.`;
   }
 
   function renderTesters() {
@@ -597,6 +637,11 @@
         await deleteDoc(doc(db, "feedback", id));
         feedback = feedback.filter((f) => f.id !== id);
         toast("Retour supprimé");
+      } else if (act === "crash-del") {
+        const id = b.closest("tr").dataset.id;
+        await deleteDoc(doc(db, "crashes", id));
+        crashes = crashes.filter((c) => c.id !== id);
+        toast("Plantage supprimé");
       } else if (act === "invited") {
         const id = b.closest("tr").dataset.id;
         await updateDoc(doc(db, "testers", id), { invited: true });

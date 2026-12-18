@@ -505,4 +505,9 @@
     <string name="sub_edge_outline">Black outline</string>
     <string name="sub_edge_shadow">Shadow</string>
     <string name="sub_edge_none">None</string>
+    <string name="player_next_in">Next episode in %d s</string>
+    <string name="player_play_now">Play now</string>
+    <string name="player_cancel_next">Cancel</string>
+    <string name="voice_search">Voice search</string>
+    <string name="voice_search_prompt">Say what you\'re looking for</string>
 </resources>

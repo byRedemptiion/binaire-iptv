@@ -505,4 +505,9 @@
     <string name="sub_edge_outline">Schwarzer Rand</string>
     <string name="sub_edge_shadow">Schatten</string>
     <string name="sub_edge_none">Keiner</string>
+    <string name="player_next_in">Nächste Folge in %d s</string>
+    <string name="player_play_now">Jetzt abspielen</string>
+    <string name="player_cancel_next">Abbrechen</string>
+    <string name="voice_search">Sprachsuche</string>
+    <string name="voice_search_prompt">Sag, was du suchst</string>
 </resources>

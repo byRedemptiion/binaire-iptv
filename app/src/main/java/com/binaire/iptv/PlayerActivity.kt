@@ -160,8 +160,37 @@ class PlayerActivity : AppCompatActivity() {
                     watch.remove(m.key)
                 }
             }
-            if (prefs.autoNext && index < playlist.size - 1) play(index + 1, 0) else finish()
+            if (prefs.autoNext && index < playlist.size - 1) {
+                if (item.watch?.kind == "episode") nextCountdown() else play(index + 1, 0)
+            } else finish()
         }
+    }
+
+    /** Fin d'épisode : « Épisode suivant dans 10 s » avec Lire maintenant / Annuler (comme Netflix). */
+    private var countdownDialog: AlertDialog? = null
+    private fun nextCountdown() {
+        val next = playlist.getOrNull(index + 1) ?: return finish()
+        var left = 10
+        val d = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.player_next_in, left))
+            .setMessage(next.title)
+            .setPositiveButton(getString(R.string.player_play_now)) { _, _ -> countdownDialog = null; play(index + 1, 0) }
+            .setNegativeButton(getString(R.string.player_cancel_next)) { _, _ -> countdownDialog = null; finish() }
+            .setCancelable(false)
+            .create()
+        countdownDialog = d
+        d.show()
+        d.getButton(AlertDialog.BUTTON_POSITIVE)?.requestFocus()
+        val tick = object : Runnable {
+            override fun run() {
+                if (countdownDialog !== d || !d.isShowing) return
+                left--
+                if (left <= 0) { countdownDialog = null; d.dismiss(); play(index + 1, 0); return }
+                d.setTitle(getString(R.string.player_next_in, left))
+                handler.postDelayed(this, 1000)
+            }
+        }
+        handler.postDelayed(tick, 1000)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

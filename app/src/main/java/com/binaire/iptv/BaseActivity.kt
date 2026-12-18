@@ -68,6 +68,25 @@ abstract class BaseActivity : AppCompatActivity() {
     }
 
     /** En-tête commun (logo, titre de rubrique, heure) inclus via layout/header.xml. */
+    // ---------- Recherche vocale (micro à côté du champ de recherche) ----------
+    private var voiceTarget: android.widget.EditText? = null
+    private val voiceLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val text = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!text.isNullOrBlank()) voiceTarget?.let { it.setText(text); it.setSelection(text.length) }
+    }
+
+    protected fun enableVoiceSearch(search: android.widget.EditText) {
+        val mic = findViewById<View>(R.id.headerMic) ?: return
+        val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_search_prompt))
+        if (intent.resolveActivity(packageManager) == null) return // pas de reconnaissance vocale sur cet appareil
+        voiceTarget = search
+        mic.visibility = View.VISIBLE
+        mic.background = BTheme.selector(this, 19f, 0x00000000, BTheme.soft(accent), BTheme.WHITE, null, 2f)
+        mic.setOnClickListener { runCatching { voiceLauncher.launch(intent) } }
+    }
+
     protected fun setupHeader(title: String?, showBack: Boolean = true) {
         val back: TextView? = findViewById(R.id.headerBack)
         back?.let {
