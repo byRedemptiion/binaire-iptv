@@ -68,6 +68,8 @@
         <activity android:name=".ProfilesActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".AvatarPickerActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ActivateActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
+        <activity android:name=".GuideActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
+        <receiver android:name=".Reminders$Receiver" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
 
         <activity

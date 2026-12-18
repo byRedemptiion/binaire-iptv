@@ -425,8 +425,8 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
         )
     }
 
-    open fun shortEpg(streamId: String): List<EpgEntry> {
-        val root = obj(request("get_short_epg", mapOf("stream_id" to streamId, "limit" to "2"))) ?: return emptyList()
+    open fun shortEpg(streamId: String, limit: Int = 2): List<EpgEntry> {
+        val root = obj(request("get_short_epg", mapOf("stream_id" to streamId, "limit" to limit.toString()))) ?: return emptyList()
         val arr = root.optJSONArray("epg_listings") ?: return emptyList()
         val out = ArrayList<EpgEntry>()
         for (i in 0 until arr.length()) {

@@ -545,4 +545,18 @@
     <string name="player_cancel_next">Annuler</string>
     <string name="voice_search">Recherche vocale</string>
     <string name="voice_search_prompt">Dis ce que tu cherches</string>
+    <string name="guide_button">📅 Guide TV</string>
+    <string name="guide_title">Guide TV</string>
+    <string name="guide_empty">Ouvre une catégorie dans TV pour voir son guide.</string>
+    <string name="guide_loading">Chargement…</string>
+    <string name="guide_no_epg">Pas de programme</string>
+    <string name="guide_watch">Regarder</string>
+    <string name="guide_remind">Me rappeler</string>
+    <string name="guide_remind_cancel">Annuler le rappel</string>
+    <string name="guide_remind_removed">Rappel annulé</string>
+    <string name="guide_remind_added">Rappel programmé : tu seras prévenu 5 min avant %s</string>
+    <string name="guide_remind_phone">Aussi une notification sur mon téléphone</string>
+    <string name="reminder_channel">Rappels du guide TV</string>
+    <string name="reminder_notif_title">📺 %s commence bientôt</string>
+    <string name="reminder_notif_text">À %1$s sur %2$s</string>
 </resources>

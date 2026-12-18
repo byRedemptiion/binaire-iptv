@@ -510,4 +510,18 @@
     <string name="player_cancel_next">Abbrechen</string>
     <string name="voice_search">Sprachsuche</string>
     <string name="voice_search_prompt">Sag, was du suchst</string>
+    <string name="guide_button">📅 TV-Programm</string>
+    <string name="guide_title">TV-Programm</string>
+    <string name="guide_empty">Öffne eine Kategorie unter TV, um das Programm zu sehen.</string>
+    <string name="guide_loading">Lädt…</string>
+    <string name="guide_no_epg">Kein Programm</string>
+    <string name="guide_watch">Ansehen</string>
+    <string name="guide_remind">Erinnern</string>
+    <string name="guide_remind_cancel">Erinnerung löschen</string>
+    <string name="guide_remind_removed">Erinnerung gelöscht</string>
+    <string name="guide_remind_added">Erinnerung gesetzt: Hinweis 5 Min. vor %s</string>
+    <string name="guide_remind_phone">Auch auf meinem Handy benachrichtigen</string>
+    <string name="reminder_channel">TV-Erinnerungen</string>
+    <string name="reminder_notif_title">📺 %s beginnt gleich</string>
+    <string name="reminder_notif_text">Um %1$s auf %2$s</string>
 </resources>

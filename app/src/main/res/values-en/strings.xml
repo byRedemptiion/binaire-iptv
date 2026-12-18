@@ -510,4 +510,18 @@
     <string name="player_cancel_next">Cancel</string>
     <string name="voice_search">Voice search</string>
     <string name="voice_search_prompt">Say what you\'re looking for</string>
+    <string name="guide_button">📅 TV guide</string>
+    <string name="guide_title">TV guide</string>
+    <string name="guide_empty">Open a category in TV to see its guide.</string>
+    <string name="guide_loading">Loading…</string>
+    <string name="guide_no_epg">No listings</string>
+    <string name="guide_watch">Watch</string>
+    <string name="guide_remind">Remind me</string>
+    <string name="guide_remind_cancel">Cancel reminder</string>
+    <string name="guide_remind_removed">Reminder cancelled</string>
+    <string name="guide_remind_added">Reminder set: you\'ll be notified 5 min before %s</string>
+    <string name="guide_remind_phone">Also notify my phone</string>
+    <string name="reminder_channel">TV guide reminders</string>
+    <string name="reminder_notif_title">📺 %s starts soon</string>
+    <string name="reminder_notif_text">At %1$s on %2$s</string>
 </resources>

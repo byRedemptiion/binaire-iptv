@@ -75,6 +75,12 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
 
+      // Rappels du guide TV : le compte et ses appareils (notification sur les téléphones).
+      match /reminders/{id} {
+        allow read, write: if isOwner(uid) && isVerified();
+        allow read, write: if isDevice(uid);
+      }
+
       // Profils famille synchronisés : le compte et ses appareils.
       match /profiles/{id} {
         allow read, write: if (isOwner(uid) && isVerified()) || isDevice(uid);

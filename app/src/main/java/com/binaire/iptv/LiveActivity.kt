@@ -78,6 +78,14 @@ class LiveActivity : BaseActivity() {
         setContentView(R.layout.activity_live)
         applyBackground(findViewById(R.id.root))
         setupHeader("TV")
+        findViewById<TextView>(R.id.headerGuide)?.let { g ->
+            g.background = BTheme.selector(this, 18f, BTheme.PANEL, accent, BTheme.WHITE, null, 2f)
+            g.visibility = View.VISIBLE
+            g.setOnClickListener {
+                GuideActivity.channels = if (::channelAdapter.isInitialized) channelAdapter.items.toList() else emptyList()
+                startActivity(Intent(this, GuideActivity::class.java))
+            }
+        }
 
         rvCats = findViewById(R.id.rvCats)
         rvChannels = findViewById(R.id.rvChannels)

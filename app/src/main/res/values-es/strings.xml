@@ -510,4 +510,18 @@
     <string name="player_cancel_next">Cancelar</string>
     <string name="voice_search">Búsqueda por voz</string>
     <string name="voice_search_prompt">Di lo que buscas</string>
+    <string name="guide_button">📅 Guía TV</string>
+    <string name="guide_title">Guía TV</string>
+    <string name="guide_empty">Abre una categoría en TV para ver su guía.</string>
+    <string name="guide_loading">Cargando…</string>
+    <string name="guide_no_epg">Sin programación</string>
+    <string name="guide_watch">Ver</string>
+    <string name="guide_remind">Recordarme</string>
+    <string name="guide_remind_cancel">Cancelar recordatorio</string>
+    <string name="guide_remind_removed">Recordatorio cancelado</string>
+    <string name="guide_remind_added">Recordatorio creado: aviso 5 min antes de las %s</string>
+    <string name="guide_remind_phone">Avisar también en mi teléfono</string>
+    <string name="reminder_channel">Recordatorios de la guía</string>
+    <string name="reminder_notif_title">📺 %s empieza pronto</string>
+    <string name="reminder_notif_text">A las %1$s en %2$s</string>
 </resources>

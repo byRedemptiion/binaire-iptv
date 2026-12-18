@@ -7,5 +7,6 @@ class BinaireApp : Application() {
         super.onCreate()
         CrashReporter.install(this)
         CrashReporter.sendPending(this)
+        runCatching { Reminders.start(this) }
     }
 }

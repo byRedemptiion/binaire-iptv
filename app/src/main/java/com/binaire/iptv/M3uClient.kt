@@ -173,7 +173,7 @@ class M3uClient(raw: String) : XtreamClient(raw, "m3u", "m3u") {
         )
     }
 
-    override fun shortEpg(streamId: String): List<EpgEntry> = emptyList()
+    override fun shortEpg(streamId: String, limit: Int): List<EpgEntry> = emptyList()
 
     override fun liveUrl(id: String, ext: String) = urls[id] ?: ""
     override fun movieUrl(id: String, ext: String) = urls[id] ?: ""

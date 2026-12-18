@@ -280,7 +280,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
         episodes = episodes.mapValues { (_, l) -> l.sortedBy { it.number.toIntOrNull() ?: Int.MAX_VALUE } }
     )
 
-    override fun shortEpg(streamId: String): List<EpgEntry> = emptyList()
+    override fun shortEpg(streamId: String, limit: Int): List<EpgEntry> = emptyList()
 
     // ---------- Lecture : create_link ----------
     private fun idKey(kind: Kind, id: String) = "${kind.name}:$id"
