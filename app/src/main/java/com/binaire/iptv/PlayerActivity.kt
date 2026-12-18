@@ -58,6 +58,9 @@ class PlayerActivity : AppCompatActivity() {
         if (!::epBar.isInitialized) return
         val isEpisode = current?.watch?.kind == "episode" && playlist.size > 1
         epBar.visibility = if (isEpisode && controllerVisibility == View.VISIBLE) View.VISIBLE else View.GONE
+        // Séries : les boutons « Épisode précédent / suivant » remplacent les flèches ⏮ ⏭ du lecteur (pas de doublon).
+        playerView.setShowPreviousButton(!isEpisode)
+        playerView.setShowNextButton(!isEpisode)
         btnPrevEp.visibility = if (index > 0) View.VISIBLE else View.GONE
         btnNextEp.visibility = if (index < playlist.size - 1) View.VISIBLE else View.GONE
     }
@@ -503,6 +506,7 @@ class PlayerActivity : AppCompatActivity() {
                     .ifBlank { getString(R.string.player_track, out.size + 1) }
                 val selected = group.isTrackSelected(i)
                 out.add(TrackChoice((if (selected) "✓  " else "     ") + name) {
+                    if (type == C.TRACK_TYPE_TEXT) rememberSubs(f)
                     p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                         .setTrackTypeDisabled(type, false)
                         .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
@@ -523,6 +527,7 @@ class PlayerActivity : AppCompatActivity() {
         if (subs.isNotEmpty()) entries.add(getString(R.string.player_subtitles) to {
             pickTrack(getString(R.string.player_subtitles), subs) {
                 val p = player
+                prefs.subsOn = false
                 if (p != null) p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             }
@@ -624,10 +629,12 @@ class PlayerActivity : AppCompatActivity() {
         val b = p.trackSelectionParameters.buildUpon()
         if (next >= subs.size) {
             b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            prefs.subsOn = false
             toast(getString(R.string.quick_subs_toast, getString(R.string.player_disabled)))
         } else {
             val o = subs[next]
             b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(o.group, o.index))
+            rememberSubs(o.format)
             toast(getString(R.string.quick_subs_toast, longLang(o.format, next + 1)))
         }
         p.trackSelectionParameters = b.build()
@@ -816,6 +823,14 @@ class PlayerActivity : AppCompatActivity() {
      * Langues par défaut : VF si elle existe (sous-titres coupés) ;
      * film sans piste française (VOSTFR) : sous-titres français activés.
      */
+    /** Mémorise le choix de sous-titres (langue) pour les lectures suivantes. */
+    private fun rememberSubs(f: androidx.media3.common.Format) {
+        prefs.subsOn = true
+        prefs.subsLang = (f.language ?: f.label ?: "").lowercase().take(20)
+    }
+
+    private fun langKey(f: androidx.media3.common.Format) = (f.language ?: f.label ?: "").lowercase()
+
     private fun applyLanguageDefaults(tracks: androidx.media3.common.Tracks) {
         val p = player ?: return
         fun isFrench(f: androidx.media3.common.Format): Boolean {
@@ -857,6 +872,26 @@ class PlayerActivity : AppCompatActivity() {
             // VOSTFR : pas de piste française, on affiche les sous-titres français.
             b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
             b.setOverrideForType(TrackSelectionOverride(ft.first, ft.second)); changed = true
+        }
+        // Sous-titres activés lors d'une lecture précédente : même langue si possible.
+        if (prefs.subsOn && current?.isLive != true) {
+            var match: Pair<androidx.media3.common.TrackGroup, Int>? = null
+            var first: Pair<androidx.media3.common.TrackGroup, Int>? = null
+            for (g in tracks.groups) {
+                if (g.type != C.TRACK_TYPE_TEXT) continue
+                for (i in 0 until g.length) {
+                    if (!g.isTrackSupported(i)) continue
+                    val f = g.getTrackFormat(i)
+                    if ((f.selectionFlags and C.SELECTION_FLAG_FORCED) != 0) continue
+                    if (first == null) first = g.mediaTrackGroup to i
+                    if (match == null && prefs.subsLang.isNotEmpty() && langKey(f).startsWith(prefs.subsLang.take(2))) match = g.mediaTrackGroup to i
+                }
+            }
+            val pick = match ?: ft ?: first
+            if (pick != null) {
+                b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                b.setOverrideForType(TrackSelectionOverride(pick.first, pick.second)); changed = true
+            }
         }
         if (changed) p.trackSelectionParameters = b.build()
     }

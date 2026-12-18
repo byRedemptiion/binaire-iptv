@@ -94,6 +94,14 @@ class Prefs private constructor(context: Context, profileId: String?) {
         set(v) = sp.edit().putBoolean("large_buffer", v).apply()
 
     /** Format d'image : fit (ajusté), zoom (recadré), fill (étiré). */
+    /** Sous-titres : dernier choix (activés + langue), réappliqué aux films/épisodes suivants. */
+    var subsOn: Boolean
+        get() = sp.getBoolean("subs_on", false)
+        set(v) = sp.edit().putBoolean("subs_on", v).apply()
+    var subsLang: String
+        get() = sp.getString("subs_lang", "") ?: ""
+        set(v) = sp.edit().putString("subs_lang", v).apply()
+
     // Style des sous-titres (lecteur) : taille, couleur, fond, contour.
     var subSize: String
         get() = sp.getString("sub_size", "normal") ?: "normal"
