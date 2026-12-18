@@ -228,7 +228,7 @@ class PlayerActivity : AppCompatActivity() {
         btnAudio = findViewById(R.id.btnAudio)
         btnSubs = findViewById(R.id.btnSubs)
         btnFormat = findViewById(R.id.btnFormat)
-        btnAudio.setOnClickListener { cycleAudio() }
+        btnAudio.setOnClickListener { pickAudio() }
         btnSubs.setOnClickListener { cycleSubs() }
         btnFormat.setOnClickListener { cycleFormat() }
         epBar = findViewById(R.id.epBar)
@@ -605,6 +605,43 @@ class PlayerActivity : AppCompatActivity() {
         btnSubs.text = getString(R.string.quick_subs) + "  " + (if (selS >= 0) shortLang(subs[selS].format, selS + 1) else getString(R.string.quick_off))
         btnFormat.visibility = View.VISIBLE
         btnFormat.text = formatShort(prefs.resizeMode)
+    }
+
+    /** Bouton VF/VO : liste complète des pistes audio (langue, format, canaux), la piste en cours cochée. */
+    private fun pickAudio() {
+        val p = player ?: return
+        val audio = opts(C.TRACK_TYPE_AUDIO)
+        if (audio.isEmpty()) return
+        fun details(f: androidx.media3.common.Format): String {
+            val codec = when (f.sampleMimeType) {
+                androidx.media3.common.MimeTypes.AUDIO_AC3 -> "AC3"
+                androidx.media3.common.MimeTypes.AUDIO_E_AC3, androidx.media3.common.MimeTypes.AUDIO_E_AC3_JOC -> "E-AC3"
+                androidx.media3.common.MimeTypes.AUDIO_DTS, androidx.media3.common.MimeTypes.AUDIO_DTS_HD -> "DTS"
+                androidx.media3.common.MimeTypes.AUDIO_TRUEHD -> "TrueHD"
+                androidx.media3.common.MimeTypes.AUDIO_AAC -> "AAC"
+                androidx.media3.common.MimeTypes.AUDIO_MPEG -> "MP3"
+                androidx.media3.common.MimeTypes.AUDIO_OPUS -> "Opus"
+                else -> null
+            }
+            val ch = when (f.channelCount) { 1 -> "Mono"; 2 -> "Stéréo"; 6 -> "5.1"; 8 -> "7.1"; androidx.media3.common.Format.NO_VALUE -> null; else -> "${f.channelCount} canaux" }
+            return listOfNotNull(codec, ch).joinToString(" · ")
+        }
+        val labels = audio.mapIndexed { i, o ->
+            val d = details(o.format)
+            longLang(o.format, i + 1) + if (d.isNotEmpty()) "  ($d)" else ""
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.player_audio))
+            .setSingleChoiceItems(labels, audio.indexOfFirst { it.selected }) { d, w ->
+                val o = audio[w]
+                p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                    .setOverrideForType(TrackSelectionOverride(o.group, o.index)).build()
+                toast(getString(R.string.quick_audio_toast, longLang(o.format, w + 1)))
+                d.dismiss()
+            }
+            .setNegativeButton(getString(R.string.common_close), null)
+            .show()
     }
 
     private fun cycleAudio() {
