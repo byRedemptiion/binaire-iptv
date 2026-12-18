@@ -91,7 +91,7 @@ class PlayerActivity : AppCompatActivity() {
     private val current: PlayItem? get() = playlist.getOrNull(index)
 
     private val listener = object : Player.Listener {
-        override fun onIsPlayingChanged(isPlaying: Boolean) = pushState()
+        override fun onIsPlayingChanged(isPlaying: Boolean) { pushState(); refreshPipParams() }
 
         override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
             if (!tracksDecided && !tracks.isEmpty) {
@@ -299,7 +299,53 @@ class PlayerActivity : AppCompatActivity() {
         handler.postDelayed({ if (player != null) play(index, attempt, at = resumeAfterSwitch, keepClaim = true) }, 2500)
     }
 
+    // ---------- Image dans l'image (téléphone) : la vidéo continue dans une petite fenêtre ----------
+    private var inPip = false
+
+    private fun pipSupported(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return false
+        val tv = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK) ==
+            android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+        return !tv && packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    }
+
+    @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.O)
+    private fun pipParams(): android.app.PictureInPictureParams {
+        val b = android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(16, 9))
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            b.setAutoEnterEnabled(player?.isPlaying == true)
+            b.setSeamlessResizeEnabled(true)
+        }
+        return b.build()
+    }
+
+    /** Bouton Accueil / geste de sortie pendant la lecture : on passe en petite fenêtre. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (!pipSupported() || player?.isPlaying != true || MultiTvHost.running) return
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) return // entrée automatique (setAutoEnterEnabled)
+        runCatching { enterPictureInPictureMode(pipParams()) }
+    }
+
+    private fun refreshPipParams() {
+        if (pipSupported() && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O)
+            runCatching { setPictureInPictureParams(pipParams()) }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        inPip = isInPictureInPictureMode
+        if (!::playerView.isInitialized) return
+        // En petite fenêtre : la vidéo seule, sans boutons.
+        playerView.useController = !isInPictureInPictureMode
+        if (isInPictureInPictureMode) {
+            playerView.hideController()
+            topBar.visibility = View.GONE; btnBack.visibility = View.GONE; epBar.visibility = View.GONE
+        }
+    }
+
     override fun onStop() {
+        val closingPip = inPip
         super.onStop()
         netCallback?.let { cb -> runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } }
         netCallback = null
@@ -308,6 +354,8 @@ class PlayerActivity : AppCompatActivity() {
         guard.stop()
         releasePlayer()
         Sync.pushLater(this)
+        // Petite fenêtre fermée (croix) : on quitte le lecteur.
+        if (closingPip) finish()
     }
 
     override fun onDestroy() {

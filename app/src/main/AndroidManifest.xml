@@ -75,6 +75,8 @@
         <activity
             android:name=".PlayerActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.Binaire.Player" />
