@@ -47,6 +47,7 @@ class SettingsActivity : BaseActivity() {
       listOf(
         Section("Apparence", R.drawable.ic_sec_look, getString(R.string.set_sec_look), getString(R.string.set_sec_look_sub)),
         Section("Profils", R.drawable.ic_sec_account, getString(R.string.set_sec_profiles), getString(R.string.set_sec_profiles_sub)),
+        Section("Premium", R.drawable.ic_sec_info, getString(R.string.set_sec_premium), getString(R.string.set_sec_premium_sub)),
         Section("Compte Binaire", R.drawable.ic_sec_account, getString(R.string.set_sec_account), getString(R.string.set_sec_account_sub)),
         Section("Chaînes & catégories", R.drawable.ic_sec_list, getString(R.string.set_sec_channels), getString(R.string.set_sec_channels_sub)),
         Section("Lecture", R.drawable.ic_sec_play, getString(R.string.set_sec_play), getString(R.string.set_sec_play_sub)),
@@ -123,6 +124,7 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun buildRows(i: Int): List<SettingRow> = when (sections[i].label) {
+        "Premium" -> premiumRows()
         "Compte Binaire" -> {
             if (Cloud.isLinked(this)) {
                 val subs = cachedSubs
@@ -276,6 +278,56 @@ class SettingsActivity : BaseActivity() {
             },
             SettingRow(getString(R.string.set_font), getString(R.string.set_font_sub), getString(R.string.set_see)) { showLicense() }
         )
+    }
+
+    // ---------- Abonnement Binaire (Premium) ----------
+    private fun premiumRows(): List<SettingRow> {
+        val st = Premium.cached(this)
+        if (st.kind == "none") return listOf(
+            SettingRow(getString(R.string.set_prem_plan), getString(R.string.premium_need_account), formulaLabel(st)),
+            SettingRow(getString(R.string.set_connect_device), getString(R.string.set_connect_device_sub), "") {
+                startActivity(Intent(this, ActivateActivity::class.java))
+            }
+        )
+        val fmt = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG)
+        val detail = when {
+            st.kind == "trial" && st.until != null -> getString(R.string.premium_until, fmt.format(Date(st.until)))
+            (st.kind == "monthly" || st.kind == "yearly") && st.until != null -> getString(R.string.premium_renews, fmt.format(Date(st.until)))
+            st.kind == "free" -> getString(R.string.premium_trial_over)
+            else -> getString(R.string.premium_thanks)
+        }
+        val rows = mutableListOf(SettingRow(getString(R.string.set_prem_plan), detail, formulaLabel(st)) { refreshPremium() })
+        val paying = st.kind == "monthly" || st.kind == "yearly"
+        if (!st.active || st.kind == "trial") {
+            if (StoreBilling.AVAILABLE) rows += SettingRow(getString(R.string.set_prem_subscribe), getString(R.string.set_prem_subscribe_sub), "") {
+                choosePlayOffer { refreshPremium() }
+            } else if (BuildConfig.FLAVOR != "play") rows += SettingRow(getString(R.string.set_prem_subscribe), getString(R.string.set_prem_site_sub), Cloud.WEB_URL.removePrefix("https://").trimEnd('/')) {
+                openUrl(Cloud.WEB_URL)
+            }
+        }
+        if (paying) {
+            val src = Premium.source(this)
+            val url = when (src) {
+                "play" -> "https://play.google.com/store/account/subscriptions?sku=binaire_premium&package=$packageName"
+                "stripe" -> "https://billing.stripe.com/p/login/fZu6ozbqe9zAgym7KP1gs00"
+                else -> null
+            }
+            if (url != null) rows += SettingRow(getString(R.string.set_prem_manage),
+                getString(if (src == "play") R.string.set_prem_manage_play else R.string.set_prem_manage_stripe), "") { openUrl(url) }
+        }
+        rows += SettingRow(getString(R.string.set_prem_refresh), getString(R.string.set_prem_refresh_sub), "") { refreshPremium() }
+        return rows
+    }
+
+    private fun refreshPremium() {
+        lifecycleScope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Premium.refresh(this@SettingsActivity) }
+            if (!isFinishing) { refreshRows(); toast(getString(R.string.set_prem_refreshed)) }
+        }
+    }
+
+    private fun openUrl(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.onFailure { toast(url) }
     }
 
     // ---------- Partager / noter ----------

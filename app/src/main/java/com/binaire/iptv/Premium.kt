@@ -42,7 +42,7 @@ object Premium {
                 runCatching { Cloud.setDoc(token, "users/$owner", mapOf("trialUntil" to until)) }
                     .onSuccess { trialUntil = until }
             }
-            sp(ctx).edit().putString("plan", plan).putLong("planUntil", planUntil).putLong("trialUntil", trialUntil).apply()
+            sp(ctx).edit().putString("source", doc["planSource"] as? String).putString("plan", plan).putLong("planUntil", planUntil).putLong("trialUntil", trialUntil).apply()
             compute(plan, planUntil, trialUntil)
         } catch (e: Exception) {
             cached(ctx)
@@ -60,6 +60,9 @@ object Premium {
             else -> Status("free")
         }
     }
+
+    /** D'où vient l'abonnement payant : "play", "stripe", "admin" ou null. */
+    fun source(ctx: Context): String? = sp(ctx).getString("source", null)
 
     /** Jours restants (arrondi au-dessus) avant [until]. */
     fun daysLeft(until: Long?): Int = if (until == null) 0 else (((until - System.currentTimeMillis()) + DAY - 1) / DAY).toInt().coerceAtLeast(0)

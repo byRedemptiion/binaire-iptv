@@ -114,6 +114,24 @@ abstract class BaseActivity : AppCompatActivity() {
         clockView?.visibility = if (prefs.showClock) View.VISIBLE else View.GONE
     }
 
+    /** Version Play Store : choix mensuel / annuel puis fenêtre de paiement Google Play. */
+    protected fun choosePlayOffer(after: () -> Unit = {}) {
+        StoreBilling.offers(this) { offers ->
+            if (isFinishing) return@offers
+            if (offers.isEmpty()) { toast(getString(R.string.billing_unavailable)); return@offers }
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.billing_choose)
+                .setItems(offers.map { it.label }.toTypedArray()) { _, w ->
+                    StoreBilling.subscribe(this, offers[w]) { ok, err ->
+                        if (ok) { toast(getString(R.string.billing_thanks)); after() }
+                        else if (err != null) toast(err)
+                    }
+                }
+                .setNegativeButton(R.string.common_close, null)
+                .show()
+        }
+    }
+
     /** Texte de la formule : 👑 Fondateur, ⭐ Mensuel, ⭐ Annuel, ⭐ À vie, ⭐ Essai · N j, Gratuit… */
     protected fun formulaLabel(st: Premium.Status): String = when (st.kind) {
         "trial" -> getString(R.string.premium_chip_trial, Premium.daysLeft(st.until))

@@ -136,33 +136,13 @@ class HomeActivity : BaseActivity() {
             .setPositiveButton(android.R.string.ok, null)
         if (st.kind == "none") b.setNeutralButton(R.string.premium_connect) { _, _ -> startActivity(Intent(this, ActivateActivity::class.java)) }
         else if (StoreBilling.AVAILABLE && (!st.active || st.kind == "trial")) {
-            b.setNeutralButton(R.string.billing_subscribe) { _, _ -> choosePlayOffer() }
+            b.setNeutralButton(R.string.billing_subscribe) { _, _ -> choosePlayOffer { setupPremiumChip(Premium.cached(this)) } }
         } else if (!st.active || st.kind == "trial") {
             if (BuildConfig.FLAVOR != "play") b.setNeutralButton(R.string.premium_open_site) { _, _ ->
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Cloud.WEB_URL))) }
             }
         }
         b.show()
-    }
-
-    /** Version Play Store : choix mensuel / annuel puis fenêtre de paiement Google Play. */
-    private fun choosePlayOffer() {
-        StoreBilling.offers(this) { offers ->
-            if (isFinishing) return@offers
-            if (offers.isEmpty()) { toast(getString(R.string.billing_unavailable)); return@offers }
-            androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle(R.string.billing_choose)
-                .setItems(offers.map { it.label }.toTypedArray()) { _, w ->
-                    StoreBilling.subscribe(this, offers[w]) { ok, err ->
-                        if (ok) {
-                            toast(getString(R.string.billing_thanks))
-                            setupPremiumChip(Premium.cached(this))
-                        } else if (err != null) toast(err)
-                    }
-                }
-                .setNegativeButton(R.string.common_close, null)
-                .show()
-        }
     }
 
     private fun setupProfileChip() {

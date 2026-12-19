@@ -132,8 +132,8 @@
     <string name="set_sec_play_sub">Come si avviano canali, film e serie.</string>
     <string name="set_sec_multitv">Multi-TV</string>
     <string name="set_sec_multitv_sub">La stessa immagine su due TV, con una sola connessione al tuo abbonamento.</string>
-    <string name="set_sec_sub">Abbonamento</string>
-    <string name="set_sec_sub_sub">Il tuo abbonamento IPTV su questo dispositivo.</string>
+    <string name="set_sec_sub">Fornitore IPTV</string>
+    <string name="set_sec_sub_sub">L\'abbonamento del tuo fornitore IPTV su questo dispositivo.</string>
     <string name="set_sec_updates">Aggiornamenti</string>
     <string name="set_sec_updates_sub">Tenere Binaire IPTV aggiornato.</string>
     <string name="set_sec_about">Informazioni</string>
@@ -538,4 +538,16 @@
     <string name="set_feedback_sub">Apre il modulo di contatto</string>
     <string name="share_text">Guardo TV, film e serie con Binaire IPTV, provala: %s</string>
     <string name="home_back_again">Premi di nuovo Indietro per uscire</string>
+    <string name="set_sec_premium">Abbonamento Binaire</string>
+    <string name="set_sec_premium_sub">Il tuo piano Binaire IPTV: Premium, prova, gestione.</string>
+    <string name="set_prem_plan">Il mio piano</string>
+    <string name="set_prem_subscribe">Passa a Premium</string>
+    <string name="set_prem_subscribe_sub">Mensile o annuale, pagamento sicuro con Google Play</string>
+    <string name="set_prem_site_sub">Pagamento sul sito Binaire IPTV</string>
+    <string name="set_prem_manage">Gestisci o annulla</string>
+    <string name="set_prem_manage_play">In Google Play › Abbonamenti</string>
+    <string name="set_prem_manage_stripe">Fatture, carta e disdetta sul sito di pagamento</string>
+    <string name="set_prem_refresh">Aggiorna</string>
+    <string name="set_prem_refresh_sub">Dopo un pagamento o un cambio di piano</string>
+    <string name="set_prem_refreshed">Piano aggiornato</string>
 </resources>
