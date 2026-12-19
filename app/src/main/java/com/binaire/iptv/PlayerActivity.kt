@@ -253,6 +253,17 @@ class PlayerActivity : AppCompatActivity() {
         applySubtitleStyle()
         // Le bouton ⚙ en bas du lecteur ouvre le style des sous-titres (l'audio est en haut).
         playerView.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { showSubtitleStyle() }
+        // Les commandes disparaissent d'un coup, en même temps que les boutons du haut et « Épisode suivant ».
+        playerView.setControllerAnimationEnabled(false)
+        // Retour quand les commandes sont affichées : on les masque (un 2e Retour quitte le lecteur).
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!inPip && playerView.isControllerFullyVisible) { playerView.hideController(); return }
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
+            }
+        })
         refreshQuick()
         index = Session.playIndex.coerceIn(0, playlist.size - 1)
 
