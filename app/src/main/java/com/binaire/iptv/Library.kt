@@ -145,6 +145,14 @@ object Library {
     private val separatorRegex = Regex("[#=*~_★☆•●▬━─═■◆♦]{3,}|-{4,}")
     fun isSeparator(raw: String) = separatorRegex.containsMatchIn(raw)
 
+    /** Nom de chaîne qui n'est qu'un nom de pays (« FRANCE », « FR| FRANCE », « Belgique »…). */
+    fun isCountryLabel(raw: String): Boolean {
+        val n = raw.replace(Regex("^\\s*[A-Za-z]{2,3}\\s*[|:\\-]\\s*"), "")
+        val k = normKey(n)
+        if (k.isEmpty()) return false
+        return countryWords.keys.any { normKey(it) == k } || countryNames.values.any { normKey(it) == k }
+    }
+
     private fun superscriptQuality(s: String): String? {
         val m = superscript.find(s)?.value ?: return null
         return when {
@@ -423,7 +431,7 @@ object Library {
         }
 
         // 3. Chaînes en double : une seule ligne, la meilleure version en premier.
-        val items: List<Item> = if (kind == Kind.LIVE && merge && clean) {
+        val items0: List<Item> = if (kind == Kind.LIVE && merge && clean) {
             val groups = LinkedHashMap<String, MutableList<Pair<Item, Cleaned>>>()
             for ((i, p) in kept.withIndex()) {
                 val k = countryOfKept[i] + "|" + normKey(p.second.name)
@@ -439,6 +447,12 @@ object Library {
                 )
             }
         } else kept.map { it.first }
+        // Chaînes qui ne portent qu'un nom de pays (« FRANCE », « BELGIQUE »…) : souvent un simple titre du
+        // fournisseur. On les place en fin de liste pour que TF1 soit en 1, France 2 en 2, etc.
+        val items = if (kind == Kind.LIVE) {
+            val (labels, real) = items0.partition { isCountryLabel(it.name) }
+            real + labels
+        } else items0
 
         // 4. Infos de catégories (pour « Organiser ») et liste ordonnée des visibles.
         val idToKey = merged.values.associate { it.id to it.key }
