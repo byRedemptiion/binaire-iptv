@@ -115,7 +115,8 @@ class ChannelAdapter(
     override fun onBindViewHolder(h: VH, position: Int) {
         val item = items[position]
         h.boundId = item.id
-        h.num.text = item.num.orEmpty()
+        // Numéro = place dans la liste affichée (TF1 en 1, France 2 en 2…), quelle que soit la numérotation du fournisseur.
+        h.num.text = (position + 1).toString()
         h.name.text = item.name
         h.star.visibility = if (isFavorite(item)) View.VISIBLE else View.GONE
         h.badge.text = item.quality.orEmpty()

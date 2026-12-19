@@ -138,6 +138,13 @@ object Library {
 
     fun isAdult(raw: String) = adultRegex.containsMatchIn(raw)
 
+    /**
+     * Fausses chaînes « séparateurs » que certains fournisseurs mettent en tête de liste
+     * (ex. « ##### FRANCE ##### », « ===== FR =====», « ★★★ SPORT ★★★ ») : pas de vraie diffusion, on les masque.
+     */
+    private val separatorRegex = Regex("[#=*~_★☆•●▬━─═■◆♦]{3,}|-{4,}")
+    fun isSeparator(raw: String) = separatorRegex.containsMatchIn(raw)
+
     private fun superscriptQuality(s: String): String? {
         val m = superscript.find(s)?.value ?: return null
         return when {
@@ -403,6 +410,7 @@ object Library {
         val countryOfKept = ArrayList<String>(rawItems.size)
         for (it in rawItems) {
             tick()
+            if (kind == Kind.LIVE && isSeparator(it.name)) continue
             val key = rawToKey[it.categoryId]
             if (key == null) {
                 if (!orphanVisible) continue
