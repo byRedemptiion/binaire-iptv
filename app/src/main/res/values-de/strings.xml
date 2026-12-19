@@ -132,8 +132,8 @@
     <string name="set_sec_play_sub">Wie Sender, Filme und Serien starten.</string>
     <string name="set_sec_multitv">Multi-TV</string>
     <string name="set_sec_multitv_sub">Dasselbe Bild auf zwei Fernsehern, mit nur einer Verbindung zu deinem Abo.</string>
-    <string name="set_sec_sub">IPTV-Anbieter</string>
-    <string name="set_sec_sub_sub">Das Abo deines IPTV-Anbieters auf diesem Gerät.</string>
+    <string name="set_sec_sub">Mein IPTV-Dienst</string>
+    <string name="set_sec_sub_sub">Der auf diesem Gerät genutzte IPTV-Dienst.</string>
     <string name="set_sec_updates">Updates</string>
     <string name="set_sec_updates_sub">Binaire IPTV aktuell halten.</string>
     <string name="set_sec_about">Über</string>

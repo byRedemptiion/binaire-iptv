@@ -132,8 +132,8 @@
     <string name="set_sec_play_sub">Come si avviano canali, film e serie.</string>
     <string name="set_sec_multitv">Multi-TV</string>
     <string name="set_sec_multitv_sub">La stessa immagine su due TV, con una sola connessione al tuo abbonamento.</string>
-    <string name="set_sec_sub">Fornitore IPTV</string>
-    <string name="set_sec_sub_sub">L\'abbonamento del tuo fornitore IPTV su questo dispositivo.</string>
+    <string name="set_sec_sub">Il mio servizio IPTV</string>
+    <string name="set_sec_sub_sub">Il servizio IPTV usato su questo dispositivo.</string>
     <string name="set_sec_updates">Aggiornamenti</string>
     <string name="set_sec_updates_sub">Tenere Binaire IPTV aggiornato.</string>
     <string name="set_sec_about">Informazioni</string>
