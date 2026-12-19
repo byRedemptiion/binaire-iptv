@@ -73,7 +73,7 @@ class SplashActivity : BaseActivity() {
                 if (ok == false) toast(getString(R.string.splash_device_removed))
             }
             // Formule Binaire (pastille Premium) lue pendant le chargement, prête dès le 1er écran.
-            val premium = kotlinx.coroutines.async(Dispatchers.IO) { runCatching { Premium.refresh(this@SplashActivity) } }
+            val premium = async(Dispatchers.IO) { runCatching { Premium.refresh(this@SplashActivity) } }
             suspend fun awaitPremium() { withTimeoutOrNull(5_000) { premium.await() } }
             if (!prefs.hasLogin()) {
                 startActivity(Intent(this@SplashActivity, ActivateActivity::class.java))
