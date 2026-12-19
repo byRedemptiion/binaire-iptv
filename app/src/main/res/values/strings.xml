@@ -565,4 +565,12 @@
     <string name="billing_yearly">Annuel · %s par an (2 mois offerts)</string>
     <string name="billing_unavailable">Abonnement indisponible pour le moment, réessaie plus tard.</string>
     <string name="billing_thanks">Merci ! Ton Premium est activé ⭐</string>
+    <string name="set_share">Partager l\'appli</string>
+    <string name="set_share_sub">Envoie Binaire IPTV à un ami</string>
+    <string name="set_rate">Noter l\'appli</string>
+    <string name="set_rate_sub">Ton avis sur le Play Store nous aide beaucoup</string>
+    <string name="set_feedback">Envoyer un avis ou un bug</string>
+    <string name="set_feedback_sub">Ouvre le formulaire de contact</string>
+    <string name="share_text">Je regarde ma TV, mes films et séries avec Binaire IPTV, essaie-la : %s</string>
+    <string name="home_back_again">Appuie encore sur Retour pour quitter</string>
 </resources>

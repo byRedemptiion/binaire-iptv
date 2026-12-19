@@ -530,4 +530,12 @@
     <string name="billing_yearly">Yearly · %s per year (2 months free)</string>
     <string name="billing_unavailable">Subscription unavailable right now, try again later.</string>
     <string name="billing_thanks">Thanks! Your Premium is active ⭐</string>
+    <string name="set_share">Share the app</string>
+    <string name="set_share_sub">Send Binaire IPTV to a friend</string>
+    <string name="set_rate">Rate the app</string>
+    <string name="set_rate_sub">Your Play Store review helps a lot</string>
+    <string name="set_feedback">Send feedback or a bug</string>
+    <string name="set_feedback_sub">Opens the contact form</string>
+    <string name="share_text">I watch my TV, movies and series with Binaire IPTV, try it: %s</string>
+    <string name="home_back_again">Press Back again to exit</string>
 </resources>

@@ -263,6 +263,12 @@ class SettingsActivity : BaseActivity() {
         )
         else -> listOf(
             SettingRow("Binaire IPTV", getString(R.string.set_about_app_sub), BuildConfig.VERSION_NAME),
+            SettingRow(getString(R.string.set_share), getString(R.string.set_share_sub), "") { shareApp() },
+            SettingRow(getString(R.string.set_rate), getString(R.string.set_rate_sub), "") { rateApp() },
+            SettingRow(getString(R.string.set_feedback), getString(R.string.set_feedback_sub), "") {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Cloud.WEB_URL + "retours.html"))) }
+                    .onFailure { toast(Cloud.WEB_URL + "retours.html") }
+            },
             SettingRow(getString(R.string.set_clear_cache), getString(R.string.set_clear_cache_sub), "") {
                 imageLoader.memoryCache?.clear()
                 EpgCache.clear()
@@ -270,6 +276,25 @@ class SettingsActivity : BaseActivity() {
             },
             SettingRow(getString(R.string.set_font), getString(R.string.set_font_sub), getString(R.string.set_see)) { showLicense() }
         )
+    }
+
+    // ---------- Partager / noter ----------
+    private fun shareApp() {
+        val link = if (BuildConfig.FLAVOR == "play") "https://play.google.com/store/apps/details?id=$packageName"
+            else Cloud.WEB_URL + "telechargement.html"
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, "Binaire IPTV")
+            .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_text, link))
+        runCatching { startActivity(Intent.createChooser(send, getString(R.string.set_share))) }
+            .onFailure { toast(link) } // TV sans appli de partage : on affiche le lien
+    }
+
+    private fun rateApp() {
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))
+        runCatching { startActivity(market) }.onFailure {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName"))) }
+                .onFailure { toast("play.google.com/store/apps/details?id=$packageName") }
+        }
     }
 
     // ---------- Compte Binaire ----------

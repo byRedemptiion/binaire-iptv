@@ -530,4 +530,12 @@
     <string name="billing_yearly">Jährlich · %s pro Jahr (2 Monate gratis)</string>
     <string name="billing_unavailable">Abo derzeit nicht verfügbar, versuche es später.</string>
     <string name="billing_thanks">Danke! Dein Premium ist aktiv ⭐</string>
+    <string name="set_share">App teilen</string>
+    <string name="set_share_sub">Binaire IPTV an Freunde senden</string>
+    <string name="set_rate">App bewerten</string>
+    <string name="set_rate_sub">Deine Bewertung hilft uns sehr</string>
+    <string name="set_feedback">Feedback oder Fehler senden</string>
+    <string name="set_feedback_sub">Öffnet das Kontaktformular</string>
+    <string name="share_text">Ich schaue TV, Filme und Serien mit Binaire IPTV, probier es aus: %s</string>
+    <string name="home_back_again">Erneut Zurück drücken zum Beenden</string>
 </resources>

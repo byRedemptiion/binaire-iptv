@@ -16,8 +16,19 @@ import java.util.Locale
 /** Accueil : les 4 grandes tuiles TV / FILMS / SÉRIES / RÉGLAGES. */
 class HomeActivity : BaseActivity() {
 
+    // Retour sur l'accueil : il faut appuyer deux fois pour quitter (évite les sorties par erreur).
+    private var lastBack = 0L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val now = System.currentTimeMillis()
+                if (now - lastBack < 2500) { finish(); return }
+                lastBack = now
+                toast(getString(R.string.home_back_again))
+            }
+        })
         if (redirectIfNotReady()) return
         setContentView(R.layout.activity_home)
         applyBackground(findViewById(R.id.root))
