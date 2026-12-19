@@ -72,6 +72,9 @@ class SplashActivity : BaseActivity() {
                 }
                 if (ok == false) toast(getString(R.string.splash_device_removed))
             }
+            // Formule Binaire (pastille Premium) lue pendant le chargement, prête dès le 1er écran.
+            val premium = kotlinx.coroutines.async(Dispatchers.IO) { runCatching { Premium.refresh(this@SplashActivity) } }
+            suspend fun awaitPremium() { withTimeoutOrNull(5_000) { premium.await() } }
             if (!prefs.hasLogin()) {
                 startActivity(Intent(this@SplashActivity, ActivateActivity::class.java))
                 finish()
@@ -139,6 +142,7 @@ class SplashActivity : BaseActivity() {
             if (failures.isNotEmpty()) toast(getString(R.string.splash_load_incomplete, failures.joinToString(", ")))
 
             if (Profiles.all(this@SplashActivity).size > 1 && Profiles.askOnStart(this@SplashActivity)) {
+                awaitPremium()
                 Session.ready = true
                 startActivity(Intent(this@SplashActivity, ProfilesActivity::class.java).putExtra(ProfilesActivity.EXTRA_START, true))
                 finish()
@@ -168,6 +172,7 @@ class SplashActivity : BaseActivity() {
             // Laisse le temps d'apercevoir l'écran de démarrage.
             val elapsed = System.currentTimeMillis() - started
             if (elapsed < 1200) delay(1200 - elapsed)
+            awaitPremium()
             val needCountries = !prefs.countriesConfigured &&
                 Session.countries.count { it.code != Library.UNKNOWN } >= 2
             startActivity(
