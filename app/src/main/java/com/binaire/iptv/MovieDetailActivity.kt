@@ -127,6 +127,17 @@ class MovieDetailActivity : BaseActivity() {
         Session.playIndex = 0
         startActivity(Intent(this, PlayerActivity::class.java))
     }
+
+    /** Profil Enfant : film / série déconseillé (horreur, thriller, 12 ans et plus). */
+    private fun blockForKids() {
+        findViewById<View>(R.id.loading)?.visibility = View.GONE
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.kid_blocked_title)
+            .setMessage(R.string.kid_blocked_msg)
+            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
 }
 
 /** Style commun des boutons des fiches. */
@@ -142,14 +153,4 @@ internal fun styleButtons(activity: BaseActivity, accent: Int, primary: Button, 
         b.setTextColor(BTheme.WHITE)
     }
 
-    /** Profil Enfant : film / série déconseillé (horreur, thriller, 12 ans et plus). */
-    private fun blockForKids() {
-        findViewById<View>(R.id.loading)?.visibility = View.GONE
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.kid_blocked_title)
-            .setMessage(R.string.kid_blocked_msg)
-            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-            .setOnCancelListener { finish() }
-            .show()
-    }
 }
