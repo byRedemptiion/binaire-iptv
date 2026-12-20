@@ -158,6 +158,9 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = sp.getString("pref_quality", "auto") ?: "auto"
         set(v) = sp.edit().putString("pref_quality", v).apply()
 
+    /** Profil Enfant : contenus adultes et catégories horreur / épouvante masqués. */
+    val isKid: Boolean get() = kid
+
     var hideAdult: Boolean
         get() = kid || sp.getBoolean("hide_adult", true)
         set(v) = sp.edit().putBoolean("hide_adult", v).apply()

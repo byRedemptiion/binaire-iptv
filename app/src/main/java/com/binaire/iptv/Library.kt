@@ -138,6 +138,11 @@ object Library {
 
     fun isAdult(raw: String) = adultRegex.containsMatchIn(raw)
 
+    /** Catégories qui font peur (horreur, épouvante, thriller…) : masquées sur les profils Enfant. */
+    private val scaryRegex = Regex("""(?i)(horr|épouvant|epouvant|terreur|terror|gore|slasher|zombie|paranormal|thriller|frisson|orrore|grusel|miedo|suspense|halloween|creepy|scary)""")
+
+    fun isScary(raw: String) = scaryRegex.containsMatchIn(raw)
+
     /**
      * Fausses chaînes « séparateurs » que certains fournisseurs mettent en tête de liste
      * (ex. « ##### FRANCE ##### », « ===== FR =====», « ★★★ SPORT ★★★ ») : pas de vraie diffusion, on les masque.
@@ -392,6 +397,7 @@ object Library {
         val hidden = prefs.hiddenCats(kind)
         val renames = prefs.catRenames(kind)
         val order = prefs.catOrder(kind)
+        val kidMode = prefs.isKid
 
         // 1. Catégories fusionnées (même pays + même nom nettoyé).
         val merged = LinkedHashMap<String, MCat>()
@@ -400,7 +406,7 @@ object Library {
             val (country, cleaned) = categoryCached(c.name)
             val cleanName = if (clean) cleaned else c.name.trim()
             val key = "$country|" + (if (clean && merge) normKey(cleanName) else normKey(c.name) + "#" + c.id)
-            val m = merged.getOrPut(key) { MCat(key, c.id, cleanName, country, isAdult(c.name)) }
+            val m = merged.getOrPut(key) { MCat(key, c.id, cleanName, country, isAdult(c.name) || (kidMode && isScary(c.name))) }
             m.rawIds.add(c.id)
             m.rawNames.add(c.name)
             rawToKey[c.id] = key
