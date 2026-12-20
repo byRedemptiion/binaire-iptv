@@ -550,4 +550,6 @@
     <string name="set_prem_refresh">Aggiorna</string>
     <string name="set_prem_refresh_sub">Dopo un pagamento o un cambio di piano</string>
     <string name="set_prem_refreshed">Piano aggiornato</string>
+    <string name="kid_blocked_title">Non adatto ai bambini</string>
+    <string name="kid_blocked_msg">Questo titolo non è adatto ai bambini (horror, thriller o 12+). È nascosto nei profili Bambini.</string>
 </resources>

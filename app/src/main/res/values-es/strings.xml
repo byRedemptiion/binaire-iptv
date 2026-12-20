@@ -550,4 +550,6 @@
     <string name="set_prem_refresh">Actualizar</string>
     <string name="set_prem_refresh_sub">Tras un pago o un cambio de plan</string>
     <string name="set_prem_refreshed">Plan actualizado</string>
+    <string name="kid_blocked_title">No apto para niños</string>
+    <string name="kid_blocked_msg">Este título no es apto para niños (terror, thriller o +12). Está oculto en los perfiles infantiles.</string>
 </resources>

@@ -141,7 +141,20 @@ object Library {
     /** Catégories qui font peur (horreur, épouvante, thriller…) : masquées sur les profils Enfant. */
     private val scaryRegex = Regex("""(?i)(horr|épouvant|epouvant|terreur|terror|gore|slasher|zombie|paranormal|thriller|frisson|orrore|grusel|miedo|suspense|halloween|creepy|scary)""")
 
-    fun isScary(raw: String) = scaryRegex.containsMatchIn(raw)
+    fun isScary(raw: String?) = raw != null && scaryRegex.containsMatchIn(raw)
+
+    private val ageNumber = Regex("""(\d{1,2})""")
+    private val matureRating = Regex("""(?i)^\s*(R|NC-?17|PG-?13|TV-?14|TV-?MA|X)\s*$""")
+
+    /** Profil Enfant : film ou série à bloquer (genre horreur/thriller, ou âge conseillé de 12 ans et plus). */
+    fun kidBlocked(genre: String?, age: String?): Boolean {
+        if (isScary(genre)) return true
+        val a = age?.trim().orEmpty()
+        if (a.isEmpty()) return false
+        if (matureRating.matches(a)) return true
+        val n = ageNumber.find(a)?.groupValues?.get(1)?.toIntOrNull() ?: return false
+        return n >= 12
+    }
 
     /**
      * Fausses chaînes « séparateurs » que certains fournisseurs mettent en tête de liste
@@ -425,6 +438,7 @@ object Library {
         for (it in rawItems) {
             tick()
             if (kind == Kind.LIVE && isSeparator(it.name)) continue
+            if (kidMode && isScary(it.genre)) continue
             val key = rawToKey[it.categoryId]
             if (key == null) {
                 if (!orphanVisible) continue

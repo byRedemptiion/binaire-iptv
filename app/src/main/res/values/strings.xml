@@ -585,4 +585,6 @@
     <string name="set_prem_refresh">Actualiser</string>
     <string name="set_prem_refresh_sub">Après un paiement ou un changement de formule</string>
     <string name="set_prem_refreshed">Formule à jour</string>
+    <string name="kid_blocked_title">Pas pour les enfants</string>
+    <string name="kid_blocked_msg">Ce programme est déconseillé aux enfants (horreur, thriller ou 12 ans et plus). Il est masqué sur les profils Enfant.</string>
 </resources>

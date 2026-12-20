@@ -550,4 +550,6 @@
     <string name="set_prem_refresh">Aktualisieren</string>
     <string name="set_prem_refresh_sub">Nach einer Zahlung oder Tarifänderung</string>
     <string name="set_prem_refreshed">Tarif aktualisiert</string>
+    <string name="kid_blocked_title">Nicht für Kinder</string>
+    <string name="kid_blocked_msg">Dieser Titel ist für Kinder ungeeignet (Horror, Thriller oder ab 12). Er ist in Kinderprofilen ausgeblendet.</string>
 </resources>

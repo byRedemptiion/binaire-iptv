@@ -550,4 +550,6 @@
     <string name="set_prem_refresh">Refresh</string>
     <string name="set_prem_refresh_sub">After a payment or a plan change</string>
     <string name="set_prem_refreshed">Plan updated</string>
+    <string name="kid_blocked_title">Not for kids</string>
+    <string name="kid_blocked_msg">This title is not suitable for children (horror, thriller or 12+). It is hidden on Kids profiles.</string>
 </resources>

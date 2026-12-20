@@ -33,7 +33,9 @@ data class Item(
     val variants: List<String> = emptyList(),
     /** Badge affiché : FHD, 4K, VOSTFR… */
     val quality: String? = null,
-    val year: String? = null
+    val year: String? = null,
+    /** Genre donné dans la liste du fournisseur (souvent pour les séries) ; sert au filtre Enfant. */
+    val genre: String? = null
 ) {
     fun inCat(id: String) = if (cats.isEmpty()) categoryId == id else id in cats
     val allIds: List<String> get() = listOf(id) + variants
@@ -47,7 +49,9 @@ data class VodInfo(
     val rating: Double?,
     val backdrop: String?,
     val poster: String?,
-    val ext: String?
+    val ext: String?,
+    /** Âge conseillé ou classification (« 16 », « R », « PG-13 »…) si le fournisseur la donne. */
+    val age: String? = null
 )
 
 data class Episode(
@@ -69,7 +73,8 @@ data class SeriesInfo(
     val year: String?,
     val rating: Double?,
     val seasons: List<String>,
-    val episodes: Map<String, List<Episode>>
+    val episodes: Map<String, List<Episode>>,
+    val age: String? = null
 )
 
 data class EpgEntry(val title: String, val description: String, val start: Long, val end: Long)
@@ -306,7 +311,7 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
 
     private val streamKeys = setOf(
         "stream_id", "series_id", "name", "stream_icon", "cover", "category_id", "container_extension",
-        "num", "added", "last_modified", "rating"
+        "num", "added", "last_modified", "rating", "genre"
     )
 
     open fun streams(kind: Kind): List<Item> {
@@ -334,12 +339,12 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
                     Kind.MOVIE -> Item(
                         kind, o["stream_id"] ?: continue, o["name"] ?: "Film",
                         o["stream_icon"], o["category_id"] ?: "", o["container_extension"] ?: "mp4", null,
-                        o["added"]?.toLongOrNull() ?: 0L, parseRating(o["rating"])
+                        o["added"]?.toLongOrNull() ?: 0L, parseRating(o["rating"]), genre = o["genre"]
                     )
                     Kind.SERIES -> Item(
                         kind, o["series_id"] ?: continue, o["name"] ?: "Série",
                         o["cover"], o["category_id"] ?: "", null, null,
-                        o["last_modified"]?.toLongOrNull() ?: 0L, parseRating(o["rating"])
+                        o["last_modified"]?.toLongOrNull() ?: 0L, parseRating(o["rating"]), genre = o["genre"]
                     )
                 }
                 out.add(item)
@@ -364,7 +369,8 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
             rating = parseRating(info.str("rating")),
             backdrop = info.firstStr("backdrop_path"),
             poster = info.str("movie_image") ?: info.str("cover_big"),
-            ext = data?.str("container_extension")
+            ext = data?.str("container_extension"),
+            age = info.str("age") ?: info.str("mpaa_rating") ?: info.str("certification")
         )
     }
 
@@ -421,7 +427,8 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
             year = date?.take(4)?.takeIf { it.all(Char::isDigit) },
             rating = parseRating(info?.str("rating")),
             seasons = sorted.keys.sortedBy { it.toIntOrNull() ?: Int.MAX_VALUE },
-            episodes = sorted
+            episodes = sorted,
+            age = info?.str("age") ?: info?.str("mpaa_rating") ?: info?.str("certification")
         )
     }
 
