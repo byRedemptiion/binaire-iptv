@@ -552,4 +552,9 @@
     <string name="set_prem_refreshed">Plan actualizado</string>
     <string name="kid_blocked_title">No apto para niños</string>
     <string name="kid_blocked_msg">Este título no es apto para niños (terror, thriller o +12). Está oculto en los perfiles infantiles.</string>
+    <string name="player_next_card">Siguiente episodio  ▶  %d</string>
+    <string name="set_nextcard">«Siguiente episodio» antes del final</string>
+    <string name="set_nextcard_sub">Durante los créditos: botón con cuenta atrás de 5 s y paso automático</string>
+    <string name="set_nextcard_end">Solo al final</string>
+    <string name="set_nextcard_val">%d s antes del final</string>
 </resources>

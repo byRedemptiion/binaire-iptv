@@ -552,4 +552,9 @@
     <string name="set_prem_refreshed">Piano aggiornato</string>
     <string name="kid_blocked_title">Non adatto ai bambini</string>
     <string name="kid_blocked_msg">Questo titolo non è adatto ai bambini (horror, thriller o 12+). È nascosto nei profili Bambini.</string>
+    <string name="player_next_card">Prossimo episodio  ▶  %d</string>
+    <string name="set_nextcard">«Prossimo episodio» prima della fine</string>
+    <string name="set_nextcard_sub">Durante i titoli di coda: pulsante con conto alla rovescia di 5 s, poi passa da solo</string>
+    <string name="set_nextcard_end">Solo alla fine</string>
+    <string name="set_nextcard_val">%d s prima della fine</string>
 </resources>

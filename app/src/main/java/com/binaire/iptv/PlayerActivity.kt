@@ -164,16 +164,77 @@ class PlayerActivity : AppCompatActivity() {
                 }
             }
             if (prefs.autoNext && index < playlist.size - 1) {
-                if (item.watch?.kind == "episode") nextCountdown() else play(index + 1, 0)
+                when {
+                    item.watch?.kind != "episode" -> play(index + 1, 0)
+                    nextCard.visibility == View.VISIBLE -> { hideNextCard(); play(index + 1, 0) }
+                    else -> nextCountdown()
+                }
             } else finish()
         }
+    }
+
+    // ---------- « Épisode suivant » pendant le générique de fin ----------
+    private lateinit var nextCard: View
+    private lateinit var btnNextCard: TextView
+    private lateinit var btnNextCardClose: TextView
+    private var nextCardShown = false
+    private var nextCardDismissed = false
+    private var nextCardLeft = 0
+
+    /**
+     * Les fournisseurs IPTV ne donnent pas la position du générique : le bouton apparaît un nombre de
+     * secondes réglable avant la fin (Réglages › Lecture), avec 5 s de compte à rebours puis passage auto.
+     */
+    private val endWatcher = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 1000)
+            val p = player ?: return
+            val item = current ?: return
+            if (item.isLive || item.watch?.kind != "episode" || !prefs.autoNext || index >= playlist.size - 1) return
+            val window = prefs.nextCardSec * 1000L
+            val dur = p.duration
+            if (window <= 0 || dur <= 0 || dur == androidx.media3.common.C.TIME_UNSET || dur < 5 * 60_000L) return
+            val left = dur - p.currentPosition
+            if (nextCard.visibility == View.VISIBLE) {
+                // Retour en arrière avant le générique : on retire le bouton (il reviendra plus tard).
+                if (left > window + 5_000) { hideNextCard(); nextCardShown = false }
+                return
+            }
+            if (!nextCardShown && !nextCardDismissed && !inPip && p.isPlaying && left in 1..window) showNextCard()
+        }
+    }
+
+    private val nextCardTick = object : Runnable {
+        override fun run() {
+            if (nextCard.visibility != View.VISIBLE) return
+            nextCardLeft--
+            if (nextCardLeft <= 0) { hideNextCard(); if (index < playlist.size - 1) play(index + 1, 0); return }
+            btnNextCard.text = getString(R.string.player_next_card, nextCardLeft)
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun showNextCard() {
+        nextCardShown = true
+        nextCardLeft = 5
+        btnNextCard.text = getString(R.string.player_next_card, nextCardLeft)
+        nextCard.visibility = View.VISIBLE
+        btnNextCard.requestFocus()
+        handler.removeCallbacks(nextCardTick)
+        handler.postDelayed(nextCardTick, 1000)
+    }
+
+    private fun hideNextCard() {
+        if (!::nextCard.isInitialized) return
+        handler.removeCallbacks(nextCardTick)
+        nextCard.visibility = View.GONE
     }
 
     /** Fin d'épisode : « Épisode suivant dans 10 s » avec Lire maintenant / Annuler (comme Netflix). */
     private var countdownDialog: AlertDialog? = null
     private fun nextCountdown() {
         val next = playlist.getOrNull(index + 1) ?: return finish()
-        var left = 10
+        var left = 5
         val d = AlertDialog.Builder(this)
             .setTitle(getString(R.string.player_next_in, left))
             .setMessage(next.title)
@@ -232,6 +293,15 @@ class PlayerActivity : AppCompatActivity() {
         btnSubs.setOnClickListener { cycleSubs() }
         btnFormat.setOnClickListener { cycleFormat() }
         epBar = findViewById(R.id.epBar)
+        nextCard = findViewById(R.id.nextCard)
+        btnNextCard = findViewById(R.id.btnNextCard)
+        btnNextCardClose = findViewById(R.id.btnNextCardClose)
+        btnNextCard.setOnClickListener { hideNextCard(); if (index < playlist.size - 1) play(index + 1, 0) }
+        btnNextCardClose.setOnClickListener { nextCardDismissed = true; hideNextCard() }
+        btnNextCard.background = BTheme.selector(this, 14f, accent, accent, BTheme.WHITE, null, 3f)
+        btnNextCardClose.background = BTheme.selector(this, 24f, 0xCC000000.toInt(), BTheme.soft(accent), BTheme.WHITE, null, 2f)
+        BTheme.zoomOnFocus(btnNextCard, 1.05f)
+        BTheme.zoomOnFocus(btnNextCardClose, 1.08f)
         btnPrevEp = findViewById(R.id.btnPrevEp)
         btnNextEp = findViewById(R.id.btnNextEp)
         btnPrevEp.setOnClickListener { if (index > 0) play(index - 1, 0) }
@@ -258,6 +328,7 @@ class PlayerActivity : AppCompatActivity() {
         // Retour quand les commandes sont affichées : on les masque (un 2e Retour quitte le lecteur).
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (nextCard.visibility == View.VISIBLE) { nextCardDismissed = true; hideNextCard(); return }
                 if (!inPip && playerView.isControllerFullyVisible) { playerView.hideController(); return }
                 isEnabled = false
                 onBackPressedDispatcher.onBackPressed()
@@ -277,6 +348,8 @@ class PlayerActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         if (player == null && ::playerView.isInitialized) initPlayer()
+        handler.removeCallbacks(endWatcher)
+        handler.postDelayed(endWatcher, 1000)
         watchNetwork()
     }
 
@@ -439,6 +512,9 @@ class PlayerActivity : AppCompatActivity() {
         Session.playIndex = i
         attempt = tryIndex
         tracksDecided = false
+        hideNextCard()
+        nextCardShown = false
+        nextCardDismissed = false
         // Abonnement à 1 écran : on prend la main, les autres appareils du compte s'arrêtent.
         if (!keepClaim) guard.start(claim = true)
         val url = item.attempts.getOrElse(tryIndex) { item.url }

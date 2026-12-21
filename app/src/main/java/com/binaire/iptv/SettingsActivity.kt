@@ -234,6 +234,13 @@ class SettingsActivity : BaseActivity() {
                 prefs.autoNext = !prefs.autoNext; refreshRows()
             },
             SettingRow(
+                getString(R.string.set_nextcard), getString(R.string.set_nextcard_sub),
+                if (prefs.nextCardSec == 0) getString(R.string.set_nextcard_end) else getString(R.string.set_nextcard_val, prefs.nextCardSec)
+            ) {
+                val steps = listOf(20, 40, 60, 90, 120, 0)
+                prefs.nextCardSec = steps[(steps.indexOf(prefs.nextCardSec) + 1) % steps.size]; refreshRows()
+            },
+            SettingRow(
                 getString(R.string.set_buffer), getString(R.string.set_buffer_sub),
                 if (prefs.largeBuffer) getString(R.string.set_buffer_large) else getString(R.string.set_buffer_normal)
             ) { prefs.largeBuffer = !prefs.largeBuffer; refreshRows() }

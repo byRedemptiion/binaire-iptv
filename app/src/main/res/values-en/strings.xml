@@ -552,4 +552,9 @@
     <string name="set_prem_refreshed">Plan updated</string>
     <string name="kid_blocked_title">Not for kids</string>
     <string name="kid_blocked_msg">This title is not suitable for children (horror, thriller or 12+). It is hidden on Kids profiles.</string>
+    <string name="player_next_card">Next episode  ▶  %d</string>
+    <string name="set_nextcard">“Next episode” before the end</string>
+    <string name="set_nextcard_sub">During the credits: button with a 5 s countdown, then plays automatically</string>
+    <string name="set_nextcard_end">At the end only</string>
+    <string name="set_nextcard_val">%d s before the end</string>
 </resources>

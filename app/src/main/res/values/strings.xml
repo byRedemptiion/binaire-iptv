@@ -587,4 +587,9 @@
     <string name="set_prem_refreshed">Formule à jour</string>
     <string name="kid_blocked_title">Pas pour les enfants</string>
     <string name="kid_blocked_msg">Ce programme est déconseillé aux enfants (horreur, thriller ou 12 ans et plus). Il est masqué sur les profils Enfant.</string>
+    <string name="player_next_card">Épisode suivant  ▶  %d</string>
+    <string name="set_nextcard">« Épisode suivant » avant la fin</string>
+    <string name="set_nextcard_sub">Pendant le générique : bouton avec 5 s de compte à rebours, puis passage automatique</string>
+    <string name="set_nextcard_end">À la fin seulement</string>
+    <string name="set_nextcard_val">%d s avant la fin</string>
 </resources>

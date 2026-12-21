@@ -552,4 +552,9 @@
     <string name="set_prem_refreshed">Tarif aktualisiert</string>
     <string name="kid_blocked_title">Nicht für Kinder</string>
     <string name="kid_blocked_msg">Dieser Titel ist für Kinder ungeeignet (Horror, Thriller oder ab 12). Er ist in Kinderprofilen ausgeblendet.</string>
+    <string name="player_next_card">Nächste Folge  ▶  %d</string>
+    <string name="set_nextcard">„Nächste Folge“ vor dem Ende</string>
+    <string name="set_nextcard_sub">Während des Abspanns: Taste mit 5 s Countdown, dann automatisch weiter</string>
+    <string name="set_nextcard_end">Nur am Ende</string>
+    <string name="set_nextcard_val">%d s vor dem Ende</string>
 </resources>
