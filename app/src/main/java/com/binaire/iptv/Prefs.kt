@@ -85,11 +85,6 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = sp.getBoolean("fallback", true)
         set(v) = sp.edit().putBoolean("fallback", v).apply()
 
-    /** Secondes avant la fin d'un épisode où « Épisode suivant » apparaît (0 = seulement à la fin). */
-    var nextCardSec: Int
-        get() = sp.getInt("next_card_sec", 40)
-        set(v) = sp.edit().putInt("next_card_sec", v).apply()
-
     var autoNext: Boolean
         get() = sp.getBoolean("auto_next", true)
         set(v) = sp.edit().putBoolean("auto_next", v).apply()

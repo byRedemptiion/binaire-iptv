@@ -166,8 +166,10 @@ class PlayerActivity : AppCompatActivity() {
             if (prefs.autoNext && index < playlist.size - 1) {
                 when {
                     item.watch?.kind != "episode" -> play(index + 1, 0)
-                    nextCard.visibility == View.VISIBLE -> { hideNextCard(); play(index + 1, 0) }
-                    else -> nextCountdown()
+                    // « ✕ » pendant les 10 dernières secondes : on ne lance rien, on sort.
+                    nextCardDismissed -> finish()
+                    // Épisode suivant aussitôt, sans attente.
+                    else -> { hideNextCard(); play(index + 1, 0) }
                 }
             } else finish()
         }
@@ -177,56 +179,40 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var nextCard: View
     private lateinit var btnNextCard: TextView
     private lateinit var btnNextCardClose: TextView
-    private var nextCardShown = false
     private var nextCardDismissed = false
-    private var nextCardLeft = 0
+    private val NEXT_WINDOW = 10_000L
 
     /**
-     * Les fournisseurs IPTV ne donnent pas la position du générique : le bouton apparaît un nombre de
-     * secondes réglable avant la fin (Réglages › Lecture), avec 5 s de compte à rebours puis passage auto.
+     * 10 dernières secondes d'un épisode : petit bouton discret « Épisode suivant dans X s » en bas à droite.
+     * Le compte suit le temps restant réel ; à la fin de l'épisode, le suivant démarre aussitôt (plus d'attente).
      */
     private val endWatcher = object : Runnable {
         override fun run() {
-            handler.postDelayed(this, 1000)
+            handler.postDelayed(this, 250)
             val p = player ?: return
             val item = current ?: return
             if (item.isLive || item.watch?.kind != "episode" || !prefs.autoNext || index >= playlist.size - 1) return
-            val window = prefs.nextCardSec * 1000L
             val dur = p.duration
-            if (window <= 0 || dur <= 0 || dur == androidx.media3.common.C.TIME_UNSET || dur < 5 * 60_000L) return
+            if (dur <= 0 || dur == androidx.media3.common.C.TIME_UNSET || dur < 60_000L) return
             val left = dur - p.currentPosition
             if (nextCard.visibility == View.VISIBLE) {
-                // Retour en arrière avant le générique : on retire le bouton (il reviendra plus tard).
-                if (left > window + 5_000) { hideNextCard(); nextCardShown = false }
+                // Retour en arrière : on retire le bouton (il reviendra dans les 10 dernières secondes).
+                if (left > NEXT_WINDOW + 2_000) { hideNextCard(); nextCardDismissed = false; return }
+                btnNextCard.text = getString(R.string.player_next_in, ((left + 999) / 1000).coerceAtLeast(1).toInt())
                 return
             }
-            if (!nextCardShown && !nextCardDismissed && !inPip && p.isPlaying && left in 1..window) showNextCard()
+            if (!nextCardDismissed && !inPip && left in 1..NEXT_WINDOW) showNextCard(left)
         }
     }
 
-    private val nextCardTick = object : Runnable {
-        override fun run() {
-            if (nextCard.visibility != View.VISIBLE) return
-            nextCardLeft--
-            if (nextCardLeft <= 0) { hideNextCard(); if (index < playlist.size - 1) play(index + 1, 0); return }
-            btnNextCard.text = getString(R.string.player_next_card, nextCardLeft)
-            handler.postDelayed(this, 1000)
-        }
-    }
-
-    private fun showNextCard() {
-        nextCardShown = true
-        nextCardLeft = 5
-        btnNextCard.text = getString(R.string.player_next_card, nextCardLeft)
+    private fun showNextCard(left: Long) {
+        btnNextCard.text = getString(R.string.player_next_in, ((left + 999) / 1000).coerceAtLeast(1).toInt())
         nextCard.visibility = View.VISIBLE
-        btnNextCard.requestFocus()
-        handler.removeCallbacks(nextCardTick)
-        handler.postDelayed(nextCardTick, 1000)
+        if (!playerView.isControllerFullyVisible) btnNextCard.requestFocus()
     }
 
     private fun hideNextCard() {
         if (!::nextCard.isInitialized) return
-        handler.removeCallbacks(nextCardTick)
         nextCard.visibility = View.GONE
     }
 
@@ -298,10 +284,10 @@ class PlayerActivity : AppCompatActivity() {
         btnNextCardClose = findViewById(R.id.btnNextCardClose)
         btnNextCard.setOnClickListener { hideNextCard(); if (index < playlist.size - 1) play(index + 1, 0) }
         btnNextCardClose.setOnClickListener { nextCardDismissed = true; hideNextCard() }
-        btnNextCard.background = BTheme.selector(this, 14f, accent, accent, BTheme.WHITE, null, 3f)
-        btnNextCardClose.background = BTheme.selector(this, 24f, 0xCC000000.toInt(), BTheme.soft(accent), BTheme.WHITE, null, 2f)
-        BTheme.zoomOnFocus(btnNextCard, 1.05f)
-        BTheme.zoomOnFocus(btnNextCardClose, 1.08f)
+        btnNextCard.background = BTheme.selector(this, 10f, 0x99000000.toInt(), BTheme.soft(accent), BTheme.WHITE, null, 2f)
+        btnNextCardClose.background = BTheme.selector(this, 18f, 0x99000000.toInt(), BTheme.soft(accent), BTheme.WHITE, null, 2f)
+        BTheme.zoomOnFocus(btnNextCard, 1.04f)
+        BTheme.zoomOnFocus(btnNextCardClose, 1.06f)
         btnPrevEp = findViewById(R.id.btnPrevEp)
         btnNextEp = findViewById(R.id.btnNextEp)
         btnPrevEp.setOnClickListener { if (index > 0) play(index - 1, 0) }
@@ -349,7 +335,7 @@ class PlayerActivity : AppCompatActivity() {
         super.onStart()
         if (player == null && ::playerView.isInitialized) initPlayer()
         handler.removeCallbacks(endWatcher)
-        handler.postDelayed(endWatcher, 1000)
+        handler.postDelayed(endWatcher, 500)
         watchNetwork()
     }
 
@@ -513,7 +499,6 @@ class PlayerActivity : AppCompatActivity() {
         attempt = tryIndex
         tracksDecided = false
         hideNextCard()
-        nextCardShown = false
         nextCardDismissed = false
         // Abonnement à 1 écran : on prend la main, les autres appareils du compte s'arrêtent.
         if (!keepClaim) guard.start(claim = true)
