@@ -65,6 +65,10 @@ class SplashActivity : BaseActivity() {
         status.text = getString(R.string.splash_connecting)
         lifecycleScope.launch {
             val started = System.currentTimeMillis()
+            // Formule Binaire (pastille Premium) lue en parallèle du chargement, sans jamais le ralentir :
+            // au pire on attend 1 s à la fin, sinon l'accueil met la pastille à jour dès que la réponse arrive.
+            val premium = async(Dispatchers.IO) { runCatching { Premium.refresh(this@SplashActivity) } }
+            suspend fun awaitPremium() { withTimeoutOrNull(1_000) { premium.await() } }
             if (Cloud.isLinked(this@SplashActivity)) {
                 status.text = getString(R.string.splash_sync)
                 val ok = kotlinx.coroutines.withTimeoutOrNull(12_000) {
@@ -72,9 +76,6 @@ class SplashActivity : BaseActivity() {
                 }
                 if (ok == false) toast(getString(R.string.splash_device_removed))
             }
-            // Formule Binaire (pastille Premium) lue pendant le chargement, prête dès le 1er écran.
-            val premium = async(Dispatchers.IO) { runCatching { Premium.refresh(this@SplashActivity) } }
-            suspend fun awaitPremium() { withTimeoutOrNull(5_000) { premium.await() } }
             if (!prefs.hasLogin()) {
                 startActivity(Intent(this@SplashActivity, ActivateActivity::class.java))
                 finish()
