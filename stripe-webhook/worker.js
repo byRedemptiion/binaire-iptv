@@ -36,27 +36,49 @@ export default {
 
 export async function handle(ev, fs) {
   const o = ev.data.object;
+  const when = (ev.created || Date.now() / 1000) * 1000;
   if (ev.type === "checkout.session.completed") {
     const uid = o.client_reference_id;
     if (!uid || o.mode !== "subscription") return;
     const yearly = (o.amount_total || 0) >= 1000;
-    await fs.set(`stripe/${o.customer}`, { uid, sub: o.subscription || "", email: o.customer_details?.email || "" });
+    const email = o.customer_details?.email || "";
+    await fs.set(`stripe/${o.customer}`, { uid, sub: o.subscription || "", email });
     await grant(fs, uid, yearly ? "yearly" : "monthly", Date.now() + (yearly ? 366 : 31) * 86400e3, o.customer);
+    await logPayment(fs, `stripe_${ev.id}`, { at: when, uid, email, plan: yearly ? "yearly" : "monthly", kind: "new",
+      amount: o.amount_total || 0, currency: o.currency || "eur", source: "stripe", ref: o.subscription || o.id || "" });
   } else if (ev.type === "invoice.paid") {
     const map = await fs.get(`stripe/${o.customer}`);
     if (!map?.uid) return; // premier paiement : géré par checkout.session.completed
     const line = (o.lines?.data || []).find(l => l.period?.end) || {};
     const start = (line.period?.start || 0) * 1000, end = (line.period?.end || 0) * 1000;
     if (!end) return;
-    await grant(fs, map.uid, end - start > 40 * 86400e3 ? "yearly" : "monthly", end, o.customer);
+    const plan = end - start > 40 * 86400e3 ? "yearly" : "monthly";
+    await grant(fs, map.uid, plan, end, o.customer);
+    // La 1re facture est déjà comptée par checkout.session.completed.
+    if (o.billing_reason !== "subscription_create" && (o.amount_paid || 0) > 0)
+      await logPayment(fs, `stripe_${ev.id}`, { at: when, uid: map.uid, email: map.email || o.customer_email || "", plan, kind: "renew",
+        amount: o.amount_paid, currency: o.currency || "eur", source: "stripe", ref: o.id || "" });
   } else if (ev.type === "customer.subscription.deleted") {
     const map = await fs.get(`stripe/${o.customer}`);
     if (!map?.uid) return;
+    await logPayment(fs, `stripe_${ev.id}`, { at: when, uid: map.uid, email: map.email || "", plan: "", kind: "cancel",
+      amount: 0, currency: "eur", source: "stripe", ref: o.id || "" });
     const u = await fs.get(`users/${map.uid}`);
     if (!u || KEEP.has(u.plan) || u.planSource !== "stripe") return;
     const end = (o.ended_at || o.current_period_end || Date.now() / 1000) * 1000;
     await fs.set(`users/${map.uid}`, { planUntil: Math.min(u.planUntil || end, end + GRACE) });
+  } else if (ev.type === "charge.refunded") {
+    const map = await fs.get(`stripe/${o.customer}`);
+    await logPayment(fs, `stripe_${ev.id}`, { at: when, uid: map?.uid || "", email: map?.email || o.billing_details?.email || "", plan: "",
+      kind: "refund", amount: -(o.amount_refunded || 0), currency: o.currency || "eur", source: "stripe", ref: o.id || "" });
   }
+}
+
+/** Journal des achats (onglet « Achats » de l'admin). Id fixe : un événement renvoyé n'est compté qu'une fois. */
+async function logPayment(fs, id, data, once = false) {
+  const path = `payments/${id.replace(/[^\w.-]/g, "_")}`;
+  if (once && (await fs.get(path))) return;
+  await fs.set(path, data);
 }
 
 async function grant(fs, uid, plan, until, customer, source = "stripe", extra = {}) {
@@ -89,6 +111,16 @@ export async function handlePlay(uid, token, fs, get) {
   if (!ACTIVE.includes(sub.subscriptionState) || expiry <= Date.now()) return { ok: false, reason: sub.subscriptionState || "inconnu" };
   const yearly = items.some((i) => i.offerDetails?.basePlanId === "annuel");
   await grant(fs, uid, yearly ? "yearly" : "monthly", expiry, "", "play", { playToken: token.slice(0, 1500) });
+  // Une commande Google par période payée (GPA.xxxx, puis GPA.xxxx..0, ..1 pour les renouvellements) :
+  // l'appli peut revérifier souvent, la ligne n'est écrite qu'une fois par commande.
+  const order = sub.latestOrderId || items.map((i) => i.latestSuccessfulOrderId).find(Boolean);
+  if (order) {
+    const u = (await fs.get(`users/${uid}`)) || {};
+    await logPayment(fs, `play_${order}`, { at: Date.parse(sub.startTime || "") && !/\.\.\d+$/.test(order) ? Date.parse(sub.startTime) : Date.now(),
+      uid, email: u.email || "", plan: yearly ? "yearly" : "monthly", kind: /\.\.\d+$/.test(order) ? "renew" : "new",
+      amount: yearly ? 2999 : 299, currency: "eur", source: "play", estimated: 1, ref: order,
+      test: sub.testPurchase ? 1 : 0 }, true);
+  }
   return { ok: true, plan: yearly ? "yearly" : "monthly", until: expiry };
 }
 

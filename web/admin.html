@@ -174,6 +174,7 @@
         <button type="button" role="tab" id="tab-testers" aria-selected="false">Testeurs</button>
         <button type="button" role="tab" id="tab-feedback" aria-selected="false">Retours</button>
         <button type="button" role="tab" id="tab-crashes" aria-selected="false">Plantages</button>
+        <button type="button" role="tab" id="tab-payments" aria-selected="false">💶 Achats</button>
       </div>
       <input type="search" id="q" placeholder="Rechercher un e-mail ou un prénom…">
       <select id="filter" aria-label="Filtrer">
@@ -246,6 +247,7 @@
   let testers = [];
   let feedback = [];
   let crashes = [];
+  let payments = [];
   let tab = "users";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -346,6 +348,10 @@
       const s = await getDocs(collection(db, "crashes"));
       crashes = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0));
     } catch (e) { crashes = []; }
+    try {
+      const s = await getDocs(collection(db, "payments"));
+      payments = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0));
+    } catch (e) { payments = []; }
     users.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     show("v-dash");
     render();
@@ -379,6 +385,7 @@
     $("tab-testers").setAttribute("aria-selected", t === "testers");
     $("tab-feedback").setAttribute("aria-selected", t === "feedback");
     $("tab-crashes").setAttribute("aria-selected", t === "crashes");
+    $("tab-payments").setAttribute("aria-selected", t === "payments");
     $("filter").classList.toggle("hidden", t !== "users");
     $("copy-gmail").classList.toggle("hidden", t !== "testers");
     render();
@@ -387,12 +394,13 @@
   $("tab-testers").onclick = () => setTab("testers");
   $("tab-feedback").onclick = () => setTab("feedback");
   $("tab-crashes").onclick = () => setTab("crashes");
+  $("tab-payments").onclick = () => setTab("payments");
   $("q").oninput = () => render();
   $("filter").onchange = () => render();
 
   function render() {
     renderStats();
-    if (tab === "users") renderUsers(); else if (tab === "feedback") renderFeedback(); else if (tab === "crashes") renderCrashes(); else renderTesters();
+    if (tab === "users") renderUsers(); else if (tab === "feedback") renderFeedback(); else if (tab === "crashes") renderCrashes(); else if (tab === "payments") renderPayments(); else renderTesters();
   }
 
   // Détail des appareils d'un compte (clic sur le nombre d'appareils).
@@ -488,6 +496,60 @@
       <tbody>${rows}</tbody></table>`;
     const open = feedback.filter((f) => !f.done).length;
     $("note").textContent = `${list.length} retour${list.length > 1 ? "s" : ""}, dont ${open} à traiter.`;
+  }
+
+  // Achats : journal écrit par le serveur de paiement (site Stripe + Google Play).
+  const KIND = { new: "🆕 Nouvel abonnement", renew: "🔁 Renouvellement", cancel: "⛔ Résiliation", refund: "↩️ Remboursement" };
+  const PLAN_LBL = { monthly: "Mensuel", yearly: "Annuel" };
+  const euros = (c) => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+  let payMonth = "";
+  function renderPayments() {
+    const q = $("q").value.trim().toLowerCase();
+    const real = payments.filter((p) => !p.test);
+    const monthKey = (t) => { const d = new Date(t || 0); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+    const months = [...new Set(real.map((p) => monthKey(p.at)))].sort().reverse();
+    const now = monthKey(Date.now());
+    if (!payMonth) payMonth = now;
+    const inMonth = real.filter((p) => monthKey(p.at) === payMonth);
+    const sum = (arr) => arr.reduce((a, p) => a + (p.amount || 0), 0);
+    const site = inMonth.filter((p) => p.source === "stripe"), play = inMonth.filter((p) => p.source === "play");
+    const subs = users.filter((u) => ["monthly", "yearly"].includes(u.plan) && (u.planUntil || 0) > Date.now());
+    const cards = [
+      [euros(sum(inMonth)), "encaissé ce mois-ci"],
+      [`${euros(sum(site))} · ${euros(sum(play))}`, "site · Play Store (prix public)"],
+      [inMonth.filter((p) => p.kind === "new").length, "nouveaux abonnements"],
+      [inMonth.filter((p) => p.kind === "renew").length, "renouvellements"],
+      [inMonth.filter((p) => p.kind === "cancel").length + inMonth.filter((p) => p.kind === "refund").length, "résiliations · remboursements"],
+      [`${subs.filter((u) => u.plan === "monthly").length} · ${subs.filter((u) => u.plan === "yearly").length}`, "abonnés actifs (mensuel · annuel)"],
+      [euros(sum(real)), "total depuis le début"]
+    ];
+    const opts = [...new Set([now, ...months])].map((m) => {
+      const [y, mo] = m.split("-");
+      const lbl = new Date(+y, +mo - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+      return `<option value="${m}"${m === payMonth ? " selected" : ""}>${lbl}</option>`;
+    }).join("") + `<option value="all"${payMonth === "all" ? " selected" : ""}>Tout l'historique</option>`;
+    const list = (payMonth === "all" ? real : inMonth).concat(payments.filter((p) => p.test && (payMonth === "all" || monthKey(p.at) === payMonth)))
+      .filter((p) => !q || [p.email, p.uid, p.ref].some((v) => (v || "").toLowerCase().includes(q)))
+      .sort((a, b) => (b.at || 0) - (a.at || 0));
+    const byUid = new Map(users.map((u) => [u.uid, u]));
+    const rows = list.map((p) => {
+      const u = byUid.get(p.uid);
+      return `<tr${p.test ? ' style="opacity:.55"' : ""}>
+        <td class="num">${date(p.at)}</td>
+        <td>${esc(KIND[p.kind] || p.kind || "")}${p.test ? ' <span class="sub">(test)</span>' : ""}</td>
+        <td>${esc(u?.email || p.email || p.uid || "—")}</td>
+        <td>${esc(PLAN_LBL[p.plan] || "—")}</td>
+        <td>${p.source === "play" ? "Play Store" : "Site (Stripe)"}</td>
+        <td class="num"><b>${p.amount ? euros(p.amount) : "—"}</b>${p.estimated ? '<div class="sub">prix public</div>' : ""}</td>
+        <td class="sub" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(p.ref || "")}</td>
+      </tr>`;
+    }).join("");
+    $("table").innerHTML = `<div class="stats" style="margin-bottom:14px">${cards.map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join("")}</div>
+      <div style="margin:0 0 12px"><select id="payMonth">${opts}</select></div>` +
+      (list.length ? `<table><thead><tr><th>Le</th><th>Type</th><th>Compte</th><th>Formule</th><th>Source</th><th>Montant</th><th>Référence</th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<div class="empty">Aucun achat sur cette période.</div>`);
+    $("payMonth").onchange = (e) => { payMonth = e.target.value; renderPayments(); };
+    $("note").textContent = "Montants site : réellement encaissés (avant frais Stripe). Play Store : prix public TTC, le net après commission Google est dans la Play Console › Rapports financiers. Les achats de test sont grisés et non comptés.";
   }
 
   // Plantages remontés automatiquement par l'appli Android (CrashReporter).

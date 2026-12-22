@@ -122,6 +122,12 @@ service cloud.firestore {
 
     // Retours des testeurs (page retours.html) : tout le monde écrit, seul l'admin lit.
     // Rapports de plantage envoyés par les appareils (lisibles seulement par l'admin).
+    // Journal des achats : écrit uniquement par le serveur de paiement (compte de service), lu par l'admin.
+    match /payments/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     match /crashes/{id} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['at', 'version', 'flavor', 'model', 'android', 'owner', 'thread', 'stack'])
