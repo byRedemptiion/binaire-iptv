@@ -546,6 +546,7 @@ async function openBrowse(kind) {
 }
 
 async function loadCategory(kind, catId) {
+  specialView = null;
   curCatId = catId;
   $("content").innerHTML = '<div class="spin">Chargement…</div>';
   try {
@@ -555,10 +556,16 @@ async function loadCategory(kind, catId) {
 }
 
 // Tout le contenu de la section (mis en cache) pour chercher dans toutes les catégories.
+const rawCache = {}; // "subId:kind" -> liste brute du fournisseur (favoris venant d'autres appareils)
+async function rawAll(kind) {
+  const k = (sub?.id || "") + ":" + kind;
+  if (!rawCache[k]) rawCache[k] = await prov.allStreams(kind);
+  return rawCache[k];
+}
 async function ensureAll(kind) {
   const k = (sub?.id || "") + ":" + kind;
   if (allCache[k]) return allCache[k];
-  const items = applyCleanup(kind, await prov.allStreams(kind));
+  const items = applyCleanup(kind, await rawAll(kind));
   allCache[k] = items;
   return items;
 }
@@ -662,12 +669,14 @@ const dStr = (o, k) => (o[k] && o[k].t === "s") ? o[k].v : null;
 const dPutStr = (o, k, v) => { o[k] = { t: "s", v }; };
 const localDataKey = () => "pdata:" + (profile?.id || "p1");
 
-async function loadProfileData() {
-  pdata = { prefs: {}, watch: {} };
+let dataLoadedAt = 0;
+async function loadProfileData(keepOnError = false) {
+  dataLoadedAt = Date.now();
+  if (!keepOnError) pdata = { prefs: {}, watch: {} };
   if (uid && profile) {
     try {
       const snap = await getDoc(doc(db, "users", uid, "profiles", profile.id));
-      if (snap.exists()) { const d = snap.data(); pdata = { prefs: parseDump(d.prefs), watch: parseDump(d.watch) }; }
+      pdata = snap.exists() ? { prefs: parseDump(snap.data().prefs), watch: parseDump(snap.data().watch) } : { prefs: {}, watch: {} };
     } catch (e) {}
   } else {
     try { pdata = JSON.parse(localStorage.getItem(localDataKey()) || "null") || pdata; } catch (e) {}
@@ -732,7 +741,9 @@ function toggleFav(it) {
   toast(add ? "Ajouté aux favoris" : "Retiré des favoris");
   return add;
 }
+let specialView = null; // vue « Favoris » ou « En cours » affichée (rafraîchie au retour sur la fenêtre)
 async function renderFavorites(kind) {
+  specialView = () => renderFavorites(kind);
   const want = (!kind || kind === "fav") ? [KIND.LIVE, KIND.MOVIE, KIND.SERIES] : [kind];
   const box = $("content");
   const ids = { [KIND.LIVE]: [...dSet(pdata.prefs, "fav")], [KIND.MOVIE]: [], [KIND.SERIES]: [] };
@@ -746,12 +757,19 @@ async function renderFavorites(kind) {
     let byId = null;
     if (prov && ids[k].some((id) => !metaOf(k, id))) {
       box.className = "content"; box.innerHTML = '<div class="spin">Chargement des favoris…</div>';
-      try { byId = new Map((await ensureAll(k)).map((i) => [String(i.id), i])); } catch (e) {}
+      // Liste complète, SANS filtre qualité ni fusion des doublons : un favori ajouté sur la TV peut être
+      // une autre version (FHD, HD…) de la chaîne que ce PC affiche, il doit quand même apparaître.
+      try { byId = new Map((await rawAll(k)).map((i) => [String(i.id), i])); } catch (e) {}
     }
+    const cfg = getCfg(), seenNames = new Set();
     for (const id of ids[k]) {
       const m = (byId && byId.get(String(id))) || metaOf(k, id);
       if (!m) continue;
       const it = Object.assign({}, m, { kind: k, id: String(id) });
+      if (cfg.clean) it.name = cleanName(it.name || "");
+      const key = (it.name || "").toLowerCase();
+      if (k === KIND.LIVE && cfg.merge && seenNames.has(key)) continue; // même chaîne en plusieurs qualités
+      seenNames.add(key);
       if (byId) rememberMeta(it);
       items.push(it);
     }
@@ -783,6 +801,7 @@ function removeResumeEntry(key) {
   });
 }
 function renderResume(kind) {
+  specialView = () => renderResume(kind);
   const want = kind === KIND.MOVIE ? "movie" : "episode";
   const all = resumes().filter((r) => r.kind === want && !isFinished(r));
   curItems = all;
@@ -961,3 +980,11 @@ function toggleFullscreen() {
   if (!document.fullscreenElement) el.requestFullscreen && el.requestFullscreen();
   else document.exitFullscreen && document.exitFullscreen();
 }
+
+// Retour sur la fenêtre : on relit le profil (favoris, reprises faits sur la TV ou le téléphone entre-temps).
+window.addEventListener("focus", async () => {
+  if (!uid || !profile || Date.now() - dataLoadedAt < 20_000) return;
+  const before = JSON.stringify(pdata);
+  await loadProfileData(true);
+  if (JSON.stringify(pdata) !== before && specialView) specialView();
+});
