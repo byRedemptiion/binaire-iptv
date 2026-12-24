@@ -592,4 +592,6 @@
     <string name="set_nextcard_sub">Pendant le générique : bouton avec 5 s de compte à rebours, puis passage automatique</string>
     <string name="set_nextcard_end">À la fin seulement</string>
     <string name="set_nextcard_val">%d s avant la fin</string>
+    <string name="player_subs_forced">forcés</string>
+    <string name="player_subs_sdh">sourds et malentendants</string>
 </resources>

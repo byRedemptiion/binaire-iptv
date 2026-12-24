@@ -557,4 +557,6 @@
     <string name="set_nextcard_sub">Durante los créditos: botón con cuenta atrás de 5 s y paso automático</string>
     <string name="set_nextcard_end">Solo al final</string>
     <string name="set_nextcard_val">%d s antes del final</string>
+    <string name="player_subs_forced">forzados</string>
+    <string name="player_subs_sdh">para sordos</string>
 </resources>

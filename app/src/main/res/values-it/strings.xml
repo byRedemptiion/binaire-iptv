@@ -557,4 +557,6 @@
     <string name="set_nextcard_sub">Durante i titoli di coda: pulsante con conto alla rovescia di 5 s, poi passa da solo</string>
     <string name="set_nextcard_end">Solo alla fine</string>
     <string name="set_nextcard_val">%d s prima della fine</string>
+    <string name="player_subs_forced">forzati</string>
+    <string name="player_subs_sdh">per non udenti</string>
 </resources>

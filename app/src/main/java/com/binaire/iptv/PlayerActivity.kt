@@ -276,7 +276,7 @@ class PlayerActivity : AppCompatActivity() {
         btnSubs = findViewById(R.id.btnSubs)
         btnFormat = findViewById(R.id.btnFormat)
         btnAudio.setOnClickListener { pickAudio() }
-        btnSubs.setOnClickListener { cycleSubs() }
+        btnSubs.setOnClickListener { pickSubs() }
         btnFormat.setOnClickListener { cycleFormat() }
         epBar = findViewById(R.id.epBar)
         nextCard = findViewById(R.id.nextCard)
@@ -775,6 +775,42 @@ class PlayerActivity : AppCompatActivity() {
             .setOverrideForType(TrackSelectionOverride(o.group, o.index)).build()
         toast(getString(R.string.quick_audio_toast, longLang(o.format, next + 1)))
         playerView.showController()
+    }
+
+    /** Bouton ST : menu avec « Désactivés » + toutes les pistes de sous-titres, la piste en cours cochée. */
+    private fun pickSubs() {
+        val p = player ?: return
+        val subs = opts(C.TRACK_TYPE_TEXT)
+        if (subs.isEmpty()) return
+        fun kind(f: androidx.media3.common.Format): String? {
+            val forced = (f.selectionFlags and C.SELECTION_FLAG_FORCED) != 0
+            val sdh = (f.roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND) != 0
+            return listOfNotNull(if (forced) getString(R.string.player_subs_forced) else null, if (sdh) getString(R.string.player_subs_sdh) else null)
+                .joinToString(" · ").ifBlank { null }
+        }
+        val labels = (listOf(getString(R.string.player_disabled)) + subs.mapIndexed { i, o ->
+            longLang(o.format, i + 1) + (kind(o.format)?.let { "  ($it)" } ?: "")
+        }).toTypedArray()
+        val cur = subs.indexOfFirst { it.selected } + 1 // 0 = désactivés
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.player_subtitles))
+            .setSingleChoiceItems(labels, cur) { d, w ->
+                val b = p.trackSelectionParameters.buildUpon()
+                if (w == 0) {
+                    b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    prefs.subsOn = false
+                    toast(getString(R.string.quick_subs_toast, getString(R.string.player_disabled)))
+                } else {
+                    val o = subs[w - 1]
+                    b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(o.group, o.index))
+                    rememberSubs(o.format)
+                    toast(getString(R.string.quick_subs_toast, longLang(o.format, w)))
+                }
+                p.trackSelectionParameters = b.build()
+                d.dismiss()
+            }
+            .setNegativeButton(getString(R.string.common_close), null)
+            .show()
     }
 
     private fun cycleSubs() {

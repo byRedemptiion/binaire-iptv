@@ -557,4 +557,6 @@
     <string name="set_nextcard_sub">Während des Abspanns: Taste mit 5 s Countdown, dann automatisch weiter</string>
     <string name="set_nextcard_end">Nur am Ende</string>
     <string name="set_nextcard_val">%d s vor dem Ende</string>
+    <string name="player_subs_forced">erzwungen</string>
+    <string name="player_subs_sdh">für Hörgeschädigte</string>
 </resources>

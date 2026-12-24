@@ -557,4 +557,6 @@
     <string name="set_nextcard_sub">During the credits: button with a 5 s countdown, then plays automatically</string>
     <string name="set_nextcard_end">At the end only</string>
     <string name="set_nextcard_val">%d s before the end</string>
+    <string name="player_subs_forced">forced</string>
+    <string name="player_subs_sdh">SDH</string>
 </resources>
