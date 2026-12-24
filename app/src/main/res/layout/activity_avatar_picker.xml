@@ -35,7 +35,7 @@
         android:gravity="center"
         android:text="@string/avatar_pick_hint" />
 
-    <androidx.recyclerview.widget.RecyclerView
+    <com.binaire.iptv.FocusRecyclerView
         android:id="@+id/grid"
         android:layout_width="match_parent"
         android:layout_height="0dp"

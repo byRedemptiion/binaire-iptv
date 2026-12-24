@@ -23,7 +23,7 @@
         android:textColor="@color/muted"
         android:textSize="11sp" />
 
-    <androidx.recyclerview.widget.RecyclerView
+    <com.binaire.iptv.FocusRecyclerView
         android:id="@+id/suggestList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
