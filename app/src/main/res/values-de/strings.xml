@@ -559,4 +559,5 @@
     <string name="set_nextcard_val">%d s vor dem Ende</string>
     <string name="player_subs_forced">erzwungen</string>
     <string name="player_subs_sdh">für Hörgeschädigte</string>
+    <string name="set_last_startup">Letzter Start</string>
 </resources>

@@ -69,13 +69,19 @@ class SplashActivity : BaseActivity() {
             // au pire on attend 1 s à la fin, sinon l'accueil met la pastille à jour dès que la réponse arrive.
             val premium = async(Dispatchers.IO) { runCatching { Premium.refresh(this@SplashActivity) } }
             suspend fun awaitPremium() { withTimeoutOrNull(1_000) { premium.await() } }
-            if (Cloud.isLinked(this@SplashActivity)) {
-                status.text = getString(R.string.splash_sync)
-                val ok = kotlinx.coroutines.withTimeoutOrNull(12_000) {
-                    withContext(Dispatchers.IO) { syncAccount() }
-                }
+            val t = StartTimer()
+            // Compte Binaire synchronisé EN MÊME TEMPS que le chargement IPTV (avant, il passait d'abord : +1 à 5 s).
+            val loginBefore = Triple(prefs.server, prefs.user, prefs.pass)
+            val sync = if (Cloud.isLinked(this@SplashActivity)) async(Dispatchers.IO) {
+                kotlinx.coroutines.withTimeoutOrNull(12_000) { syncAccount() }.also { t.mark("sync") }
+            } else null
+            suspend fun awaitSync(): Boolean {
+                val ok = sync?.await()
                 if (ok == false) toast(getString(R.string.splash_device_removed))
+                return Triple(prefs.server, prefs.user, prefs.pass) != loginBefore
             }
+            // Aucun abonnement encore sur l'appareil : il faut celui du compte avant de continuer.
+            if (!prefs.hasLogin() && sync != null) { status.text = getString(R.string.splash_sync); awaitSync() }
             if (!prefs.hasLogin()) {
                 startActivity(Intent(this@SplashActivity, ActivateActivity::class.java))
                 finish()
@@ -86,6 +92,7 @@ class SplashActivity : BaseActivity() {
 
             try {
                 Session.account = withContext(Dispatchers.IO) { c.login() }
+                t.mark("connexion")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: XtreamException) {
@@ -109,32 +116,30 @@ class SplashActivity : BaseActivity() {
             status.text = loadingText()
             val done = AtomicInteger(0)
             val failures = mutableListOf<String>()
-            // Une liste après l'autre : moins de mémoire utilisée en même temps.
-            for (kind in Kind.values()) {
-                run {
-                    try {
-                        withContext(Dispatchers.IO) {
-                            Session.rawCategories[kind] = c.categories(kind)
-                            Session.rawStreams[kind] = c.streams(kind)
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Session.rawCategories[kind] = emptyList()
-                        Session.rawStreams[kind] = emptyList()
-                        failures.add(
-                            when (kind) {
-                                Kind.LIVE -> getString(R.string.word_channels)
-                                Kind.MOVIE -> getString(R.string.word_movies)
-                                Kind.SERIES -> getString(R.string.word_series)
-                            }
-                        )
+            // Xtream : les 3 listes en parallèle (le téléchargement est l'étape la plus longue).
+            // Portails MAG : une après l'autre (certains refusent les requêtes simultanées).
+            suspend fun loadKind(kind: Kind) {
+                try {
+                    withContext(Dispatchers.IO) {
+                        Session.rawCategories[kind] = c.categories(kind)
+                        Session.rawStreams[kind] = c.streams(kind)
                     }
-                    finished.add(kind)
-                    progress.progress = 10 + 20 * done.incrementAndGet()
-                    status.text = loadingText()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Session.rawCategories[kind] = emptyList()
+                    Session.rawStreams[kind] = emptyList()
+                    synchronized(failures) { failures.add(names.getValue(kind)) }
                 }
+                finished.add(kind)
+                progress.progress = 10 + 20 * done.incrementAndGet()
+                status.text = loadingText()
             }
+            if (c is XtreamClient) Kind.values().map { k -> async { loadKind(k) } }.forEach { it.await() }
+            else for (kind in Kind.values()) loadKind(kind)
+            t.mark("listes")
+            // Abonnement changé depuis le compte (rare) : on recharge avec le bon.
+            if (awaitSync()) { Session.client = null; load(); return@launch }
 
             if (failures.size == 3) {
                 showError(getString(R.string.splash_load_failed_all))
@@ -144,6 +149,7 @@ class SplashActivity : BaseActivity() {
 
             if (Profiles.all(this@SplashActivity).size > 1 && Profiles.askOnStart(this@SplashActivity)) {
                 awaitPremium()
+                prefs.lastStartup = t.summary()
                 Session.ready = true
                 startActivity(Intent(this@SplashActivity, ProfilesActivity::class.java).putExtra(ProfilesActivity.EXTRA_START, true))
                 finish()
@@ -161,6 +167,7 @@ class SplashActivity : BaseActivity() {
                 }
                 true
             }
+            t.mark("rangement")
             if (finishedInTime == null) {
                 Library.useRawLists()
                 android.widget.Toast.makeText(
@@ -174,6 +181,7 @@ class SplashActivity : BaseActivity() {
             val elapsed = System.currentTimeMillis() - started
             if (elapsed < 1200) delay(1200 - elapsed)
             awaitPremium()
+            prefs.lastStartup = t.summary()
             val needCountries = !prefs.countriesConfigured &&
                 Session.countries.count { it.code != Library.UNKNOWN } >= 2
             startActivity(
@@ -224,5 +232,21 @@ class SplashActivity : BaseActivity() {
     private fun openLogin(error: String?) {
         startActivity(Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_ERROR, error))
         finish()
+    }
+}
+
+/** Durée de chaque étape du démarrage (Réglages › À propos), pour savoir ce qui est lent chez un utilisateur. */
+private class StartTimer {
+    private val t0 = System.currentTimeMillis()
+    private val marks = java.util.Collections.synchronizedList(mutableListOf<Pair<String, Long>>())
+    private var last = t0
+    @Synchronized fun mark(step: String) {
+        val now = System.currentTimeMillis()
+        marks.add(step to (if (step == "sync") now - t0 else now - last))
+        if (step != "sync") last = now
+    }
+    fun summary(): String {
+        val total = System.currentTimeMillis() - t0
+        return (marks.map { "${it.first} ${"%.1f".format(it.second / 1000.0)} s" } + "total ${"%.1f".format(total / 1000.0)} s").joinToString(" · ")
     }
 }

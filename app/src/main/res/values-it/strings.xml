@@ -559,4 +559,5 @@
     <string name="set_nextcard_val">%d s prima della fine</string>
     <string name="player_subs_forced">forzati</string>
     <string name="player_subs_sdh">per non udenti</string>
+    <string name="set_last_startup">Ultimo avvio</string>
 </resources>

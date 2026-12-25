@@ -559,4 +559,5 @@
     <string name="set_nextcard_val">%d s before the end</string>
     <string name="player_subs_forced">forced</string>
     <string name="player_subs_sdh">SDH</string>
+    <string name="set_last_startup">Last startup</string>
 </resources>

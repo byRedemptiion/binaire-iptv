@@ -594,4 +594,5 @@
     <string name="set_nextcard_val">%d s avant la fin</string>
     <string name="player_subs_forced">forcés</string>
     <string name="player_subs_sdh">sourds et malentendants</string>
+    <string name="set_last_startup">Dernier démarrage</string>
 </resources>

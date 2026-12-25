@@ -85,6 +85,11 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = sp.getBoolean("fallback", true)
         set(v) = sp.edit().putBoolean("fallback", v).apply()
 
+    /** Résumé du dernier démarrage (durée de chaque étape). */
+    var lastStartup: String?
+        get() = dev.getString("last_startup", null)
+        set(v) = dev.edit().putString("last_startup", v).apply()
+
     var autoNext: Boolean
         get() = sp.getBoolean("auto_next", true)
         set(v) = sp.edit().putBoolean("auto_next", v).apply()

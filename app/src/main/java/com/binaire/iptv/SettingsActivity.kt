@@ -260,6 +260,7 @@ class SettingsActivity : BaseActivity() {
             )
         }
         "Mises à jour" -> listOf(
+            SettingRow(getString(R.string.set_last_startup), prefs.lastStartup ?: "—", ""),
             SettingRow(getString(R.string.set_version), if (Updater.enabled) getString(R.string.set_version_checked) else getString(R.string.set_version_manual), BuildConfig.VERSION_NAME),
             SettingRow(getString(R.string.set_check_now), getString(R.string.set_check_now_sub), "") { checkUpdate() }
         )
