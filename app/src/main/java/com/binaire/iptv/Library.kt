@@ -164,11 +164,16 @@ object Library {
     fun isSeparator(raw: String) = separatorRegex.containsMatchIn(raw)
 
     /** Nom de chaîne qui n'est qu'un nom de pays (« FRANCE », « FR| FRANCE », « Belgique »…). */
+    // Calculés une seule fois (avant : recalculés pour CHAQUE chaîne, des millions d'opérations = ~40 s de « rangement »).
+    private val countryPrefix = Regex("^\\s*[A-Za-z]{2,3}\\s*[|:\\-]\\s*")
+    private val countryKeys: Set<String> by lazy {
+        (countryWords.keys.map { normKey(it) } + countryNames.values.map { normKey(it) }).filter { it.isNotEmpty() }.toHashSet()
+    }
+
     fun isCountryLabel(raw: String): Boolean {
-        val n = raw.replace(Regex("^\\s*[A-Za-z]{2,3}\\s*[|:\\-]\\s*"), "")
-        val k = normKey(n)
-        if (k.isEmpty()) return false
-        return countryWords.keys.any { normKey(it) == k } || countryNames.values.any { normKey(it) == k }
+        if (raw.length > 40) return false
+        val k = normKey(raw.replace(countryPrefix, ""))
+        return k.isNotEmpty() && k in countryKeys
     }
 
     private fun superscriptQuality(s: String): String? {
