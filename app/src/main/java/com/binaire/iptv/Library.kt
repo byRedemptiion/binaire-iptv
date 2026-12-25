@@ -415,7 +415,6 @@ object Library {
         val hidden = prefs.hiddenCats(kind)
         val renames = prefs.catRenames(kind)
         val order = prefs.catOrder(kind)
-        val kidMode = prefs.isKid
 
         // 1. Catégories fusionnées (même pays + même nom nettoyé).
         val merged = LinkedHashMap<String, MCat>()
@@ -424,7 +423,7 @@ object Library {
             val (country, cleaned) = categoryCached(c.name)
             val cleanName = if (clean) cleaned else c.name.trim()
             val key = "$country|" + (if (clean && merge) normKey(cleanName) else normKey(c.name) + "#" + c.id)
-            val m = merged.getOrPut(key) { MCat(key, c.id, cleanName, country, isAdult(c.name) || (kidMode && isScary(c.name))) }
+            val m = merged.getOrPut(key) { MCat(key, c.id, cleanName, country, isAdult(c.name)) }
             m.rawIds.add(c.id)
             m.rawNames.add(c.name)
             rawToKey[c.id] = key
@@ -442,8 +441,6 @@ object Library {
         val countryOfKept = ArrayList<String>(rawItems.size)
         for (it in rawItems) {
             tick()
-            if (kind == Kind.LIVE && isSeparator(it.name)) continue
-            if (kidMode && isScary(it.genre)) continue
             val key = rawToKey[it.categoryId]
             if (key == null) {
                 if (!orphanVisible) continue
@@ -472,12 +469,7 @@ object Library {
                 )
             }
         } else kept.map { it.first }
-        // Chaînes qui ne portent qu'un nom de pays (« FRANCE », « BELGIQUE »…) : souvent un simple titre du
-        // fournisseur. On les place en fin de liste pour que TF1 soit en 1, France 2 en 2, etc.
-        val items = if (kind == Kind.LIVE) {
-            val (labels, real) = items0.partition { isCountryLabel(it.name) }
-            real + labels
-        } else items0
+        val items = items0
 
         // 4. Infos de catégories (pour « Organiser ») et liste ordonnée des visibles.
         val idToKey = merged.values.associate { it.id to it.key }

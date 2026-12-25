@@ -560,4 +560,12 @@
     <string name="player_subs_forced">erzwungen</string>
     <string name="player_subs_sdh">für Hörgeschädigte</string>
     <string name="set_last_startup">Letzter Start</string>
+    <string name="live_menu_fav">⭐ Zu Favoriten</string>
+    <string name="live_menu_unfav">⭐ Aus Favoriten entfernen</string>
+    <string name="live_menu_move">↕️ Reihenfolge ändern</string>
+    <string name="live_move_help">↑ ↓ zum Verschieben, OK zum Ablegen</string>
+    <string name="live_move_done">Reihenfolge gespeichert</string>
+    <string name="kid_pin_title">Elterncode zum Ansehen</string>
+    <string name="live_move_to">Position von „%s“</string>
+    <string name="vod_mosaic">▦ Mosaik</string>
 </resources>

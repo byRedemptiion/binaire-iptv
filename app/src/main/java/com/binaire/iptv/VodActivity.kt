@@ -105,7 +105,12 @@ class VodActivity : BaseActivity() {
         gridAdapter = CardAdapter(false, accent, callbacks)
 
         chipAdapter = ChipAdapter(accent) { i ->
-            if (i >= 0) {
+            if (chipIds.getOrNull(i) == "__mosaic") {
+                prefs.mosaic = !prefs.mosaic
+                chipAdapter.submit(chipLabels(), chipAdapter.selected)
+                rvRows.adapter = null // reconstruit les cases à la bonne taille
+                refresh()
+            } else if (i >= 0) {
                 chipAdapter.select(i)
                 refresh()
             }
@@ -117,8 +122,9 @@ class VodActivity : BaseActivity() {
         val cats = Session.cats(kind)
         val counts = Session.items(kind).groupingBy { it.categoryId }.eachCount()
         val usedCats = cats.filter { (counts[it.id] ?: 0) > 0 }
-        chipIds = listOf("__home", "__list", "__new") + usedCats.map { it.id }
-        chipAdapter.submit(listOf(getString(R.string.vod_home), "Ma liste", "🆕 " + getString(R.string.vod_recent)) + usedCats.map { it.name }, 0)
+        chipIds = listOf("__home", "__mosaic", "__list", "__new") + usedCats.map { it.id }
+        catNames = usedCats.map { it.name }
+        chipAdapter.submit(chipLabels(), 0)
 
         rvRows.itemAnimator = null
         refresh()
@@ -130,6 +136,11 @@ class VodActivity : BaseActivity() {
         if (::rowsAdapter.isInitialized && firstFocusDone) refresh(keepFocus = true)
     }
 
+    private var catNames: List<String> = emptyList()
+    private fun chipLabels() = listOf(getString(R.string.vod_home),
+        getString(R.string.vod_mosaic) + if (prefs.mosaic) "  ✓" else "",
+        "Ma liste", "🆕 " + getString(R.string.vod_recent)) + catNames
+
     private fun currentChip(): String = chipIds.getOrElse(chipAdapter.selected) { "__home" }
 
     private fun refresh(keepFocus: Boolean = false) {
@@ -137,7 +148,7 @@ class VodActivity : BaseActivity() {
         val q = search.text.toString().trim()
         val chip = currentChip()
 
-        if (q.isNotEmpty() || chip != "__home") {
+        if (q.isNotEmpty() || chip != "__home" || prefs.mosaic) {
             val list = when {
                 q.isNotEmpty() -> all.filter { it.name.contains(q, ignoreCase = true) }
                 chip == "__list" -> {
@@ -145,6 +156,7 @@ class VodActivity : BaseActivity() {
                     all.filter { it.id in ids }
                 }
                 chip == "__new" -> all.filter { it.added > 0 }.sortedByDescending { it.added }.take(300)
+                chip == "__home" -> all // Mosaïque : tout le catalogue d'un coup
                 else -> all.filter { it.categoryId == chip }
             }
             showGrid(list.map(::cardFor))
@@ -184,7 +196,12 @@ class VodActivity : BaseActivity() {
     private fun showGrid(cards: List<Card>) {
         if (rvRows.adapter !== gridAdapter) {
             val dm = resources.displayMetrics
-            val span = ((dm.widthPixels - dp(64f)) / dp(122f)).coerceIn(3, 10)
+            val span = if (prefs.mosaic) (if (dm.widthPixels / dm.density >= 900) 7 else 4)
+                else ((dm.widthPixels - dp(64f)) / dp(122f)).coerceIn(3, 10)
+            // Nouvel adaptateur : les cases déjà créées gardent leur taille.
+            gridAdapter = CardAdapter(false, accent, callbacks).also {
+                it.mosaicCell = if (prefs.mosaic) ((rvRows.width.takeIf { w -> w > 0 } ?: (dm.widthPixels - dp(48f))) - rvRows.paddingLeft - rvRows.paddingRight) / span else 0
+            }
             rvRows.layoutManager = GridLayoutManager(this, span)
             rvRows.adapter = gridAdapter
         }

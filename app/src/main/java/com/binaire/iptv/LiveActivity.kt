@@ -161,7 +161,7 @@ class LiveActivity : BaseActivity() {
             isFavorite = ::isFav,
             onFocus = ::onChannelFocused,
             onClick = ::onChannelClick,
-            onLongClick = ::toggleFavorite
+            onLongClick = ::channelMenu
         )
         rvChannels.layoutManager = LinearLayoutManager(this)
         rvChannels.adapter = channelAdapter
@@ -210,7 +210,7 @@ class LiveActivity : BaseActivity() {
             currentCat == FAV -> all.filter(::isFav)
             currentCat == ALL -> all
             else -> all.filter { it.inCat(currentCat) }
-        }
+        }.let { if (q.isEmpty()) ordered(it) else it }
         channelAdapter.submit(list)
         rvChannels.scrollToPosition(0)
         if (list.isEmpty()) {
@@ -342,6 +342,83 @@ class LiveActivity : BaseActivity() {
         startActivity(Intent(this, PlayerActivity::class.java))
     }
 
+    // ---------- Ordre des chaînes à la main ----------
+    private fun ordered(list: List<Item>): List<Item> {
+        val order = prefs.channelOrder(currentCat)
+        if (order.isEmpty()) return list
+        val rank = order.withIndex().associate { it.value to it.index }
+        // Les chaînes rangées d'abord, dans ton ordre ; les nouvelles ensuite, dans l'ordre du fournisseur.
+        return list.withIndex().sortedWith(compareBy({ rank[it.value.id] ?: Int.MAX_VALUE }, { it.index })).map { it.value }
+    }
+
+    /** Appui long : Favori / Modifier l'ordre. */
+    private fun channelMenu(item: Item) {
+        if (channelAdapter.movingId != null) return
+        val canMove = search.text.isNullOrBlank()
+        val opts = listOfNotNull(
+            getString(if (isFav(item)) R.string.live_menu_unfav else R.string.live_menu_fav),
+            if (canMove) getString(R.string.live_menu_move) else null
+        )
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(item.name)
+            .setItems(opts.toTypedArray()) { _, w -> if (w == 0) toggleFavorite(item) else startMove(item) }
+            .setNegativeButton(R.string.common_close, null)
+            .show()
+    }
+
+    private fun startMove(item: Item) {
+        if (rvChannels.isInTouchMode) { askPosition(item); return }
+        channelAdapter.movingId = item.id
+        val i = channelAdapter.indexOf(item.id)
+        channelAdapter.notifyItemChanged(i)
+        toast(getString(R.string.live_move_help))
+    }
+
+    /** Au doigt : on tape directement la nouvelle place de la chaîne. */
+    private fun askPosition(item: Item) {
+        val n = channelAdapter.items.size
+        val field = android.widget.EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = "1 – $n"
+            setText((channelAdapter.indexOf(item.id) + 1).toString()); selectAll()
+        }
+        val box = android.widget.FrameLayout(this).apply { val p = dp(24f); setPadding(p, p / 3, p, 0); addView(field) }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.live_move_to, item.name))
+            .setView(box)
+            .setPositiveButton(R.string.base_validate) { _, _ ->
+                val to = (field.text.toString().toIntOrNull() ?: return@setPositiveButton).coerceIn(1, n) - 1
+                val from = channelAdapter.indexOf(item.id)
+                if (from >= 0 && to != from) {
+                    val l = channelAdapter.items.toMutableList(); val x = l.removeAt(from); l.add(to, x)
+                    channelAdapter.submit(l)
+                    prefs.setChannelOrder(currentCat, l.map { it.id }); Sync.pushLater(this)
+                    rvChannels.scrollToPosition(to)
+                    toast(getString(R.string.live_move_done))
+                }
+            }
+            .setNegativeButton(R.string.common_cancel, null)
+            .show()
+    }
+
+    private fun moveBy(delta: Int) {
+        val id = channelAdapter.movingId ?: return
+        val from = channelAdapter.indexOf(id)
+        val to = channelAdapter.move(from, from + delta)
+        if (to < 0) return
+        rvChannels.scrollToPosition(to)
+        rvChannels.post { rvChannels.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() }
+    }
+
+    private fun endMove() {
+        val id = channelAdapter.movingId ?: return
+        channelAdapter.movingId = null
+        prefs.setChannelOrder(currentCat, channelAdapter.items.map { it.id })
+        Sync.pushLater(this)
+        channelAdapter.notifyItemChanged(channelAdapter.indexOf(id))
+        toast(getString(R.string.live_move_done))
+    }
+
     /** Une chaîne fusionnée est favorite si l'une de ses versions l'est. */
     private fun isFav(item: Item) = item.allIds.any { it in favorites }
 
@@ -382,6 +459,15 @@ class LiveActivity : BaseActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Mode « Modifier l'ordre » : haut / bas déplacent la chaîne, OK ou Retour la déposent.
+        if (::channelAdapter.isInitialized && channelAdapter.movingId != null) {
+            if (event.action == KeyEvent.ACTION_DOWN) when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> moveBy(-1)
+                KeyEvent.KEYCODE_DPAD_DOWN -> moveBy(+1)
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BACK -> endMove()
+            }
+            return true
+        }
         // Le bouton « Retour » depuis la liste des chaînes ramène d'abord aux catégories.
         if (event.keyCode == KeyEvent.KEYCODE_BACK && ::rvChannels.isInitialized && rvChannels.hasFocus()) {
             if (event.action == KeyEvent.ACTION_DOWN) {

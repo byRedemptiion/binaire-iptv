@@ -331,9 +331,52 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun askKidPin(expected: String, onOk: () -> Unit) {
+        val field = android.widget.EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(8))
+            gravity = android.view.Gravity.CENTER
+            textSize = 22f
+        }
+        val box = android.widget.FrameLayout(this).apply {
+            val p = (24 * resources.displayMetrics.density).toInt(); setPadding(p, p / 3, p, 0); addView(field)
+        }
+        var ok = false
+        val d = AlertDialog.Builder(this)
+            .setTitle(R.string.kid_pin_title)
+            .setView(box)
+            .setPositiveButton(R.string.base_validate, null)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setOnDismissListener { if (!ok) finish() }
+            .create()
+        d.setOnShowListener {
+            val check = {
+                if (field.text.toString() == expected) { ok = true; d.dismiss(); onOk() }
+                else { field.text.clear(); field.error = getString(R.string.base_wrong_code) }
+            }
+            d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { check() }
+            field.setOnEditorActionListener { _, _, _ -> check(); true }
+            field.requestFocus()
+        }
+        d.show()
+    }
+
+    /** Profil Enfant : code parental demandé à chaque lecture (films, séries et chaînes). */
+    private var kidUnlocked = false
+    private var kidAsking = false
+
     override fun onStart() {
         super.onStart()
-        if (player == null && ::playerView.isInitialized) initPlayer()
+        val pin = Profiles.parentalPin(this)
+        if (prefs.isKid && pin != null && !kidUnlocked) {
+            if (!kidAsking) {
+                kidAsking = true
+                askKidPin(pin) {
+                    kidAsking = false; kidUnlocked = true
+                    if (player == null && ::playerView.isInitialized) initPlayer()
+                }
+            }
+        } else if (player == null && ::playerView.isInitialized) initPlayer()
         handler.removeCallbacks(endWatcher)
         handler.postDelayed(endWatcher, 500)
         watchNetwork()

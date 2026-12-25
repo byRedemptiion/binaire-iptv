@@ -105,7 +105,6 @@ class SeriesDetailActivity : BaseActivity() {
                 val i = VodActivity.seriesInfoCache[item.id]
                     ?: withContext(Dispatchers.IO) { client.seriesInfo(item.id) }.also { VodActivity.seriesInfoCache[item.id] = it }
                 info = i
-                if (prefs.isKid && Library.kidBlocked(i.genre ?: item.genre, i.age)) { blockForKids(); return@launch }
                 val n = i.seasons.size
                 meta.text = listOfNotNull(
                     i.year, if (n > 0) "$n saison" + (if (n > 1) "s" else "") else null,
@@ -230,14 +229,4 @@ class SeriesDetailActivity : BaseActivity() {
         startActivity(Intent(this, PlayerActivity::class.java))
     }
 
-    /** Profil Enfant : film / série déconseillé (horreur, thriller, 12 ans et plus). */
-    private fun blockForKids() {
-        findViewById<View>(R.id.loading)?.visibility = View.GONE
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.kid_blocked_title)
-            .setMessage(R.string.kid_blocked_msg)
-            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-            .setOnCancelListener { finish() }
-            .show()
-    }
 }

@@ -560,4 +560,12 @@
     <string name="player_subs_forced">forced</string>
     <string name="player_subs_sdh">SDH</string>
     <string name="set_last_startup">Last startup</string>
+    <string name="live_menu_fav">⭐ Add to favorites</string>
+    <string name="live_menu_unfav">⭐ Remove from favorites</string>
+    <string name="live_menu_move">↕️ Change order</string>
+    <string name="live_move_help">↑ ↓ to move the channel, OK to drop it</string>
+    <string name="live_move_done">Order saved</string>
+    <string name="kid_pin_title">Parental code to watch</string>
+    <string name="live_move_to">Position of “%s”</string>
+    <string name="vod_mosaic">▦ Mosaic</string>
 </resources>

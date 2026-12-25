@@ -46,6 +46,9 @@ class CardAdapter(
     private val cb: CardCallbacks
 ) : RecyclerView.Adapter<CardAdapter.VH>() {
 
+    /** Mosaïque : largeur d'une case en pixels (0 = affiche normale avec titre). */
+    var mosaicCell = 0
+
     init { setHasStableIds(true) }
     override fun getItemId(position: Int) = cards[position].key.hashCode().toLong()
 
@@ -71,6 +74,13 @@ class CardAdapter(
         val ctx = parent.context
         val v = LayoutInflater.from(ctx).inflate(if (wide) R.layout.item_wide else R.layout.item_poster, parent, false)
         val h = VH(v)
+        if (mosaicCell > 0 && !wide) {
+            val gap = BTheme.dp(ctx, 6f)
+            val w = mosaicCell - gap
+            (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.width = w; it.marginEnd = gap; it.bottomMargin = gap }
+            h.card.layoutParams = h.card.layoutParams.apply { width = w; height = (w * 1.47f).toInt() }
+            h.title.visibility = View.GONE
+        }
         h.card.foreground = focusRing(ctx)
         h.image.background = BTheme.rounded(ctx, 10f, 0xFF1A1E29.toInt())
         h.progress?.progressTintList = ColorStateList.valueOf(accent)

@@ -91,6 +91,18 @@ class ChannelAdapter(
 
     fun indexOf(id: String) = items.indexOfFirst { it.id == id }
 
+    /** Chaîne en cours de déplacement (mode « Modifier l'ordre »). */
+    var movingId: String? = null
+
+    /** Déplace une chaîne d'une case ; renvoie la nouvelle position (ou -1). */
+    fun move(from: Int, to: Int): Int {
+        if (from !in items.indices || to !in items.indices) return -1
+        val l = items.toMutableList(); val x = l.removeAt(from); l.add(to, x); items = l
+        notifyItemMoved(from, to)
+        notifyItemChanged(from); notifyItemChanged(to) // numéros à jour
+        return to
+    }
+
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val num: TextView = v.findViewById(R.id.num)
         val logo: ImageView = v.findViewById(R.id.logo)
@@ -117,7 +129,7 @@ class ChannelAdapter(
         h.boundId = item.id
         // Numéro = place dans la liste affichée (TF1 en 1, France 2 en 2…), quelle que soit la numérotation du fournisseur.
         h.num.text = (position + 1).toString()
-        h.name.text = item.name
+        h.name.text = if (item.id == movingId) "↕  " + item.name else item.name
         h.star.visibility = if (isFavorite(item)) View.VISIBLE else View.GONE
         h.badge.text = item.quality.orEmpty()
         h.badge.visibility = if (item.quality.isNullOrEmpty()) View.GONE else View.VISIBLE

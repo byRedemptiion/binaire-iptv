@@ -68,8 +68,6 @@ class MovieDetailActivity : BaseActivity() {
         }
         updateButtons()
         btnPlay.requestFocus()
-        // Profil Enfant : on vérifie le film (genre, âge) avant de pouvoir le lancer.
-        if (prefs.isKid) { btnPlay.isEnabled = false; btnRestart.isEnabled = false }
 
         lifecycleScope.launch {
             loading.visibility = View.VISIBLE
@@ -77,7 +75,6 @@ class MovieDetailActivity : BaseActivity() {
                 val i = VodActivity.vodInfoCache[item.id]
                     ?: withContext(Dispatchers.IO) { client.vodInfo(item.id) }.also { VodActivity.vodInfoCache[item.id] = it }
                 info = i
-                if (prefs.isKid && Library.kidBlocked(i.genre ?: item.genre, i.age)) { blockForKids(); return@launch }
                 meta.text = listOfNotNull(
                     i.year, i.duration?.let(::shortDuration), i.genre?.let(::firstGenres),
                     (i.rating ?: item.rating)?.let { "★ " + formatRating(it) }
@@ -85,12 +82,11 @@ class MovieDetailActivity : BaseActivity() {
                 plot.text = i.plot.orEmpty()
                 val img = i.backdrop ?: i.poster
                 if (img != null) backdrop.load(img) { crossfade(true) }
-                btnPlay.isEnabled = true; btnRestart.isEnabled = true
+
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 plot.text = ""
-                btnPlay.isEnabled = true; btnRestart.isEnabled = true
             }
             loading.visibility = View.GONE
         }
@@ -128,16 +124,6 @@ class MovieDetailActivity : BaseActivity() {
         startActivity(Intent(this, PlayerActivity::class.java))
     }
 
-    /** Profil Enfant : film / série déconseillé (horreur, thriller, 12 ans et plus). */
-    private fun blockForKids() {
-        findViewById<View>(R.id.loading)?.visibility = View.GONE
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.kid_blocked_title)
-            .setMessage(R.string.kid_blocked_msg)
-            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
-            .setOnCancelListener { finish() }
-            .show()
-    }
 }
 
 /** Style commun des boutons des fiches. */

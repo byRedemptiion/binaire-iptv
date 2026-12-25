@@ -560,4 +560,12 @@
     <string name="player_subs_forced">forzados</string>
     <string name="player_subs_sdh">para sordos</string>
     <string name="set_last_startup">Último inicio</string>
+    <string name="live_menu_fav">⭐ Añadir a favoritos</string>
+    <string name="live_menu_unfav">⭐ Quitar de favoritos</string>
+    <string name="live_menu_move">↕️ Cambiar el orden</string>
+    <string name="live_move_help">↑ ↓ para mover el canal, OK para soltarlo</string>
+    <string name="live_move_done">Orden guardado</string>
+    <string name="kid_pin_title">Código parental para ver</string>
+    <string name="live_move_to">Posición de «%s»</string>
+    <string name="vod_mosaic">▦ Mosaico</string>
 </resources>

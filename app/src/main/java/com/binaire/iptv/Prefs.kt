@@ -67,6 +67,19 @@ class Prefs private constructor(context: Context, profileId: String?) {
         return added
     }
 
+    // --- Ordre des chaînes choisi à la main (par catégorie, par profil, partagé entre appareils) ---
+    fun channelOrder(cat: String): List<String> =
+        sp.getString("chorder_$cat", null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList()
+
+    fun setChannelOrder(cat: String, ids: List<String>) {
+        sp.edit().putString("chorder_$cat", ids.joinToString("\n")).apply()
+    }
+
+    /** Films / séries en mosaïque (petites affiches serrées, titre dans l'en-tête). */
+    var mosaic: Boolean
+        get() = sp.getBoolean("mosaic", false)
+        set(v) = sp.edit().putBoolean("mosaic", v).apply()
+
     // --- Apparence ---
     var accentIndex: Int
         get() = sp.getInt("accent", 0)

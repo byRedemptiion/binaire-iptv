@@ -595,4 +595,12 @@
     <string name="player_subs_forced">forcés</string>
     <string name="player_subs_sdh">sourds et malentendants</string>
     <string name="set_last_startup">Dernier démarrage</string>
+    <string name="live_menu_fav">⭐ Ajouter aux favoris</string>
+    <string name="live_menu_unfav">⭐ Retirer des favoris</string>
+    <string name="live_menu_move">↕️ Modifier l\'ordre</string>
+    <string name="live_move_help">↑ ↓ pour déplacer la chaîne, OK pour la déposer</string>
+    <string name="live_move_done">Ordre enregistré</string>
+    <string name="kid_pin_title">Code parental pour regarder</string>
+    <string name="live_move_to">Place de « %s »</string>
+    <string name="vod_mosaic">▦ Mosaïque</string>
 </resources>
