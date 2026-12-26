@@ -603,4 +603,11 @@
     <string name="kid_pin_title">Code parental pour regarder</string>
     <string name="live_move_to">Place de « %s »</string>
     <string name="vod_mosaic">▦ Mosaïque</string>
+    <string name="player_boost_on">Connexion instable : chargement renforcé activé</string>
+    <string name="player_boost_premium">Coupures répétées : le chargement renforcé est réservé à Premium</string>
+    <string name="set_boost">Chargement renforcé</string>
+    <string name="set_boost_sub">Premium : en cas de coupures, l\'appli charge plusieurs minutes d\'avance</string>
+    <string name="set_boost_premium">Réservé à Premium</string>
+    <string name="set_boost_auto">Automatique</string>
+    <string name="set_boost_always">Toujours</string>
 </resources>

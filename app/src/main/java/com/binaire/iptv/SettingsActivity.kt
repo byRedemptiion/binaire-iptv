@@ -236,7 +236,14 @@ class SettingsActivity : BaseActivity() {
             SettingRow(
                 getString(R.string.set_buffer), getString(R.string.set_buffer_sub),
                 if (prefs.largeBuffer) getString(R.string.set_buffer_large) else getString(R.string.set_buffer_normal)
-            ) { prefs.largeBuffer = !prefs.largeBuffer; refreshRows() }
+            ) { prefs.largeBuffer = !prefs.largeBuffer; refreshRows() },
+            SettingRow(
+                getString(R.string.set_boost), getString(if (Premium.cached(this).active) R.string.set_boost_sub else R.string.set_boost_premium),
+                getString(if (prefs.boostAlways) R.string.set_boost_always else R.string.set_boost_auto)
+            ) {
+                if (!Premium.cached(this).active) toast(getString(R.string.player_boost_premium))
+                else { prefs.boostAlways = !prefs.boostAlways; refreshRows() }
+            }
         )
         "Abonnement" -> {
             val acc = Session.account

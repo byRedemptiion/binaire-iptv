@@ -103,6 +103,11 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = dev.getString("last_startup", null)
         set(v) = dev.edit().putString("last_startup", v).apply()
 
+    /** Chargement renforcé (Premium) : toujours actif sur les films et séries, au lieu d'automatique. */
+    var boostAlways: Boolean
+        get() = dev.getBoolean("boost_always", false)
+        set(v) = dev.edit().putBoolean("boost_always", v).apply()
+
     var autoNext: Boolean
         get() = sp.getBoolean("auto_next", true)
         set(v) = sp.edit().putBoolean("auto_next", v).apply()

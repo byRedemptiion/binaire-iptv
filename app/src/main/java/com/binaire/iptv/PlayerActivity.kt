@@ -101,7 +101,10 @@ class PlayerActivity : AppCompatActivity() {
             refreshQuick()
         }
 
-        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) = pushState()
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (reason == Player.DISCONTINUITY_REASON_SEEK) lastSeekAt = System.currentTimeMillis()
+            pushState()
+        }
 
         override fun onPlayerError(error: PlaybackException) {
             val p = player ?: return
@@ -145,6 +148,8 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_BUFFERING && wasReady) onStall()
+            wasReady = playbackState == Player.STATE_READY || (wasReady && playbackState == Player.STATE_BUFFERING)
             if (playbackState == Player.STATE_READY) {
                 takeoverRetries = 0
                 networkRetries = 0
@@ -476,8 +481,51 @@ class PlayerActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
     }
 
+    // ---------- Chargement renforcé (Premium) ----------
+    /** Grosse réserve : jusqu'à 5 min d'avance (≈150 Mo max), reprise seulement avec 30 s en stock. */
+    private var boosted = false
+    private var boostResumeAt: Long? = null
+    private val stalls = ArrayDeque<Long>()
+    private var lastSeekAt = 0L
+    private var wasReady = false
+    private var boostRefusedShown = false
+
+    private fun boostOn(): Boolean {
+        val item = current
+        val vod = item == null || !item.isLive
+        return vod && Premium.cached(this).active && (boosted || prefs.boostAlways)
+    }
+
+    /** Coupures répétées (3 en 2 min, hors avance / retour) : on relance au même endroit en mode renforcé. */
+    private fun onStall() {
+        val item = current ?: return
+        if (item.isLive || boosted) return
+        val now = System.currentTimeMillis()
+        if (now - lastSeekAt < 4_000) return
+        stalls.addLast(now)
+        while (stalls.isNotEmpty() && now - stalls.first() > 120_000) stalls.removeFirst()
+        if (stalls.size < 3) return
+        stalls.clear()
+        if (!Premium.cached(this).active) {
+            if (!boostRefusedShown) { boostRefusedShown = true; toast(getString(R.string.player_boost_premium)) }
+            return
+        }
+        val p = player ?: return
+        boostResumeAt = p.currentPosition
+        boosted = true
+        toast(getString(R.string.player_boost_on))
+        releasePlayer()
+        initPlayer()
+    }
+
     private fun initPlayer() {
-        val loadControl = if (prefs.largeBuffer) {
+        val loadControl = if (boostOn()) {
+            DefaultLoadControl.Builder()
+                .setBufferDurationsMs(60_000, 300_000, 30_000, 30_000)
+                .setTargetBufferBytes(150 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(false)
+                .build()
+        } else if (prefs.largeBuffer) {
             DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 3_000, 6_000).build()
         } else {
             DefaultLoadControl.Builder().build()
@@ -529,7 +577,9 @@ class PlayerActivity : AppCompatActivity() {
             override fun seekToPreviousMediaItem() { if (canPrev()) play(index - 1, 0) }
         }
         player = p
-        play(index, 0)
+        val resume = boostResumeAt
+        boostResumeAt = null
+        if (resume != null) play(index, 0, resume, keepClaim = true) else play(index, 0)
     }
 
     private fun play(i: Int, tryIndex: Int, at: Long? = null, keepClaim: Boolean = false) {

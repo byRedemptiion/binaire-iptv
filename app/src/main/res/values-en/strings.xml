@@ -568,4 +568,11 @@
     <string name="kid_pin_title">Parental code to watch</string>
     <string name="live_move_to">Position of “%s”</string>
     <string name="vod_mosaic">▦ Mosaic</string>
+    <string name="player_boost_on">Unstable connection: boosted loading on</string>
+    <string name="player_boost_premium">Repeated stalls: boosted loading is a Premium feature</string>
+    <string name="set_boost">Boosted loading</string>
+    <string name="set_boost_sub">Premium: on stalls, the app loads several minutes ahead</string>
+    <string name="set_boost_premium">Premium only</string>
+    <string name="set_boost_auto">Automatic</string>
+    <string name="set_boost_always">Always</string>
 </resources>

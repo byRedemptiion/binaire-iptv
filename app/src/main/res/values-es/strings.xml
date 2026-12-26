@@ -568,4 +568,11 @@
     <string name="kid_pin_title">Código parental para ver</string>
     <string name="live_move_to">Posición de «%s»</string>
     <string name="vod_mosaic">▦ Mosaico</string>
+    <string name="player_boost_on">Conexión inestable: carga reforzada activada</string>
+    <string name="player_boost_premium">Cortes repetidos: la carga reforzada es solo Premium</string>
+    <string name="set_boost">Carga reforzada</string>
+    <string name="set_boost_sub">Premium: si hay cortes, la app carga varios minutos por adelantado</string>
+    <string name="set_boost_premium">Solo Premium</string>
+    <string name="set_boost_auto">Automática</string>
+    <string name="set_boost_always">Siempre</string>
 </resources>

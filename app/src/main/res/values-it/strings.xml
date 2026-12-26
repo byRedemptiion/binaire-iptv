@@ -568,4 +568,11 @@
     <string name="kid_pin_title">Codice parentale per guardare</string>
     <string name="live_move_to">Posizione di «%s»</string>
     <string name="vod_mosaic">▦ Mosaico</string>
+    <string name="player_boost_on">Connessione instabile: caricamento potenziato attivo</string>
+    <string name="player_boost_premium">Interruzioni ripetute: il caricamento potenziato è solo Premium</string>
+    <string name="set_boost">Caricamento potenziato</string>
+    <string name="set_boost_sub">Premium: in caso di interruzioni, l\'app carica diversi minuti in anticipo</string>
+    <string name="set_boost_premium">Solo Premium</string>
+    <string name="set_boost_auto">Automatico</string>
+    <string name="set_boost_always">Sempre</string>
 </resources>

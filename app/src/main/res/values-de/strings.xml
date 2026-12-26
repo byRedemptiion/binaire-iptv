@@ -568,4 +568,11 @@
     <string name="kid_pin_title">Elterncode zum Ansehen</string>
     <string name="live_move_to">Position von „%s“</string>
     <string name="vod_mosaic">▦ Mosaik</string>
+    <string name="player_boost_on">Instabile Verbindung: verstärktes Laden aktiv</string>
+    <string name="player_boost_premium">Wiederholte Aussetzer: verstärktes Laden nur mit Premium</string>
+    <string name="set_boost">Verstärktes Laden</string>
+    <string name="set_boost_sub">Premium: bei Aussetzern lädt die App mehrere Minuten vor</string>
+    <string name="set_boost_premium">Nur mit Premium</string>
+    <string name="set_boost_auto">Automatisch</string>
+    <string name="set_boost_always">Immer</string>
 </resources>
