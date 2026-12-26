@@ -616,4 +616,8 @@
     <string name="player_live_busy_off">Rester en direct</string>
     <string name="player_live_busy_free">Le serveur de cette chaîne est très sollicité, l\'image coupe.\n\nAvec Premium, le mode renforcé garde une réserve d\'environ 20 secondes pour supprimer ces coupures.</string>
     <string name="player_live_boost_toast">Mode renforcé : environ 20 s de retard sur le direct</string>
+    <string name="set_prem_compare">Gratuit | Premium</string>
+    <string name="set_prem_compare_sub">Ce que comprend chaque formule</string>
+    <string name="prem_compare_title">Gratuit ou Premium ?</string>
+    <string name="prem_compare_body">GRATUIT\n• Chaînes TV, films et séries de ton abonnement IPTV\n• Guide TV et rappels\n• Favoris, Ma liste et reprise de lecture\n• Choix de l\'audio et des sous-titres\n\n⭐ PREMIUM — 2,99 € / mois ou 29,99 € / an\nTout le gratuit, plus :\n• Profils famille avec avatars et code\n• Synchronisation entre tous tes appareils\n• Multi-TV sur plusieurs écrans\n• Notifications de nouveaux épisodes\n• Version PC Windows\n• Chargement renforcé contre les coupures (films, séries et direct)\n\nSans engagement, résiliable à tout moment.</string>
 </resources>

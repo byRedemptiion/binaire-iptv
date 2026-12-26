@@ -581,4 +581,8 @@
     <string name="player_live_busy_off">Stay live</string>
     <string name="player_live_busy_free">This channel\'s server is overloaded, the picture keeps cutting out.\n\nWith Premium, boosted mode keeps about 20 seconds in reserve to remove these cuts.</string>
     <string name="player_live_boost_toast">Boosted mode: about 20 s behind live</string>
+    <string name="set_prem_compare">Free | Premium</string>
+    <string name="set_prem_compare_sub">What each plan includes</string>
+    <string name="prem_compare_title">Free or Premium?</string>
+    <string name="prem_compare_body">FREE\n• Live TV, movies and series from your IPTV subscription\n• TV guide and reminders\n• Favorites, My list and resume playback\n• Audio and subtitle choice\n\n⭐ PREMIUM — €2.99 / month or €29.99 / year\nEverything in Free, plus:\n• Family profiles with avatars and code\n• Sync across all your devices\n• Multi-TV on several screens\n• New episode notifications\n• Windows PC version\n• Boosted loading against cuts (movies, series and live)\n\nNo commitment, cancel anytime.</string>
 </resources>

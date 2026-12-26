@@ -581,4 +581,8 @@
     <string name="player_live_busy_off">Seguir en directo</string>
     <string name="player_live_busy_free">El servidor de este canal está saturado y la imagen se corta.\n\nCon Premium, el modo reforzado guarda unos 20 segundos de reserva para eliminar estos cortes.</string>
     <string name="player_live_boost_toast">Modo reforzado: unos 20 s por detrás del directo</string>
+    <string name="set_prem_compare">Gratis | Premium</string>
+    <string name="set_prem_compare_sub">Qué incluye cada plan</string>
+    <string name="prem_compare_title">¿Gratis o Premium?</string>
+    <string name="prem_compare_body">GRATIS\n• TV en directo, películas y series de tu suscripción IPTV\n• Guía de programación y recordatorios\n• Favoritos, Mi lista y continuar viendo\n• Elección de audio y subtítulos\n\n⭐ PREMIUM — 2,99 € / mes o 29,99 € / año\nTodo lo gratis, y además:\n• Perfiles familiares con avatares y código\n• Sincronización entre todos tus dispositivos\n• Multi-TV en varias pantallas\n• Avisos de nuevos episodios\n• Versión para PC Windows\n• Carga reforzada contra cortes (películas, series y directo)\n\nSin permanencia, cancela cuando quieras.</string>
 </resources>

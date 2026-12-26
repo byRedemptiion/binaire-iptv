@@ -581,4 +581,8 @@
     <string name="player_live_busy_off">Live bleiben</string>
     <string name="player_live_busy_free">Der Server dieses Senders ist überlastet, das Bild setzt aus.\n\nMit Premium hält der verstärkte Modus etwa 20 Sekunden Reserve, um die Aussetzer zu beseitigen.</string>
     <string name="player_live_boost_toast">Verstärkter Modus: etwa 20 s hinter Live</string>
+    <string name="set_prem_compare">Gratis | Premium</string>
+    <string name="set_prem_compare_sub">Was jeder Tarif enthält</string>
+    <string name="prem_compare_title">Gratis oder Premium?</string>
+    <string name="prem_compare_body">GRATIS\n• Live-TV, Filme und Serien deines IPTV-Abos\n• Programmführer und Erinnerungen\n• Favoriten, Meine Liste und Weiterschauen\n• Wahl von Audio und Untertiteln\n\n⭐ PREMIUM — 2,99 € / Monat oder 29,99 € / Jahr\nAlles aus Gratis, dazu:\n• Familienprofile mit Avataren und Code\n• Synchronisierung auf allen Geräten\n• Multi-TV auf mehreren Bildschirmen\n• Benachrichtigungen bei neuen Folgen\n• Windows-PC-Version\n• Verstärktes Laden gegen Aussetzer (Filme, Serien und Live)\n\nOhne Bindung, jederzeit kündbar.</string>
 </resources>

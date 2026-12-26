@@ -581,4 +581,8 @@
     <string name="player_live_busy_off">Resta in diretta</string>
     <string name="player_live_busy_free">Il server di questo canale è sovraccarico, l\'immagine si interrompe.\n\nCon Premium, la modalità potenziata tiene circa 20 secondi di riserva per eliminare queste interruzioni.</string>
     <string name="player_live_boost_toast">Modalità potenziata: circa 20 s indietro rispetto alla diretta</string>
+    <string name="set_prem_compare">Gratis | Premium</string>
+    <string name="set_prem_compare_sub">Cosa include ogni piano</string>
+    <string name="prem_compare_title">Gratis o Premium?</string>
+    <string name="prem_compare_body">GRATIS\n• TV in diretta, film e serie del tuo abbonamento IPTV\n• Guida TV e promemoria\n• Preferiti, La mia lista e riprendi la visione\n• Scelta di audio e sottotitoli\n\n⭐ PREMIUM — 2,99 € / mese o 29,99 € / anno\nTutto il gratis, in più:\n• Profili famiglia con avatar e codice\n• Sincronizzazione su tutti i tuoi dispositivi\n• Multi-TV su più schermi\n• Notifiche di nuovi episodi\n• Versione PC Windows\n• Caricamento potenziato contro le interruzioni (film, serie e diretta)\n\nSenza vincoli, disdici quando vuoi.</string>
 </resources>

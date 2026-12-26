@@ -323,6 +323,16 @@ class SettingsActivity : BaseActivity() {
             if (url != null) rows += SettingRow(getString(R.string.set_prem_manage),
                 getString(if (src == "play") R.string.set_prem_manage_play else R.string.set_prem_manage_stripe), "") { openUrl(url) }
         }
+        rows += SettingRow(getString(R.string.set_prem_compare), getString(R.string.set_prem_compare_sub), "") {
+            val b = androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.prem_compare_title)
+                .setMessage(R.string.prem_compare_body)
+                .setNegativeButton(R.string.common_close, null)
+            val cur = Premium.cached(this)
+            if ((!cur.active || cur.kind == "trial") && StoreBilling.AVAILABLE)
+                b.setPositiveButton(R.string.set_prem_subscribe) { _, _ -> choosePlayOffer { refreshPremium() } }
+            b.show()
+        }
         rows += SettingRow(getString(R.string.set_prem_refresh), getString(R.string.set_prem_refresh_sub), "") { refreshPremium() }
         return rows
     }
