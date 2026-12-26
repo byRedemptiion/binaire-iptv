@@ -584,5 +584,11 @@
     <string name="set_prem_compare">Free | Premium</string>
     <string name="set_prem_compare_sub">What each plan includes</string>
     <string name="prem_compare_title">Free or Premium?</string>
-    <string name="prem_compare_body">FREE\n• Live TV, movies and series from your IPTV subscription\n• TV guide and reminders\n• Favorites, My list and resume playback\n• Audio and subtitle choice\n\n⭐ PREMIUM — €2.99 / month or €29.99 / year\nEverything in Free, plus:\n• Family profiles with avatars and code\n• Sync across all your devices\n• Multi-TV on several screens\n• New episode notifications\n• Windows PC version\n• Boosted loading against cuts (movies, series and live)\n\nNo commitment, cancel anytime.</string>
+    <string name="prem_compare_body">FREE\n• Live TV, movies and series from your IPTV subscription\n• TV guide and reminders\n• Favorites and My list\n• Audio and subtitle choice\n\n⭐ PREMIUM — €2.99 / month or €29.99 / year\nEverything in Free, plus:\n• Resume playback where you left off\n• Family profiles with avatars and code (free: 1 profile)\n• Sync across all your devices\n• Multi-TV on several screens\n• New episode notifications\n• Windows PC version\n• Boosted loading against cuts (movies, series and live)\n\nNo commitment, cancel anytime.</string>
+    <string name="gate_title">⭐ Premium only</string>
+    <string name="gate_msg">“%1$s” is part of Premium: €2.99 per month or €29.99 per year, no commitment.</string>
+    <string name="gate_profiles">Extra profiles</string>
+    <string name="gate_multitv">Multi-TV</string>
+    <string name="gate_sync">Sync across devices</string>
+    <string name="gate_profiles_free">The free version includes 1 profile. Your other profiles are kept and come back with Premium.</string>
 </resources>

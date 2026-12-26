@@ -114,6 +114,21 @@ abstract class BaseActivity : AppCompatActivity() {
         clockView?.visibility = if (prefs.showClock) View.VISIBLE else View.GONE
     }
 
+    /** Fonction Premium : true si Premium, sinon explique et propose de s'abonner. */
+    protected fun premiumGate(feature: String, extra: String? = null): Boolean {
+        if (Premium.has(this)) return true
+        val b = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.gate_title)
+            .setMessage(getString(R.string.gate_msg, feature) + (extra?.let { "\n\n$it" } ?: ""))
+            .setNegativeButton(R.string.common_close, null)
+        if (StoreBilling.AVAILABLE) b.setPositiveButton(R.string.billing_subscribe) { _, _ -> choosePlayOffer() }
+        else b.setPositiveButton(R.string.premium_open_site) { _, _ ->
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Cloud.WEB_URL))) }
+        }
+        b.show()
+        return false
+    }
+
     /** Version Play Store : choix mensuel / annuel puis fenêtre de paiement Google Play. */
     protected fun choosePlayOffer(after: () -> Unit = {}) {
         StoreBilling.offers(this) { offers ->
@@ -291,6 +306,7 @@ abstract class BaseActivity : AppCompatActivity() {
 
     /** Cherche les TV qui partagent sur le réseau, ou adresse saisie à la main. */
     protected fun joinMultiTv() {
+        if (!premiumGate(getString(R.string.gate_multitv))) return
         data class Found(val name: String, val host: String, val port: Int)
         val found = mutableListOf<Found>()
         val adapter = android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, mutableListOf("Recherche des TV qui partagent…"))

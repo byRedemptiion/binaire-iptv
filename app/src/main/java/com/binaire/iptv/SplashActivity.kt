@@ -147,7 +147,16 @@ class SplashActivity : BaseActivity() {
             }
             if (failures.isNotEmpty()) toast(getString(R.string.splash_load_incomplete, failures.joinToString(", ")))
 
-            if (Profiles.all(this@SplashActivity).size > 1 && Profiles.askOnStart(this@SplashActivity)) {
+            awaitPremium() // formule à jour avant de décider des profils
+            if (!Premium.has(this@SplashActivity)) {
+                // Gratuit : 1 profil, le principal (les autres restent enregistrés pour plus tard).
+                val main = Profiles.all(this@SplashActivity).first()
+                if (Profiles.currentId(this@SplashActivity) != main.id) {
+                    Profiles.setCurrent(this@SplashActivity, main.id)
+                    prefs = Prefs(this@SplashActivity)
+                }
+            }
+            if (Premium.has(this@SplashActivity) && Profiles.all(this@SplashActivity).size > 1 && Profiles.askOnStart(this@SplashActivity)) {
                 awaitPremium()
                 prefs.lastStartup = t.summary()
                 Session.ready = true

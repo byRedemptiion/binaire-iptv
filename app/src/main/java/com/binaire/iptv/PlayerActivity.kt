@@ -1041,6 +1041,8 @@ class PlayerActivity : AppCompatActivity() {
                 watch.remove(m.key)
             }
         } else {
+            // Reprise de lecture : Premium.
+            if (!Premium.has(this)) return
             watch.save(m, item.url, position, duration)
         }
     }
@@ -1128,6 +1130,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun multiTvClicked() {
+        if (!Premium.has(this)) { toast(getString(R.string.gate_msg, getString(R.string.gate_multitv))); return }
         if (!MultiTvHost.running) {
             startSharing()
             return

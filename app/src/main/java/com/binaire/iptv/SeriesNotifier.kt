@@ -132,6 +132,7 @@ object SeriesNotifier {
 
     class Worker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
         override suspend fun doWork(): Result {
+            if (!Premium.has(applicationContext)) return Result.success() // notifications d'épisodes : Premium
             runCatching { check(applicationContext) }
             return Result.success()
         }

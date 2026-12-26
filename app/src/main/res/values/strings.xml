@@ -619,5 +619,11 @@
     <string name="set_prem_compare">Gratuit | Premium</string>
     <string name="set_prem_compare_sub">Ce que comprend chaque formule</string>
     <string name="prem_compare_title">Gratuit ou Premium ?</string>
-    <string name="prem_compare_body">GRATUIT\n• Chaînes TV, films et séries de ton abonnement IPTV\n• Guide TV et rappels\n• Favoris, Ma liste et reprise de lecture\n• Choix de l\'audio et des sous-titres\n\n⭐ PREMIUM — 2,99 € / mois ou 29,99 € / an\nTout le gratuit, plus :\n• Profils famille avec avatars et code\n• Synchronisation entre tous tes appareils\n• Multi-TV sur plusieurs écrans\n• Notifications de nouveaux épisodes\n• Version PC Windows\n• Chargement renforcé contre les coupures (films, séries et direct)\n\nSans engagement, résiliable à tout moment.</string>
+    <string name="prem_compare_body">GRATUIT\n• Chaînes TV, films et séries de ton abonnement IPTV\n• Guide TV et rappels\n• Favoris et Ma liste\n• Choix de l\'audio et des sous-titres\n\n⭐ PREMIUM — 2,99 € / mois ou 29,99 € / an\nTout le gratuit, plus :\n• Reprise de lecture là où tu t\'es arrêté\n• Profils famille avec avatars et code (gratuit : 1 profil)\n• Synchronisation entre tous tes appareils\n• Multi-TV sur plusieurs écrans\n• Notifications de nouveaux épisodes\n• Version PC Windows\n• Chargement renforcé contre les coupures (films, séries et direct)\n\nSans engagement, résiliable à tout moment.</string>
+    <string name="gate_title">⭐ Réservé à Premium</string>
+    <string name="gate_msg">« %1$s » fait partie de Premium : 2,99 € par mois ou 29,99 € par an, sans engagement.</string>
+    <string name="gate_profiles">Profils supplémentaires</string>
+    <string name="gate_multitv">Multi-TV</string>
+    <string name="gate_sync">Synchronisation entre appareils</string>
+    <string name="gate_profiles_free">La version gratuite comprend 1 profil. Les autres profils restent enregistrés et reviennent avec Premium.</string>
 </resources>

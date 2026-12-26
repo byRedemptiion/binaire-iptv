@@ -29,12 +29,14 @@ class WatchStore private constructor(context: Context, profileId: String?) {
         val remainingMin: Long get() = ((duration - position).coerceAtLeast(0) / 60000)
     }
 
+    private val app = context.applicationContext
     private val sp = context.applicationContext.getSharedPreferences(
         Profiles.watchFile(profileId ?: Profiles.currentId(context)), Context.MODE_PRIVATE
     )
 
     // ---------- Reprise ----------
     fun resumes(): List<Resume> {
+        if (!Premium.has(app)) return emptyList() // reprise de lecture : Premium
         val raw = sp.getString("resumes", null) ?: return emptyList()
         val arr = try { JSONArray(raw) } catch (e: Exception) { return emptyList() }
         val out = ArrayList<Resume>()

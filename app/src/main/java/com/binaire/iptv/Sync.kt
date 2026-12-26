@@ -105,7 +105,7 @@ object Sync {
 
     /** Envoi en arrière-plan (sortie d'écran) ; les erreurs réseau sont ignorées. */
     fun pushLater(ctx: Context) {
-        if (!Cloud.isLinked(ctx)) return
+        if (!Cloud.isLinked(ctx) || !Premium.has(ctx)) return
         val app = ctx.applicationContext
         scope.launch { runCatching { pushChanged(app) } }
     }
@@ -126,6 +126,7 @@ object Sync {
      * puis envoie les profils locaux nouveaux ou modifiés.
      */
     fun pull(ctx: Context) {
+        if (!Premium.has(ctx)) return // synchronisation entre appareils : Premium
         val owner = Cloud.ownerUid(ctx) ?: return
         val token = Cloud.token(ctx)
         val remote = Cloud.listDocs(token, "users/$owner/profiles").toMap()

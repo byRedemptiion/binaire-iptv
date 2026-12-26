@@ -119,6 +119,8 @@ class ProfilesActivity : BaseActivity() {
 
     // ---------- Choisir ----------
     private fun choose(p: Profiles.Profile) {
+        // Gratuit : seul le profil principal est utilisable (les autres restent enregistrés).
+        if (p.id != Profiles.all(this).first().id && !premiumGate(getString(R.string.gate_profiles), getString(R.string.gate_profiles_free))) return
         val go = { switchTo(p) }
         if (p.pin != null && !(p.id == Profiles.currentId(this) && !start)) askPin("Code de « ${p.name} »", p.pin, go) else go()
     }
@@ -142,6 +144,7 @@ class ProfilesActivity : BaseActivity() {
 
     // ---------- Créer / modifier ----------
     private fun create() {
+        if (Profiles.all(this).isNotEmpty() && !premiumGate(getString(R.string.gate_profiles), getString(R.string.gate_profiles_free))) return
         val used = Profiles.all(this).map { it.color }.toSet()
         val color = BTheme.accents.indices.firstOrNull { it !in used } ?: 0
         editDialog(null, "", color, false) { name, c, kid ->

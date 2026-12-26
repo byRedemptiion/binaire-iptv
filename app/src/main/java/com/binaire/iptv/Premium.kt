@@ -61,6 +61,9 @@ object Premium {
         }
     }
 
+    /** Premium actif (essai, abonnement, offert, fondateur…) : profils, synchro, Multi-TV, reprises, renforcé. */
+    fun has(ctx: Context): Boolean = cached(ctx).active
+
     /** D'où vient l'abonnement payant : "play", "stripe", "admin" ou null. */
     fun source(ctx: Context): String? = sp(ctx).getString("source", null)
 
