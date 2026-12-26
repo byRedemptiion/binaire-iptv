@@ -490,22 +490,48 @@ class PlayerActivity : AppCompatActivity() {
     private var wasReady = false
     private var boostRefusedShown = false
 
+    /** Direct : ~20 s de retard volontaire pour avoir une réserve (le direct arrive au rythme réel). */
+    private var boostedLive = false
+    private var liveAsked = false
+
     private fun boostOn(): Boolean {
         val item = current
         val vod = item == null || !item.isLive
         return vod && Premium.cached(this).active && (boosted || prefs.boostAlways)
     }
 
+    private fun liveBoostOn(): Boolean = playlist.getOrNull(index)?.isLive == true && boostedLive && Premium.cached(this).active
+
+    /** Chaîne en direct qui coupe : on explique, et on propose ~20 s de retard en échange de la fluidité. */
+    private fun onLiveStalls() {
+        if (liveAsked) return
+        liveAsked = true
+        val b = AlertDialog.Builder(this).setTitle(R.string.player_live_busy_title)
+        if (Premium.cached(this).active) {
+            b.setMessage(R.string.player_live_busy_msg)
+                .setPositiveButton(R.string.player_live_busy_on) { _, _ ->
+                    boostedLive = true
+                    toast(getString(R.string.player_live_boost_toast))
+                    releasePlayer(); initPlayer()
+                }
+                .setNegativeButton(R.string.player_live_busy_off, null)
+        } else {
+            b.setMessage(R.string.player_live_busy_free).setPositiveButton(android.R.string.ok, null)
+        }
+        b.show()
+    }
+
     /** Coupures répétées (3 en 2 min, hors avance / retour) : on relance au même endroit en mode renforcé. */
     private fun onStall() {
         val item = current ?: return
-        if (item.isLive || boosted) return
+        if (if (item.isLive) boostedLive else boosted) return
         val now = System.currentTimeMillis()
         if (now - lastSeekAt < 4_000) return
         stalls.addLast(now)
         while (stalls.isNotEmpty() && now - stalls.first() > 120_000) stalls.removeFirst()
         if (stalls.size < 3) return
         stalls.clear()
+        if (item.isLive) { onLiveStalls(); return }
         if (!Premium.cached(this).active) {
             if (!boostRefusedShown) { boostRefusedShown = true; toast(getString(R.string.player_boost_premium)) }
             return
@@ -519,7 +545,12 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun initPlayer() {
-        val loadControl = if (boostOn()) {
+        val loadControl = if (liveBoostOn()) {
+            DefaultLoadControl.Builder()
+                .setBufferDurationsMs(20_000, 40_000, 20_000, 20_000)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .build()
+        } else if (boostOn()) {
             DefaultLoadControl.Builder()
                 .setBufferDurationsMs(60_000, 300_000, 30_000, 30_000)
                 .setTargetBufferBytes(150 * 1024 * 1024)

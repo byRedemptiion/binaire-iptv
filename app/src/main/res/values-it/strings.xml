@@ -575,4 +575,10 @@
     <string name="set_boost_premium">Solo Premium</string>
     <string name="set_boost_auto">Automatico</string>
     <string name="set_boost_always">Sempre</string>
+    <string name="player_live_busy_title">Forte richiesta su questo canale</string>
+    <string name="player_live_busy_msg">Il server di questo canale è sovraccarico, l\'immagine si interrompe.\n\nModalità potenziata: l\'app tiene circa 20 secondi di riserva. L\'immagine sarà circa 20 s indietro rispetto alla vera diretta, ma non si interromperà più (salvo se il server si ferma del tutto).\n\nIdeale per un film o un programma, meno per una partita in diretta.</string>
+    <string name="player_live_busy_on">Attiva (≈20 s di ritardo)</string>
+    <string name="player_live_busy_off">Resta in diretta</string>
+    <string name="player_live_busy_free">Il server di questo canale è sovraccarico, l\'immagine si interrompe.\n\nCon Premium, la modalità potenziata tiene circa 20 secondi di riserva per eliminare queste interruzioni.</string>
+    <string name="player_live_boost_toast">Modalità potenziata: circa 20 s indietro rispetto alla diretta</string>
 </resources>

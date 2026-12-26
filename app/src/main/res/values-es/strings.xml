@@ -575,4 +575,10 @@
     <string name="set_boost_premium">Solo Premium</string>
     <string name="set_boost_auto">Automática</string>
     <string name="set_boost_always">Siempre</string>
+    <string name="player_live_busy_title">Mucha demanda en este canal</string>
+    <string name="player_live_busy_msg">El servidor de este canal está saturado y la imagen se corta.\n\nModo reforzado: la app guarda unos 20 segundos de reserva. La imagen irá unos 20 s por detrás del directo real, pero dejará de cortarse (salvo si el servidor se detiene por completo).\n\nIdeal para una película o un programa, menos para un partido en directo.</string>
+    <string name="player_live_busy_on">Activar (≈20 s de retraso)</string>
+    <string name="player_live_busy_off">Seguir en directo</string>
+    <string name="player_live_busy_free">El servidor de este canal está saturado y la imagen se corta.\n\nCon Premium, el modo reforzado guarda unos 20 segundos de reserva para eliminar estos cortes.</string>
+    <string name="player_live_boost_toast">Modo reforzado: unos 20 s por detrás del directo</string>
 </resources>

@@ -575,4 +575,10 @@
     <string name="set_boost_premium">Nur mit Premium</string>
     <string name="set_boost_auto">Automatisch</string>
     <string name="set_boost_always">Immer</string>
+    <string name="player_live_busy_title">Hohe Nachfrage auf diesem Sender</string>
+    <string name="player_live_busy_msg">Der Server dieses Senders ist überlastet, das Bild setzt aus.\n\nVerstärkter Modus: die App hält etwa 20 Sekunden Reserve. Das Bild läuft etwa 20 s hinter dem echten Live-Bild, setzt aber nicht mehr aus (außer der Server fällt ganz aus).\n\nIdeal für Filme oder Sendungen, weniger für Live-Spiele.</string>
+    <string name="player_live_busy_on">Aktivieren (≈20 s Verzögerung)</string>
+    <string name="player_live_busy_off">Live bleiben</string>
+    <string name="player_live_busy_free">Der Server dieses Senders ist überlastet, das Bild setzt aus.\n\nMit Premium hält der verstärkte Modus etwa 20 Sekunden Reserve, um die Aussetzer zu beseitigen.</string>
+    <string name="player_live_boost_toast">Verstärkter Modus: etwa 20 s hinter Live</string>
 </resources>

@@ -575,4 +575,10 @@
     <string name="set_boost_premium">Premium only</string>
     <string name="set_boost_auto">Automatic</string>
     <string name="set_boost_always">Always</string>
+    <string name="player_live_busy_title">High demand on this channel</string>
+    <string name="player_live_busy_msg">This channel\'s server is overloaded, the picture keeps cutting out.\n\nBoosted mode: the app keeps about 20 seconds in reserve. The picture will be about 20 s behind the real live feed, but will stop cutting out (unless the server stops completely).\n\nGreat for a movie or a show, less so for a live match.</string>
+    <string name="player_live_busy_on">Turn on (≈20 s delay)</string>
+    <string name="player_live_busy_off">Stay live</string>
+    <string name="player_live_busy_free">This channel\'s server is overloaded, the picture keeps cutting out.\n\nWith Premium, boosted mode keeps about 20 seconds in reserve to remove these cuts.</string>
+    <string name="player_live_boost_toast">Boosted mode: about 20 s behind live</string>
 </resources>

@@ -610,4 +610,10 @@
     <string name="set_boost_premium">Réservé à Premium</string>
     <string name="set_boost_auto">Automatique</string>
     <string name="set_boost_always">Toujours</string>
+    <string name="player_live_busy_title">Forte demande sur cette chaîne</string>
+    <string name="player_live_busy_msg">Le serveur de cette chaîne est très sollicité, l\'image coupe.\n\nMode renforcé : l\'appli garde une réserve d\'environ 20 secondes. L\'image aura environ 20 s de retard sur le vrai direct, mais ne coupera plus (sauf si le serveur s\'arrête complètement).\n\nPratique pour un film ou une émission, moins pour un match en direct.</string>
+    <string name="player_live_busy_on">Activer (≈20 s de retard)</string>
+    <string name="player_live_busy_off">Rester en direct</string>
+    <string name="player_live_busy_free">Le serveur de cette chaîne est très sollicité, l\'image coupe.\n\nAvec Premium, le mode renforcé garde une réserve d\'environ 20 secondes pour supprimer ces coupures.</string>
+    <string name="player_live_boost_toast">Mode renforcé : environ 20 s de retard sur le direct</string>
 </resources>
