@@ -558,6 +558,9 @@ async function loadCategory(kind, catId) {
 // Tout le contenu de la section (mis en cache) pour chercher dans toutes les catégories.
 const rawCache = {}; // "subId:kind" -> liste brute du fournisseur (favoris venant d'autres appareils)
 async function rawAll(kind) {
+  // Films / séries : pas de filtre qualité ni de fusion, la liste « propre » suffit (et on évite de garder
+  // deux copies de catalogues énormes en mémoire, ce qui pouvait faire planter l'interface).
+  if (kind !== KIND.LIVE) return ensureAll(kind);
   const k = (sub?.id || "") + ":" + kind;
   if (!rawCache[k]) rawCache[k] = await prov.allStreams(kind);
   return rawCache[k];
@@ -565,7 +568,7 @@ async function rawAll(kind) {
 async function ensureAll(kind) {
   const k = (sub?.id || "") + ":" + kind;
   if (allCache[k]) return allCache[k];
-  const items = applyCleanup(kind, await rawAll(kind));
+  const items = applyCleanup(kind, kind === KIND.LIVE ? await rawAll(kind) : await prov.allStreams(kind));
   allCache[k] = items;
   return items;
 }
