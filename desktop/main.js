@@ -206,7 +206,12 @@ function launchMpv(opts, isRestart) {
     "--network-timeout=30",
     // Pendant une pause, on continue d'envoyer du silence à la carte son : un casque sans fil
     // (ex. Logitech G733) se met en veille et mpv restait bloqué à la reprise de la lecture.
-    "--audio-stream-silence=yes"
+    "--audio-stream-silence=yes",
+    // Écran en mode HDR sous Windows : mpv choisissait une sortie HDR (BT.2020/PQ) même pour une vidéo
+    // normale, et Windows changeait la luminosité selon que la souris était sur la fenêtre ou non
+    // (image plus sombre). Sortie SDR fixe = luminosité stable (les vidéos HDR sont converties proprement).
+    "--d3d11-output-csp=srgb",
+    "--target-colorspace-hint=no"
   ];
   const pipe = process.platform === "win32" ? "\\\\.\\pipe\\binaire-mpv-" + process.pid + "-" + Date.now() : path.join(app.getPath("temp"), "binaire-mpv-" + process.pid + "-" + Date.now() + ".sock");
   args.push("--input-ipc-server=" + pipe);
