@@ -231,7 +231,11 @@ function launchMpv(opts, isRestart) {
   if (opts && opts.referer) args.push("--referrer=" + opts.referer);
   if (opts && Array.isArray(opts.headers)) for (const h of opts.headers) args.push("--http-header-fields-append=" + h);
   if (opts && opts.start > 0) args.push("--start=+" + Math.floor(opts.start));
-  args.push("--", opts.url);
+  // Les versions récentes de mpv lisent le http avec libcurl, qui ignore nos réglages réseau
+  // (délai max, reconnexion) : un serveur qui ne répond plus figeait mpv. « ffmpeg:// » force le lecteur
+  // réseau de FFmpeg, avec reconnexion et délai de 20 s (comme avant).
+  const url = /^https?:\/\//i.test(opts.url || "") ? "ffmpeg://" + opts.url : opts.url;
+  args.push("--", url);
   try {
     mpv = spawn(bin, args, { windowsHide: false });
   } catch (e) { mpv = null; return { ok: false, error: e.message }; }
