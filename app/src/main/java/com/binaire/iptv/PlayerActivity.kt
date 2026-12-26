@@ -615,6 +615,14 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun play(i: Int, tryIndex: Int, at: Long? = null, keepClaim: Boolean = false) {
         val p = player ?: return
+        // Changement de chaîne après un mode renforcé direct : retour au vrai direct, réserve normale.
+        if (boostedLive && i != index && playlist.getOrNull(i)?.isLive == true) {
+            savePosition()
+            boostedLive = false; liveAsked = false; stalls.clear()
+            index = i
+            releasePlayer(); initPlayer()
+            return
+        }
         // On enregistre la progression de l'élément quitté (épisode précédent…).
         if (i != index) savePosition()
         val item = playlist.getOrNull(i) ?: return
