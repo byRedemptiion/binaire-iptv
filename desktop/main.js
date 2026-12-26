@@ -203,7 +203,10 @@ function launchMpv(opts, isRestart) {
     // Délai de lecture : si plus aucune donnée n'arrive pendant 20 s, on considère la
     // connexion morte et on relance (au lieu de rester figé indéfiniment).
     "--stream-lavf-o-append=rw_timeout=20000000",
-    "--network-timeout=30"
+    "--network-timeout=30",
+    // Pendant une pause, on continue d'envoyer du silence à la carte son : un casque sans fil
+    // (ex. Logitech G733) se met en veille et mpv restait bloqué à la reprise de la lecture.
+    "--audio-stream-silence=yes"
   ];
   const pipe = process.platform === "win32" ? "\\\\.\\pipe\\binaire-mpv-" + process.pid + "-" + Date.now() : path.join(app.getPath("temp"), "binaire-mpv-" + process.pid + "-" + Date.now() + ".sock");
   args.push("--input-ipc-server=" + pipe);
