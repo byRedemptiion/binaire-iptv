@@ -169,7 +169,7 @@ function startWatchdog() {
   if (mpvWatchdog) return;
   mpvWatchdog = setInterval(() => {
     if (!mpv || !mpvSock || !mpvLastReply) return;
-    if (Date.now() - mpvLastReply > 25000) restartMpv("mpv ne répond plus depuis 25 s");
+    if (Date.now() - mpvLastReply > 12000) restartMpv("mpv ne répond plus depuis 12 s");
   }, 5000);
 }
 
@@ -211,6 +211,10 @@ function launchMpv(opts, isRestart) {
     // normale, et Windows changeait la luminosité selon que la souris était sur la fenêtre ou non
     // (image plus sombre). Sortie SDR fixe = luminosité stable (les vidéos HDR sont converties proprement).
     "--d3d11-output-csp=srgb",
+    // Les blocages arrivent pile quand mpv redessine l'affichage (sous-titre qui apparaît, reprise après
+    // pause) : avec les pilotes AMD + écran HDR, le mode « flip » de Direct3D 11 peut se figer.
+    // Mode de présentation classique, plus ancien mais beaucoup plus tolérant.
+    "--d3d11-flip=no",
     "--target-colorspace-hint=no"
   ];
   const pipe = process.platform === "win32" ? "\\\\.\\pipe\\binaire-mpv-" + process.pid + "-" + Date.now() : path.join(app.getPath("temp"), "binaire-mpv-" + process.pid + "-" + Date.now() + ".sock");
