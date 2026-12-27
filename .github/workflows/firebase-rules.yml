@@ -18,7 +18,7 @@ jobs:
     env:
       FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Déployer les règles
         if: ${{ env.FIREBASE_TOKEN != '' }}
         run: npx -y firebase-tools@13 deploy --only firestore:rules --project binaire-iptv --token "$FIREBASE_TOKEN" --non-interactive
