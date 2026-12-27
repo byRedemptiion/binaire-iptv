@@ -1,6 +1,6 @@
 {
   "name": "binaire-desktop",
-  "version": "0.9.11",
+  "version": "0.10.0",
   "description": "Binaire IPTV — maquette bureau (Windows)",
   "main": "main.js",
   "author": "byRedemptiion",
@@ -22,7 +22,14 @@
     "files": [
       "main.js",
       "preload.js",
-      "renderer/**/*"
+      "playerhost.js",
+      "win32.js",
+      "selftest.js",
+      "renderer/**/*",
+      "player/**/*",
+      "!node_modules/koffi/build/koffi/{darwin_*,freebsd_*,linux_*,musl_*,openbsd_*,win32_arm64,win32_ia32}/**",
+      "!node_modules/koffi/{src,vendor,doc,lib}/**",
+      "!node_modules/koffi/build/koffi/win32_x64/*.{exp,lib}"
     ],
     "win": {
       "target": [
@@ -57,5 +64,8 @@
     "portable": {
       "artifactName": "Binaire-IPTV-Windows.exe"
     }
+  },
+  "dependencies": {
+    "koffi": "2.16.4"
   }
 }

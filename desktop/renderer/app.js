@@ -75,19 +75,72 @@ if (window.binaire && window.binaire.mpvAvailable) window.binaire.mpvAvailable()
 // Erreurs de l'interface -> journal de plantage.
 window.addEventListener("error", (e) => { try { window.binaire && window.binaire.log && window.binaire.log("erreur : " + e.message + " @" + e.filename + ":" + e.lineno); } catch (x) {} });
 window.addEventListener("unhandledrejection", (e) => { try { window.binaire && window.binaire.log && window.binaire.log("promesse : " + (e.reason && e.reason.stack || e.reason)); } catch (x) {} });
-let mpvCtx = null; // film/épisode en cours dans mpv (pour la reprise)
+// Lecteur : intégré à la fenêtre (mêmes boutons que sur mobile) ou fenêtre mpv séparée.
+let mpvCtx = null;   // film/épisode en cours (pour la reprise)
+let playQ = null;    // file de lecture : chaînes de la catégorie, épisodes de la saison…
+let inPlayer = false; // une lecture mpv est en cours
+const playerMode = () => (localStorage.getItem("player_mode") === "classic" ? "classic" : "integrated");
+const playerFs = () => localStorage.getItem("player_fs") !== "0"; // plein écran par défaut, comme sur mobile
+const accentHex = () => (getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || ACCENTS[0]);
+function saveProgress(c, d) {
+  if (!c || !d || !(d.dur > 0)) return;
+  if (!d.ended && !(d.pos > 10)) return;
+  saveResumeEntry(Object.assign({}, c, { pos: Math.round((d.ended ? d.dur : d.pos) * 1000), dur: Math.round(d.dur * 1000) }));
+}
 if (window.binaire && window.binaire.onMpvClosed) window.binaire.onMpvClosed((d) => {
-  const c = mpvCtx; mpvCtx = null;
-  if (c && d && d.dur > 0 && d.pos > 10) saveResumeEntry(Object.assign({}, c, { pos: Math.round(d.pos * 1000), dur: Math.round(d.dur * 1000) }));
+  const c = mpvCtx; mpvCtx = null; playQ = null; inPlayer = false;
+  saveProgress(c, d);
+  if (d && d.why === "ouverture impossible") toast("Lecture impossible : la vidéo ne s'ouvre pas (hors ligne ou trop de connexions)");
+  if (specialView) setTimeout(() => { try { specialView(); } catch (e) {} }, 300);
+  if (!$("seriesOverlay").classList.contains("hidden") && seriesCtx && seriesCtx.curSeason) renderEpisodes(seriesCtx.curSeason);
 });
+// Reprise enregistrée aussi toutes les minutes pendant la lecture.
+if (window.binaire && window.binaire.onPlayerProgress) window.binaire.onPlayerProgress((d) => { if (mpvCtx) saveProgress(mpvCtx, d); });
+// Boutons précédent / suivant du lecteur, fin d'épisode, zapping.
+if (window.binaire && window.binaire.onPlayerNav) window.binaire.onPlayerNav((d) => navQueue(d.delta || 0));
+if (window.binaire && window.binaire.onPlayerFallback) window.binaire.onPlayerFallback(() => toast("Lecteur intégré indisponible : lecture dans une fenêtre mpv séparée"));
 function useMpv() { return mpvOk && localStorage.getItem("mpv") !== "0"; }
 function stalkerExtras() {
   if (!sub || !(sub.server || "").startsWith("stalker:")) return {};
   return { userAgent: STB_UA_PLAYER, headers: ["Cookie: mac=" + encodeURIComponent(sub.user)] };
 }
-async function tryMpv(opts) {
-  try { const r = await window.binaire.mpvPlay(opts); if (r && r.ok) { toast("Lecture mpv — Échap pour revenir"); return true; } } catch (e) {}
+async function tryMpv(opts, ctx) {
+  const prevCtx = mpvCtx;
+  try {
+    const r = await window.binaire.mpvPlay(Object.assign({ mode: playerMode(), fullscreen: playerFs() }, opts));
+    if (r && r.ok) {
+      if (prevCtx && r.prev) saveProgress(prevCtx, r.prev); // vidéo quittée (épisode précédent…)
+      mpvCtx = ctx || null; inPlayer = true;
+      if (r.mode === "classic") toast("Lecture mpv — Échap pour revenir");
+      return true;
+    }
+  } catch (e) {}
   return false;
+}
+// Erreur pendant que le lecteur est ouvert (chaîne suivante introuvable…) : message dans le lecteur.
+function playerFail(msg) { if (inPlayer && window.binaire.playerError) { window.binaire.playerError(msg); return true; } return false; }
+async function navQueue(delta) {
+  const q = playQ; if (!q || !delta) return;
+  if (q.kind === "live") {
+    const n = q.items.length; if (!n) return;
+    const i = ((q.index + delta) % n + n) % n;
+    q.index = i; // zapping rapide : chaque appui avance d'une chaîne
+    return playLive(q.items[i], q.items, i);
+  }
+  if (q.kind === "episode") {
+    const i = q.index + delta;
+    if (i < 0 || i >= q.items.length) return;
+    q.index = i;
+    return playEpisode(q.items[i], q.seriesName, Object.assign({}, q.extra, { queue: q.items, index: i }));
+  }
+}
+// Guide TV « en ce moment / ensuite » (Xtream), affiché dans le lecteur comme sur Android.
+async function loadEpg(it) {
+  if (!prov || !prov.shortEpg) return;
+  try {
+    const epg = await prov.shortEpg(it.id);
+    if (epg && epg.length && window.binaire.playerUpdate) window.binaire.playerUpdate({ key: "live:" + it.id, epg });
+  } catch (e) {}
 }
 
 const views = ["login", "locked", "who", "home", "browse", "settings"];
@@ -496,7 +549,15 @@ function openSettings() {
   $("mpvRow").style.display = mpvOk ? "" : "none";
   $("mpvChk").style.display = mpvOk ? "" : "none";
   $("cfgMpv").checked = localStorage.getItem("mpv") !== "0";
-  $("cfgMpv").onchange = () => localStorage.setItem("mpv", $("cfgMpv").checked ? "1" : "0");
+  $("cfgMpv").onchange = () => { localStorage.setItem("mpv", $("cfgMpv").checked ? "1" : "0"); syncPlayerRows(); };
+  // Lecteur intégré (comme sur mobile) ou fenêtre mpv séparée, plein écran à l'ouverture.
+  $("cfgPMode").checked = playerMode() === "integrated";
+  $("cfgPMode").onchange = () => { localStorage.setItem("player_mode", $("cfgPMode").checked ? "integrated" : "classic"); syncPlayerRows(); };
+  $("cfgPFs").checked = playerFs();
+  $("cfgPFs").onchange = () => localStorage.setItem("player_fs", $("cfgPFs").checked ? "1" : "0");
+  $("cfgPNext").checked = localStorage.getItem("pl_autonext") !== "0";
+  $("cfgPNext").onchange = () => localStorage.setItem("pl_autonext", $("cfgPNext").checked ? "1" : "0");
+  syncPlayerRows();
   const cfg = getCfg();
   $("cfgClean").checked = cfg.clean; $("cfgMerge").checked = cfg.merge; $("cfgAdult").checked = cfg.adult;
   document.querySelectorAll(".cfgQ").forEach((c) => { c.checked = cfg.q[c.dataset.q] !== false; });
@@ -834,17 +895,36 @@ function resumePlay(r) {
     r.title, { seriesId: r.contentId, image: r.image, season: r.season });
 }
 
+function syncPlayerRows() {
+  const on = mpvOk && $("cfgMpv").checked;
+  $("pModeChk").style.display = on ? "" : "none";
+  $("pFsChk").style.display = on && $("cfgPMode").checked ? "" : "none";
+  $("pNextChk").style.display = on && $("cfgPMode").checked ? "" : "none";
+}
+
 // ---------- Lecteur ----------
 function openPlayer(title) { $("playTitle").textContent = title; $("playHint").classList.add("hidden"); $("player").classList.remove("hidden"); applyAspect(); }
 $("playClose").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); saveResume(); stopPlayback(); $("player").classList.add("hidden"); };
 function stopPlayback() { try { if (player) { player.destroy(); player = null; } } catch (e) {} const v = $("video"); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} resumeCtx = null; }
 
-async function playLive(it) {
+// list/index : chaînes de la catégorie affichée (zapping ↑ ↓, CH+/CH−, ⏮ ⏭ dans le lecteur).
+async function playLive(it, list, index) {
+  let items = Array.isArray(list) ? list : curItems.filter((x) => (x.kind || curKind) === KIND.LIVE);
+  let idx = index != null ? index : items.findIndex((x) => String(x.id) === String(it.id));
+  if (idx < 0) { items = [it]; idx = 0; }
   try {
     const r = await prov.resolve(KIND.LIVE, it);
-    if (useMpv() && await tryMpv(Object.assign({ url: r.ts || r.hls, live: true }, stalkerExtras()))) { mpvCtx = null; return; }
+    const url = r.ts || r.hls;
+    const alts = r.ts && r.hls && r.hls !== r.ts ? [r.hls] : [];
+    if (useMpv() && await tryMpv(Object.assign({ url, alts, live: true,
+      meta: { key: "live:" + it.id, kind: "live", title: it.name, index: idx, count: items.length, accent: accentHex() } }, stalkerExtras()), null)) {
+      playQ = { kind: "live", items, index: idx };
+      loadEpg(it);
+      return;
+    }
+    if (playerFail("Chaîne impossible à ouvrir")) return;
     openPlayer(it.name); setPlayerMode(true); playMpegtsOrHls(r.ts, r.hls);
-  } catch (err) { openPlayer(it.name); hint("Lecture impossible : " + err.message); }
+  } catch (err) { if (playerFail(err.message)) return; openPlayer(it.name); hint("Lecture impossible : " + err.message); }
 }
 async function playMovie(it) {
   const key = "movie:" + it.id;
@@ -854,10 +934,17 @@ async function playMovie(it) {
   try {
     const r = await prov.resolve(KIND.MOVIE, it);
     const ctx = Object.assign({ url: r.url }, meta);
-    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start }, stalkerExtras()))) { mpvCtx = ctx; if (start) toast("Reprise où tu t'étais arrêté"); return; }
+    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start,
+      meta: { key, kind: "movie", title: it.name, accent: accentHex() } }, stalkerExtras()), ctx)) {
+      playQ = null;
+      if (start && playerMode() === "classic") toast("Reprise où tu t'étais arrêté");
+      return;
+    }
+    if (playerFail("Film impossible à ouvrir")) return;
     openPlayer(it.name); playVod(r.url, ctx, start);
-  } catch (err) { openPlayer(it.name); hint("Lecture impossible : " + err.message); }
+  } catch (err) { if (playerFail(err.message)) return; openPlayer(it.name); hint("Lecture impossible : " + err.message); }
 }
+// extra.queue/index : épisodes de la saison (épisode précédent / suivant, enchaînement automatique).
 async function playEpisode(ep, seriesName, extra = {}) {
   const key = "ep:" + ep.id;
   const start = startOf(key);
@@ -865,12 +952,24 @@ async function playEpisode(ep, seriesName, extra = {}) {
   const meta = { key, kind: "episode", title: seriesName || "", image: extra.image || seriesCtx?.icon || ep.image || null,
     contentId: String(extra.seriesId ?? seriesCtx?.id ?? ""), episodeId: String(ep.id), season: season != null ? String(season) : null,
     episode: ep.number != null ? String(ep.number) : null, ext: ep.ext || null };
+  const queue = Array.isArray(extra.queue) && extra.queue.length ? extra.queue : [ep];
+  let index = extra.index != null ? extra.index : queue.findIndex((x) => String(x.id) === String(ep.id));
+  if (index < 0) index = 0;
+  // Même titre que sur Android : « Série — S1 · É3  Titre ».
+  const epTitle = (ep.name && !/^S\S*\s*É/.test(ep.name) && !/^Épisode \d+$/.test(ep.name)) ? ep.name : "";
+  const title = `${seriesName || ""} — S${season ?? "?"} · É${ep.number ?? "?"}${epTitle ? "  " + epTitle : ""}`;
   try {
     const r = await prov.resolve(KIND.SERIES, ep);
     const ctx = Object.assign({ url: r.url }, meta);
-    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start }, stalkerExtras()))) { mpvCtx = ctx; if (start) toast("Reprise où tu t'étais arrêté"); return; }
+    if (useMpv() && await tryMpv(Object.assign({ url: r.url, start,
+      meta: { key, kind: "episode", title, index, count: queue.length, hasPrev: index > 0, hasNext: index < queue.length - 1, accent: accentHex() } }, stalkerExtras()), ctx)) {
+      playQ = { kind: "episode", items: queue, index, seriesName, extra: { season, seriesId: extra.seriesId, image: extra.image } };
+      if (start && playerMode() === "classic") toast("Reprise où tu t'étais arrêté");
+      return;
+    }
+    if (playerFail("Épisode impossible à ouvrir")) return;
     openPlayer(`${seriesName} · ${ep.name}`); playVod(r.url, ctx, start);
-  } catch (err) { openPlayer(`${seriesName} · ${ep.name}`); hint("Lecture impossible : " + err.message); }
+  } catch (err) { if (playerFail(err.message)) return; openPlayer(`${seriesName} · ${ep.name}`); hint("Lecture impossible : " + err.message); }
 }
 
 function hint(t) { $("playHint").textContent = t; $("playHint").classList.remove("hidden"); }
@@ -933,14 +1032,15 @@ async function openSeries(it) {
 }
 function renderEpisodes(season) {
   const box = $("eplist"); box.innerHTML = "";
-  for (const ep of season.episodes) {
+  if (seriesCtx) seriesCtx.curSeason = season;
+  season.episodes.forEach((ep, i) => {
     const r = document.createElement("div"); r.className = "row";
     const seen = dSet(pdata.watch, "watched").has(String(ep.id));
     r.textContent = `${seen ? "✓ " : ""}Épisode ${ep.number} — ${ep.name}`;
     if (seen) r.classList.add("seen");
-    r.onclick = () => playEpisode(ep, seriesCtx.name, { season: season.season });
+    r.onclick = () => playEpisode(ep, seriesCtx.name, { season: season.season, queue: season.episodes, index: i });
     box.appendChild(r);
-  }
+  });
 }
 $("seriesClose").onclick = () => $("seriesOverlay").classList.add("hidden");
 

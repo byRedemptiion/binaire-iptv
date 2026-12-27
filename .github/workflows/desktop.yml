@@ -2,7 +2,8 @@ name: Binaire Windows (maquette)
 
 on:
   push:
-    branches: [main]
+    # Branches « pc-* » : compilation + autotest seulement (pas de publication).
+    branches: [main, "pc-*"]
     paths: ["desktop/**", ".github/workflows/desktop.yml"]
   workflow_dispatch:
 
@@ -72,12 +73,40 @@ jobs:
         shell: bash
         run: echo "v=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
       - run: npm run dist:win
+      # Autotest du lecteur intégré sur un vrai Windows, avec l'appli compilée et le mpv embarqué :
+      # image dans la fenêtre, commandes par-dessus, pistes, menus, épisode suivant, plein écran, relance,
+      # direct + zapping, erreur, mode classique. Captures d'écran dans l'artefact « autotest-lecteur ».
+      - name: Autotest du lecteur (Windows)
+        shell: pwsh
+        env:
+          BINAIRE_SELFTEST_MEDIA: ${{ github.workspace }}\desktop\selftest\test.mkv
+          BINAIRE_SELFTEST_OUT: ${{ github.workspace }}\selftest-out
+          BINAIRE_MPV_AO: "null"
+        run: |
+          $exe = Get-ChildItem dist/win-unpacked -Filter "*.exe" | Where-Object { $_.Name -notmatch 'Uninstall' } | Select-Object -First 1
+          Write-Host "Appli : $($exe.FullName)"
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "--selftest" -PassThru
+          if (-not $p.WaitForExit(420000)) { Stop-Process -Id $p.Id -Force; Write-Host "::error::autotest bloqué" }
+          Start-Sleep -Seconds 2
+          if (Test-Path "$env:BINAIRE_SELFTEST_OUT\selftest.log") { Get-Content "$env:BINAIRE_SELFTEST_OUT\selftest.log" }
+          if (-not (Test-Path "$env:BINAIRE_SELFTEST_OUT\results.json")) { throw "autotest : pas de résultats" }
+          $r = Get-Content "$env:BINAIRE_SELFTEST_OUT\results.json" -Raw | ConvertFrom-Json
+          Write-Host "Réussis : $($r.passed) — échecs : $($r.failed) — avertissements : $($r.warnings)"
+          foreach ($x in $r.results) { if (-not $x.ok) { if ($x.soft) { Write-Host "::warning::$($x.name)" } else { Write-Host "::error::$($x.name)" } } }
+          if ($r.exit -ne 0) { throw "autotest du lecteur en échec" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autotest-lecteur
+          path: selftest-out
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: Binaire-IPTV-Windows
           path: desktop/dist/*.exe
           if-no-files-found: error
       - name: Publie l'exe en release (téléchargeable directement)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: windows-latest

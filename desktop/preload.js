@@ -11,5 +11,11 @@ contextBridge.exposeInMainWorld("binaire", {
   updateCheck: () => ipcRenderer.invoke("update-check"),
   updateInstall: (url) => ipcRenderer.invoke("update-install", url),
   onUpdateProgress: (cb) => ipcRenderer.on("update-progress", (_e, p) => cb(p)),
-  onMpvClosed: (cb) => ipcRenderer.on("mpv-closed", (_e, d) => cb(d || {}))
+  onMpvClosed: (cb) => ipcRenderer.on("mpv-closed", (_e, d) => cb(d || {})),
+  // Lecteur intégré : boutons précédent/suivant, reprise régulière, repli, infos (guide TV), erreur.
+  onPlayerNav: (cb) => ipcRenderer.on("player-nav", (_e, d) => cb(d || {})),
+  onPlayerProgress: (cb) => ipcRenderer.on("player-progress", (_e, d) => cb(d || {})),
+  onPlayerFallback: (cb) => ipcRenderer.on("player-fallback", (_e, d) => cb(d || {})),
+  playerUpdate: (u) => ipcRenderer.send("player-update", u),
+  playerError: (m) => ipcRenderer.send("player-error", String(m || ""))
 });

@@ -64,6 +64,14 @@ class XtreamProvider {
     }));
     return { cover: (info.info && info.info.cover) || null, plot: info.info && info.info.plot, seasons };
   }
+  // Guide TV « en ce moment / ensuite » d'une chaîne (titres encodés en base64 par Xtream).
+  async shortEpg(streamId) {
+    const j = await this.api("action=get_short_epg&limit=2&stream_id=" + encodeURIComponent(streamId));
+    const dec = (s) => { try { const b = atob(String(s || "")); return new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0))).trim(); } catch (e) { return String(s || ""); } };
+    return (Array.isArray(j && j.epg_listings) ? j.epg_listings : []).map((e) => ({
+      title: dec(e.title), start: +e.start_timestamp || 0, end: +e.stop_timestamp || 0
+    })).filter((e) => e.title);
+  }
   resolve(kind, item) {
     const u = `${encodeURIComponent(this.user)}/${encodeURIComponent(this.pass)}`;
     if (kind === KIND.LIVE) return { ts: `${this.base}/live/${u}/${item.id}.ts`, hls: `${this.base}/live/${u}/${item.id}.m3u8`, live: true };
