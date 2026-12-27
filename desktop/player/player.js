@@ -5,7 +5,7 @@
 
 const $ = (id) => document.getElementById(id);
 const B = document.body;
-const api = window.pl || { send() {}, on() {}, isFullScreen: () => false, setZoom() {} };
+const api = window.pl || { send() {}, on() {}, isFullScreen: () => false };
 
 // ---------------------------------------------------------------- préférences (gardées sur le PC)
 const P = {
@@ -68,12 +68,12 @@ function toast(t) {
 const isEpisode = () => M.kind === "episode";
 const autoNextOn = () => P.get("autonext", "1") !== "0";
 
-// Interface plus grande sur les grands écrans (même proportions que sur la TV).
+// Interface plus grande sur les grands écrans (mêmes proportions que sur la TV).
+// Zoom CSS de la page (et non zoom du navigateur, partagé avec la fenêtre de l'appli).
 let zoom = 1;
 function applyZoom() {
-  const h = window.innerHeight * zoom;
-  const z = clamp(h / 1000, 0.75, 1.4);
-  if (Math.abs(z - zoom) > 0.01) { zoom = z; if (api.setZoom) api.setZoom(z); }
+  const z = clamp(window.innerHeight / 1000, 0.75, 1.4);
+  if (Math.abs(z - zoom) > 0.005) { zoom = z; document.documentElement.style.zoom = String(z); }
 }
 window.addEventListener("resize", applyZoom);
 
@@ -510,8 +510,8 @@ document.addEventListener("keydown", (e) => { e.preventDefault(); onKey({ key: e
 // ---------------------------------------------------------------- souris
 let lastMove = { x: -1, y: -1 };
 document.addEventListener("mousemove", (e) => {
-  if (Math.abs(e.screenX - lastMove.x) + Math.abs(e.screenY - lastMove.y) < 3) return;
-  lastMove = { x: e.screenX, y: e.screenY };
+  if (Math.abs(e.clientX - lastMove.x) + Math.abs(e.clientY - lastMove.y) < 3) return;
+  lastMove = { x: e.clientX, y: e.clientY };
   showUI();
 });
 // Un clic sur le lecteur rend le clavier à la fenêtre Binaire (au cas où une autre fenêtre l'aurait pris).
@@ -541,8 +541,9 @@ document.addEventListener("contextmenu", (e) => { e.preventDefault(); if (M.titl
     const r = bar.getBoundingClientRect(), tr = bar.querySelector(".track").getBoundingClientRect();
     tip.textContent = fmt(f * S.dur);
     tip.classList.remove("hidden");
-    const w = tip.offsetWidth / 2;
-    tip.style.left = clamp(tr.left - r.left + f * tr.width, w, r.width - w) + "px";
+    // Rectangles en pixels d'écran, position CSS en pixels « zoomés ».
+    const w = (tip.getBoundingClientRect().width || 0) / 2;
+    tip.style.left = clamp(tr.left - r.left + f * tr.width, w, r.width - w) / zoom + "px";
   };
   bar.addEventListener("pointerdown", (e) => {
     if (!S.dur || e.button !== 0) return;

@@ -417,6 +417,10 @@ module.exports = function createPlayerHost({ app, getMainWin, crashLog, resource
       case "file-loaded":
         ev("fichier chargé");
         H.st.loaded = true; H.st.eof = false;
+        // Vidéo enchaînée après une fin de fichier : mpv a pu se remettre en pause entre-temps
+        // (pause automatique de fin de fichier) ; on relance la lecture et on relit l'état réel.
+        if (H.unpauseOnLoad) { H.unpauseOnLoad = false; setProp("pause", false); }
+        ask(["get_property", "pause"]).then((r) => { if (r && r.error === "success") { H.st.pause = !!r.data; mark("pause", true); } });
         toOverlay("pl-event", { type: "file-loaded" });
         setProp("start", "none"); // le point de reprise ne vaut que pour ce fichier
         break;
@@ -619,6 +623,8 @@ module.exports = function createPlayerHost({ app, getMainWin, crashLog, resource
     setProp("http-header-fields", (o && Array.isArray(o.headers)) ? o.headers.join(",") : "");
     setProp("start", start > 0 ? "+" + Math.floor(start) : "none");
     if (!keepTracks) { setProp("aid", "auto"); setProp("sid", "no"); }
+    // En fin de vidéo, mpv se met en pause (keep-open) : la suivante doit démarrer en lecture.
+    setProp("pause", false); H.unpauseOnLoad = true;
     H.st = Object.assign(freshState(), { vol: H.st.vol, mute: H.st.mute });
     H.lastProgress = Date.now(); H.failed = false;
     H.dirty = {}; Object.keys(H.st).forEach((k) => (H.dirty[k] = true)); flush();

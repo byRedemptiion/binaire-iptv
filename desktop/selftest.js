@@ -217,7 +217,9 @@ module.exports = async function selftest({ app, player, getMainWin, hooks }) {
     R("épisode suivant enchaîné dans le même lecteur", r2 && r2.ok && r2.mode === "integrated" && H().mpv && H().mpv.pid === pid1, { prev: r2 && r2.prev, pid1, pid2: H().mpv && H().mpv.pid });
     R("épisode précédent noté comme terminé", r2 && r2.prev && r2.prev.ended === true, r2 && r2.prev);
     R("épisode 2 démarré", await waitFor(() => H().st.started, 20000));
-    await sleep(1200);
+    const e2 = H().st.pos;
+    await sleep(2500);
+    R("épisode 2 en lecture (pas resté en pause)", H().st.pos > e2 + 1.5 && !H().st.pause, { avant: e2, après: H().st.pos, pause: H().st.pause });
     R("pistes rechoisies pour l'épisode 2", H().st.aid === 2, { aid: H().st.aid, sid: H().st.sid });
 
     // Plein écran.
@@ -265,21 +267,32 @@ module.exports = async function selftest({ app, player, getMainWin, hooks }) {
       const at = await js(`(() => { const r = document.getElementById('cRew').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
       const wc = ov().webContents;
       const z = wc.getZoomFactor();
-      note("bouton reculer à " + JSON.stringify(at) + " (zoom " + z + ")");
+      note("bouton reculer à " + JSON.stringify(at) + " (zoom " + z + ") — " + await js(`JSON.stringify({ w: innerWidth, h: innerHeight, zoom: document.documentElement.style.zoom, idle: document.body.classList.contains('idle'), ici: (document.elementFromPoint(${at.x}, ${at.y}) || {}).id || (document.elementFromPoint(${at.x}, ${at.y}) || {}).tagName })`) + " fenêtre " + JSON.stringify(ov().getBounds()));
       const mouse = (type, x, y, extra) => wc.sendInputEvent(Object.assign({ type, x, y, button: "left", clickCount: 1 }, extra || {}));
+      player.cmd(["seek", 30, "absolute+exact"]); await waitFor(() => H().st.pos >= 29, 3000);
       mouse("mouseMove", 20, 20); await sleep(150);
       await waitFor(() => js(`!document.body.classList.contains('idle')`), 2000);
       const p0 = H().st.pos;
+      // sendInputEvent attend des coordonnées de fenêtre (= coordonnées de la page × zoom).
       const bx = Math.round(at.x * z), by = Math.round(at.y * z);
+      await js(`window.__ev = []; ['mousemove','mousedown','click'].forEach((t) => document.addEventListener(t, (e) => { if (window.__ev.length < 30) window.__ev.push(t + ':' + (e.target.id || e.target.tagName) + '@' + e.clientX + ',' + e.clientY + (document.body.classList.contains('idle') ? ' idle' : '')); }, true)); true`);
       mouse("mouseMove", bx, by); mouse("mouseDown", bx, by); mouse("mouseUp", bx, by);
-      R("clic sur « reculer de 10 s »", await waitFor(() => H().st.pos < p0 - 5 || (p0 < 10 && H().st.pos < 2), 3000), { avant: p0, après: H().st.pos });
+      await sleep(300);
+      note("souris : " + await js(`JSON.stringify(window.__ev)`));
+      R("clic sur « reculer de 10 s »", await waitFor(() => H().st.pos < p0 - 5, 3000), { avant: p0, après: H().st.pos });
       const fs0 = main.isFullScreen();
+      const p1 = H().st.pause;
       mouse("mouseMove", 40, 300);
       mouse("mouseDown", 40, 300, { clickCount: 1 }); mouse("mouseUp", 40, 300, { clickCount: 1 });
       mouse("mouseDown", 40, 300, { clickCount: 2 }); mouse("mouseUp", 40, 300, { clickCount: 2 });
       R("double-clic = plein écran", await waitFor(() => main.isFullScreen() !== fs0, 4000));
       await sleep(1200);
-      R("pas de pause sur un double-clic", !H().st.pause, { pause: H().st.pause });
+      R("pas de pause sur un double-clic", H().st.pause === p1, { avant: p1, après: H().st.pause });
+      // Clic simple sur l'image = pause, puis reprise.
+      mouse("mouseDown", 40, 300); mouse("mouseUp", 40, 300);
+      R("clic sur l'image = pause", await waitFor(() => H().st.pause === true, 2000));
+      mouse("mouseMove", 44, 302); mouse("mouseDown", 44, 302); mouse("mouseUp", 44, 302);
+      R("nouveau clic = reprise", await waitFor(() => H().st.pause === false, 2000));
       main.setFullScreen(fs0); await waitFor(() => main.isFullScreen() === fs0, 4000); await sleep(1000);
     }
 
