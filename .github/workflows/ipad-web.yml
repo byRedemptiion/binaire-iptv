@@ -1,0 +1,33 @@
+name: Page iPad (http)
+
+# Publie la page d'essai iPad sur Cloudflare Workers, servie en http
+# (pour que Safari accepte les flux vidéo en http des fournisseurs).
+on:
+  push:
+    branches: [main]
+    paths: ["web/test-ipad.html", "ipad-web/**", ".github/workflows/ipad-web.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Déploie
+        working-directory: ipad-web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          cp ../web/test-ipad.html page.html
+          npx --yes wrangler@4 deploy | tee deploy.log
+          grep -o 'https://[a-z0-9.-]*workers.dev' deploy.log | head -1 > url.txt
+          echo "Adresse : $(cat url.txt)"
+      - name: Vérifie http / https
+        working-directory: ipad-web
+        run: |
+          host=$(sed 's#https://##' url.txt)
+          sleep 10
+          echo "--- http://$host"; curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' "http://$host/" || true
+          echo "--- https://$host"; curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://$host/" || true
+          echo "PAGE : http://$host/"

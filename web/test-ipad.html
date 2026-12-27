@@ -51,7 +51,9 @@ $("go").onclick = async () => {
   const host = $("srv").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   const u = encodeURIComponent($("usr").value.trim()), p = encodeURIComponent($("pwd").value.trim());
   if (!host || !u || !p) { step("Remplis les 3 champs.", "ko"); return; }
-  const base = "https://" + host;
+  // Page ouverte en http (relais Binaire) : on parle au serveur en http, sinon en https.
+  const base = (location.protocol === "http:" ? "http://" : "https://") + host;
+  step("Page ouverte en " + location.protocol.replace(":", "").toUpperCase(), "ok");
 
   // 1) Connexion à l'API depuis un site (autorisation « CORS »)
   let info;
