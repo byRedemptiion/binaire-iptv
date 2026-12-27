@@ -709,4 +709,6 @@
     <string name="billing_verify_refused">Verifica rifiutata (%1$d)</string>
     <string name="billing_play_unavailable">Google Play non disponibile</string>
     <string name="billing_play_error">Errore Google Play (%1$d)</string>
+    <string name="profile_default_me">Io</string>
+    <string name="profile_default">Profilo</string>
 </resources>

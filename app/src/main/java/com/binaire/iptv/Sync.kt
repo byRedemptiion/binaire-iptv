@@ -148,7 +148,7 @@ object Sync {
             if (local != null && updated <= Cloud.pulledAt(ctx, pid)) continue
             val prof = Profiles.Profile(
                 id = pid,
-                name = (m["name"] as? String) ?: "Profil",
+                name = (m["name"] as? String) ?: Txt.get(R.string.profile_default),
                 color = ((m["color"] as? Long) ?: 0L).toInt(),
                 kid = (m["kid"] as? Boolean) == true,
                 pin = (m["pin"] as? String)?.ifBlank { null },

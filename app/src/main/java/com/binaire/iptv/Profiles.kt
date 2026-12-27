@@ -35,7 +35,7 @@ object Profiles {
                     list.add(
                         Profile(
                             id = o.optString("id"),
-                            name = o.optString("name", "Profil"),
+                            name = o.optString("name", Txt.get(R.string.profile_default)),
                             color = o.optInt("color", 0),
                             kid = o.optBoolean("kid", false),
                             pin = o.optString("pin", "").ifBlank { null },
@@ -48,7 +48,7 @@ object Profiles {
             }
         }
         if (list.isEmpty()) {
-            val first = Profile("p1", "Moi", Prefs.legacyAccent(ctx), false, null)
+            val first = Profile("p1", Txt.get(R.string.profile_default_me), Prefs.legacyAccent(ctx), false, null)
             save(ctx, listOf(first))
             return listOf(first)
         }
