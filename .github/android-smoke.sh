@@ -94,8 +94,15 @@ for lang in en fr; do
   sleep 12
   shot "$lang-1-demarrage"; check "$lang : démarrage" || continue
 
-  if tap "Discover the app without a subscription" "Découvrir l'appli sans abonnement" "Later" "Plus tard"; then
-    sleep 8; shot "$lang-2-accueil"; check "$lang : accueil (mode découverte)" || continue
+  if tap "Explore the app" "Découvrir l'appli" "Later" "Plus tard"; then
+    sleep 8; shot "$lang-2-premier-lancement"; check "$lang : mode découverte" || continue
+    # Premier lancement : affichage des listes → doublons regroupés → qualité → catégories adultes.
+    if tap "Group duplicates" "Regrouper les doublons"; then
+      sleep 2; shot "$lang-2b-qualite"
+      tap "Automatic" "Automatique" && sleep 2
+      tap "Hide them" "Les masquer" && sleep 4
+    fi
+    shot "$lang-2c-accueil"; check "$lang : accueil" || continue
     for t in "TV" "FILMS" "MOVIES" "SÉRIES" "SERIES"; do
       if tap "$t"; then
         sleep 6; shot "$lang-3-$t"; check "$lang : écran $t" || break
