@@ -20,9 +20,12 @@ android {
         versionCode = appVersionCode
         versionName = appVersion
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
-        // Langues de l'appli : on ne garde que celles-ci dans les bibliothèques (AppCompat,
-        // media3… en apportent plus de 80, inutiles et visibles nulle part).
-        resourceConfigurations += listOf("fr", "en", "de", "es", "it")
+    }
+
+    // Langues de l'appli : on ne garde que celles-ci dans les bibliothèques (AppCompat,
+    // media3… en apportent plus de 80, inutiles et visibles nulle part).
+    androidResources {
+        localeFilters += listOf("fr", "en", "de", "es", "it")
     }
 
     buildFeatures {

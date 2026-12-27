@@ -67,15 +67,28 @@ check() { # $1 = étape
   log "OK : $1"
 }
 
-log "Installation"
+set_lang() { # langue de l'appli : par appli (Android 13+) sinon langue du système (émulateur root)
+  if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
+    adb shell cmd locale set-app-locales $PKG --locales "$1"
+  else
+    local tag; tag=$([ "$1" = fr ] && echo fr-FR || echo en-US)
+    [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = "$tag" ] && return 0
+    adb root >/dev/null 2>&1; sleep 2
+    adb shell "setprop persist.sys.locale $tag; setprop ctl.restart zygote"
+    sleep 5; adb wait-for-device
+    until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+    sleep 8
+  fi
+}
+
+log "Installation (processeurs de l'émulateur : $(adb shell getprop ro.product.cpu.abilist | tr -d '\r'))"
 adb install -r Binaire-IPTV.apk || { echo "::error::Installation impossible"; exit 1; }
-adb shell getprop ro.product.cpu.abilist
 adb shell pm dump $PKG | grep -m1 -i "primaryCpuAbi" || true
 
 for lang in en fr; do
   log "Langue : $lang"
   adb shell am force-stop $PKG
-  adb shell cmd locale set-app-locales $PKG --locales $lang || true
+  set_lang $lang || true
   adb logcat -c; adb logcat -b crash -c
   adb shell am start -W -n $PKG/.SplashActivity >/dev/null
   sleep 12
