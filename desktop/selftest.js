@@ -199,6 +199,11 @@ module.exports = async function selftest({ app, player, getMainWin, hooks }) {
     await js(`localStorage.setItem('pl_sub_size','large')`); await js(`applySubStyle()`);
     R("style des sous-titres appliqué", await waitFor(async () => Math.round(await prop("sub-font-size")) === 49, 3000), { size: await prop("sub-font-size") });
     await js(`localStorage.setItem('pl_sub_size','normal'); applySubStyle()`);
+    // Luminosité (écran HDR).
+    await js(`pickBright(); document.querySelectorAll('#dlg .item')[1].click(); true`);
+    R("luminosité « Plus claire »", await waitFor(async () => Math.round(await prop("gamma")) === 12, 3000), { gamma: await prop("gamma") });
+    await js(`pickBright(); document.querySelectorAll('#dlg .item')[0].click(); true`);
+    R("luminosité « Normale »", await waitFor(async () => Math.round(await prop("gamma")) === 0, 3000));
     key("Escape"); await sleep(4000);
     await capture("4-sous-titres");
 

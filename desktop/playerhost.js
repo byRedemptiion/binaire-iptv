@@ -712,9 +712,9 @@ module.exports = function createPlayerHost({ app, getMainWin, crashLog, resource
   // ---------------------------------------------------------------- commandes venant du lecteur
   const SETTABLE = new Set(["aid", "sid", "volume", "mute", "pause", "keepaspect", "panscan", "video-zoom",
     "sub-font-size", "sub-color", "sub-back-color", "sub-outline-size", "sub-border-size", "sub-outline-color", "sub-border-color",
-    "sub-shadow-offset", "sub-border-style", "sub-bold", "sub-pos", "speed"]);
+    "sub-shadow-offset", "sub-border-style", "sub-bold", "sub-pos", "speed", "gamma"]);
   const PERSIST = new Set(["keepaspect", "panscan", "video-zoom", "sub-font-size", "sub-color", "sub-back-color", "sub-outline-size",
-    "sub-border-size", "sub-outline-color", "sub-border-color", "sub-shadow-offset", "sub-border-style", "sub-bold", "sub-pos"]);
+    "sub-border-size", "sub-outline-color", "sub-border-color", "sub-shadow-offset", "sub-border-style", "sub-bold", "sub-pos", "gamma"]);
   ipcMain.on("pl-cmd", (e, m) => {
     if (!m || !H.overlay || H.overlay.isDestroyed() || e.sender !== H.overlay.webContents) return;
     switch (m.c) {

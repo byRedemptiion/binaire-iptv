@@ -21,6 +21,9 @@ const FORMATS = [
   ["z115", "Zoom +15 %", "Zoom léger (+15 %)"],
   ["z133", "Zoom cinéma", "Zoom cinéma (enlève les bandes noires)"]
 ];
+// Luminosité (PC) : écran HDR sous Windows, l'image d'une vidéo normale peut paraître plus sombre.
+const BRIGHTS = [["0", "Normale", 0], ["1", "Plus claire", 12], ["2", "Très claire", 24]];
+const curBright = () => BRIGHTS.find((b) => b[0] === P.get("bright", "0")) || BRIGHTS[0];
 const SUB_SIZES = [["small", "Petite"], ["normal", "Normale"], ["large", "Grande"], ["xlarge", "Très grande"]];
 const SUB_COLORS = [["white", "Blanc"], ["yellow", "Jaune"], ["cyan", "Cyan"], ["green", "Vert"]];
 const SUB_BGS = [["none", "Aucun"], ["semi", "Semi-transparent"], ["black", "Noir"]];
@@ -166,6 +169,13 @@ function formatProps(k) {
   }
 }
 function applyFormat() { api.send("props", { v: formatProps(curFormat()) }); refreshQuick(); }
+function pickBright() {
+  openDialog({
+    title: "Luminosité de l'image", radio: true, actions: [{ label: "Fermer" }],
+    message: "Utile si l'image paraît sombre (écran HDR). Le réglage « Luminosité du contenu SDR » de Windows fait aussi effet.",
+    items: BRIGHTS.map((b) => ({ label: b[1], on: b[0] === curBright()[0], act: () => { P.set("bright", b[0]); api.send("set", { p: "gamma", v: b[2] }); toast("Luminosité : " + b[1]); } }))
+  });
+}
 function cycleFormat() {
   const i = FORMATS.findIndex((f) => f[0] === curFormat());
   const nx = FORMATS[(i + 1) % FORMATS.length];
@@ -457,6 +467,7 @@ function showOptions() {
   if (audioTracks().length > 1) items.push({ label: "Langue audio", act: pickAudio });
   if (subTracks().length) items.push({ label: "Sous-titres", act: pickSubs });
   items.push({ label: "Style des sous-titres", act: showSubtitleStyle });
+  items.push({ label: "Luminosité de l'image : " + curBright()[1], act: pickBright });
   if (isEpisode()) items.push({ label: "Épisode suivant automatique : " + (autoNextOn() ? "Oui" : "Non"), act: () => { P.set("autonext", autoNextOn() ? "0" : "1"); if (!autoNextOn()) hideNext(); toast("Épisode suivant automatique : " + (autoNextOn() ? "Oui" : "Non")); } });
   items.push({ label: "Raccourcis clavier", act: showKeys });
   openDialog({ title: "Options de lecture", items, actions: [{ label: "Fermer" }] });
@@ -620,7 +631,7 @@ api.on("pl-meta", (m) => {
   renderButtons(); renderTime(); renderLoading(); refreshQuick();
   itemInfo();
   // Réglages de l'utilisateur appliqués à chaque vidéo.
-  api.send("props", { v: Object.assign({}, formatProps(curFormat()), subStyleProps()) });
+  api.send("props", { v: Object.assign({}, formatProps(curFormat()), subStyleProps(), { gamma: curBright()[2] }) });
   const vol = +P.get("volume", "100");
   if (isFinite(vol) && Math.abs(vol - (S.vol || 100)) > 0.5) api.send("set", { p: "volume", v: clamp(vol, 0, 100) });
   showUI();
