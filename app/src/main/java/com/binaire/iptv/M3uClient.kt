@@ -38,13 +38,15 @@ class M3uClient(raw: String) : XtreamClient(raw, "m3u", "m3u") {
         try {
             XtreamClient.http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) throw XtreamException(
-                    if (resp.code == 401 || resp.code == 403) "Lien M3U refusé par le serveur (${resp.code})"
-                    else "Le lien M3U ne répond pas (${resp.code})"
+                    if (resp.code == 401 || resp.code == 403) Txt.get(R.string.m3u_refused, resp.code)
+                    else Txt.get(R.string.m3u_no_answer, resp.code)
                 )
-                val reader = resp.body?.charStream()?.buffered() ?: throw XtreamException("Liste M3U vide")
+                val reader = resp.body?.charStream()?.buffered() ?: throw XtreamException(Txt.get(R.string.m3u_empty))
                 var name: String? = null
                 var logo: String? = null
                 var group: String? = null
+                val noName = Txt.get(R.string.item_no_name)
+                val noGroup = Txt.get(R.string.cat_none)
                 while (true) {
                     val line = reader.readLine()?.trim() ?: break
                     if (line.isEmpty()) continue
@@ -54,23 +56,23 @@ class M3uClient(raw: String) : XtreamClient(raw, "m3u", "m3u") {
                             ATTR.findAll(line).forEach { attrs[it.groupValues[1].lowercase()] = it.groupValues[2] }
                             val lastQuote = line.lastIndexOf('"')
                             val comma = line.indexOf(',', if (lastQuote >= 0) lastQuote else 0)
-                            name = (if (comma >= 0) line.substring(comma + 1).trim() else "").ifBlank { attrs["tvg-name"] ?: "Sans nom" }
+                            name = (if (comma >= 0) line.substring(comma + 1).trim() else "").ifBlank { attrs["tvg-name"] ?: noName }
                             logo = attrs["tvg-logo"]?.takeIf { it.isNotBlank() }
                             group = attrs["group-title"]?.takeIf { it.isNotBlank() }
                         }
                         line.startsWith("#EXTGRP:", true) -> group = group ?: line.substringAfter(':').trim().ifBlank { null }
                         line.startsWith("#") -> Unit
                         else -> {
-                            entries.add(Entry(name ?: line.substringAfterLast('/'), logo, group ?: "Sans catégorie", line))
+                            entries.add(Entry(name ?: line.substringAfterLast('/'), logo, group ?: noGroup, line))
                             name = null; logo = null; group = null
                         }
                     }
                 }
             }
         } catch (e: IOException) {
-            throw XtreamException("Impossible de télécharger la liste M3U. Vérifie le lien et ta connexion.")
+            throw XtreamException(Txt.get(R.string.m3u_download_failed))
         }
-        if (entries.isEmpty()) throw XtreamException("Ce lien ne contient aucune chaîne : ce n'est peut-être pas une liste M3U.")
+        if (entries.isEmpty()) throw XtreamException(Txt.get(R.string.m3u_no_channel))
         classify(entries)
         loaded = true
     }
@@ -149,14 +151,14 @@ class M3uClient(raw: String) : XtreamClient(raw, "m3u", "m3u") {
 
     override fun vodInfo(vodId: String): VodInfo {
         load()
-        val url = urls[vodId] ?: throw XtreamException("Film introuvable dans la liste")
+        val url = urls[vodId] ?: throw XtreamException(Txt.get(R.string.m3u_movie_not_found))
         val ext = url.substringBefore('?').substringAfterLast('.', "").takeIf { it.length in 2..5 }
         return VodInfo(null, null, null, null, null, null, icons[vodId], ext)
     }
 
     override fun seriesInfo(seriesId: String): SeriesInfo {
         load()
-        val eps = seriesEpisodes[seriesId] ?: throw XtreamException("Série introuvable dans la liste")
+        val eps = seriesEpisodes[seriesId] ?: throw XtreamException(Txt.get(R.string.m3u_series_not_found))
         val bySeason = eps.groupBy { it.season }
             .mapValues { (_, l) -> l.sortedBy { it.number.toIntOrNull() ?: Int.MAX_VALUE } }
         val item = items[Kind.SERIES]?.firstOrNull { it.id == seriesId }

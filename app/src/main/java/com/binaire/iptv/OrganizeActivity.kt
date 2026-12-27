@@ -37,7 +37,7 @@ class OrganizeActivity : BaseActivity() {
         kind = runCatching { Kind.valueOf(intent.getStringExtra(EXTRA_KIND) ?: "LIVE") }.getOrDefault(Kind.LIVE)
         setContentView(R.layout.activity_organize)
         applyBackground(findViewById(R.id.root))
-        setupHeader("ORGANISER")
+        setupHeader(getString(R.string.hdr_organize))
 
         kindAdapter = ChipAdapter(accent) { i ->
             if (i >= 0) {
@@ -50,7 +50,7 @@ class OrganizeActivity : BaseActivity() {
         rvKinds.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvKinds.adapter = kindAdapter
         rvKinds.itemAnimator = null
-        kindAdapter.submit(listOf("TV", getString(R.string.kind_movies), getString(R.string.kind_series)), kinds.indexOf(kind))
+        kindAdapter.submit(listOf(getString(R.string.kind_tv), getString(R.string.kind_movies), getString(R.string.kind_series)), kinds.indexOf(kind))
 
         rvCats = findViewById(R.id.rvCats)
         catAdapter = OrgAdapter()

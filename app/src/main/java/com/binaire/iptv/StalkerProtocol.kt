@@ -50,7 +50,7 @@ object StalkerProtocol {
     fun origin(portal: String): String {
         val u = URI(portal.trim())
         val scheme = (u.scheme ?: "http").lowercase()
-        val host = u.host ?: throw XtreamException("Adresse de portail invalide.")
+        val host = u.host ?: throw XtreamException(Txt.get(R.string.stk_bad_address))
         val port = if (u.port > 0) ":${u.port}" else ""
         return "$scheme://$host$port"
     }
@@ -82,7 +82,7 @@ object StalkerProtocol {
         val root = try {
             JSONObject(body)
         } catch (e: Exception) {
-            return Parsed(ResultKind.ERROR, null, "Réponse illisible")
+            return Parsed(ResultKind.ERROR, null, null) // réponse illisible : message générique traduit
         }
         if (!root.has("js")) {
             // Certaines erreurs arrivent à la racine.

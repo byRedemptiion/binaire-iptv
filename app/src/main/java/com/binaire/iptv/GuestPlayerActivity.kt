@@ -53,7 +53,7 @@ class GuestPlayerActivity : AppCompatActivity() {
 
     private lateinit var host: String
     private var port = 0
-    private var hostName = "TV principale"
+    private var hostName = ""
 
     @Volatile private var socket: Socket? = null
     @Volatile private var out: OutputStream? = null
@@ -77,7 +77,7 @@ class GuestPlayerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         host = intent.getStringExtra(EXTRA_HOST) ?: return finish()
         port = intent.getIntExtra(EXTRA_PORT, MultiTv.DEFAULT_PORT)
-        intent.getStringExtra(EXTRA_NAME)?.let { hostName = it }
+        hostName = intent.getStringExtra(EXTRA_NAME)?.takeIf { it.isNotBlank() } ?: getString(R.string.mtv_main_tv)
         setContentView(R.layout.activity_player)
         playerView = findViewById(R.id.playerView)
         overlay = findViewById(R.id.overlay)

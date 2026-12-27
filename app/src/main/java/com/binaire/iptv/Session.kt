@@ -63,12 +63,12 @@ object Session {
     }
 }
 
-/** Statut renvoyé par le fournisseur (souvent en anglais), traduit. */
-internal fun statusFr(raw: String): String = when (raw.trim().lowercase()) {
-    "", "active" -> "actif"
-    "expired" -> "expiré"
-    "disabled" -> "désactivé"
-    "banned" -> "suspendu"
-    "trial" -> "d'essai"
+/** Statut renvoyé par le fournisseur (souvent en anglais), traduit dans la langue de l'appli. */
+internal fun statusLabel(ctx: android.content.Context, raw: String): String = when (raw.trim().lowercase()) {
+    "", "active" -> ctx.getString(R.string.status_active)
+    "expired" -> ctx.getString(R.string.status_expired)
+    "disabled" -> ctx.getString(R.string.status_disabled)
+    "banned" -> ctx.getString(R.string.status_banned)
+    "trial" -> ctx.getString(R.string.status_trial)
     else -> raw
 }

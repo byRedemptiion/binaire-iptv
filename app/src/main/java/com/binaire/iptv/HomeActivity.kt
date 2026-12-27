@@ -9,9 +9,7 @@ import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /** Accueil : les 4 grandes tuiles TV / FILMS / SÉRIES / RÉGLAGES. */
 class HomeActivity : BaseActivity() {
@@ -64,10 +62,10 @@ class HomeActivity : BaseActivity() {
             acc == null -> ""
             acc.expDate != null && acc.expDate > 0 ->
                 getString(
-                    R.string.home_sub_expires, statusFr(acc.status),
-                    SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(Date(acc.expDate * 1000))
+                    R.string.home_sub_expires, statusLabel(this, acc.status),
+                    Txt.date(acc.expDate * 1000)
                 )
-            else -> getString(R.string.home_sub_status, statusFr(acc.status))
+            else -> getString(R.string.home_sub_status, statusLabel(this, acc.status))
         }
 
         findViewById<View>(R.id.tileTv).requestFocus()
@@ -103,7 +101,7 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun showPremiumInfo(st: Premium.Status) {
-        val fmt = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG)
+        val fmt = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Txt.locale())
         val title = when (st.kind) {
             "monthly" -> getString(R.string.premium_title_monthly)
             "yearly" -> getString(R.string.premium_title_yearly)
@@ -184,9 +182,9 @@ class HomeActivity : BaseActivity() {
 
     /** Les nombres changent quand on choisit des pays ou qu'on masque des catégories. */
     private fun refreshCounts() {
-        findViewById<View>(R.id.tileTv)?.findViewById<TextView>(R.id.tileSub)?.text = "${Session.items(Kind.LIVE).size} chaînes en direct"
-        findViewById<View>(R.id.tileFilms)?.findViewById<TextView>(R.id.tileSub)?.text = "${Session.items(Kind.MOVIE).size} films"
-        findViewById<View>(R.id.tileSeries)?.findViewById<TextView>(R.id.tileSub)?.text = "${Session.items(Kind.SERIES).size} séries"
+        findViewById<View>(R.id.tileTv)?.findViewById<TextView>(R.id.tileSub)?.text = getString(R.string.home_tv_sub, Session.items(Kind.LIVE).size)
+        findViewById<View>(R.id.tileFilms)?.findViewById<TextView>(R.id.tileSub)?.text = getString(R.string.home_films_sub, Session.items(Kind.MOVIE).size)
+        findViewById<View>(R.id.tileSeries)?.findViewById<TextView>(R.id.tileSub)?.text = getString(R.string.home_series_sub, Session.items(Kind.SERIES).size)
     }
 
     /**

@@ -88,7 +88,7 @@
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:padding="16dp"
-                    android:text="Choisis une chaîne pour l'aperçu" />
+                    android:text="@string/live_preview_hint" />
 
                 <TextView
                     android:id="@+id/liveBadge"
@@ -99,7 +99,7 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="8dp"
                     android:paddingBottom="3dp"
-                    android:text="EN DIRECT"
+                    android:text="@string/live_badge"
                     android:textColor="@color/text"
                     android:textSize="9sp"
                     android:textStyle="bold"
@@ -170,7 +170,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="OK  Plein écran     ·     Appui long  Favori     ·     ◀  Catégories" />
+        android:text="@string/live_keys_hint" />
 </LinearLayout>
 
     <include layout="@layout/suggest_box" />

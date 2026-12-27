@@ -67,7 +67,6 @@ abstract class BaseActivity : AppCompatActivity() {
         root.background = BTheme.background(this)
     }
 
-    /** En-tête commun (logo, titre de rubrique, heure) inclus via layout/header.xml. */
     // ---------- Recherche vocale (micro à côté du champ de recherche) ----------
     private var voiceTarget: android.widget.EditText? = null
     private val voiceLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
@@ -87,6 +86,7 @@ abstract class BaseActivity : AppCompatActivity() {
         mic.setOnClickListener { runCatching { voiceLauncher.launch(intent) } }
     }
 
+    /** En-tête commun (logo, titre de rubrique, heure) inclus via layout/header.xml. */
     protected fun setupHeader(title: String?, showBack: Boolean = true) {
         val back: TextView? = findViewById(R.id.headerBack)
         back?.let {
@@ -237,7 +237,7 @@ abstract class BaseActivity : AppCompatActivity() {
     private fun pinField(): android.widget.EditText = android.widget.EditText(this).apply {
         inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
         filters = arrayOf(android.text.InputFilter.LengthFilter(4))
-        hint = "4 chiffres"
+        hint = getString(R.string.pin_4_digits)
         gravity = android.view.Gravity.CENTER
         textSize = 22f
         letterSpacing = 0.4f
@@ -286,7 +286,7 @@ abstract class BaseActivity : AppCompatActivity() {
             d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val code = first.text.toString()
                 if (code.length != 4) {
-                    first.error = "4 chiffres"
+                    first.error = getString(R.string.pin_4_digits)
                     return@setOnClickListener
                 }
                 d.dismiss()
@@ -309,7 +309,7 @@ abstract class BaseActivity : AppCompatActivity() {
         if (!premiumGate(getString(R.string.gate_multitv))) return
         data class Found(val name: String, val host: String, val port: Int)
         val found = mutableListOf<Found>()
-        val adapter = android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, mutableListOf("Recherche des TV qui partagent…"))
+        val adapter = android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, mutableListOf(getString(R.string.mtv_searching)))
         var finder: MultiTvFinder? = null
         val open = { name: String, host: String, port: Int ->
             finder?.stop()
@@ -321,28 +321,28 @@ abstract class BaseActivity : AppCompatActivity() {
             )
         }
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Rejoindre une TV")
+            .setTitle(getString(R.string.mtv_join_title))
             .setAdapter(adapter) { _, w -> found.getOrNull(w)?.let { open(it.name, it.host, it.port) } }
-            .setPositiveButton("Saisir l'adresse") { _, _ ->
+            .setPositiveButton(getString(R.string.mtv_enter_address)) { _, _ ->
                 finder?.stop()
                 val input = android.widget.EditText(this).apply {
-                    hint = "ex. 192.168.1.20"
+                    hint = getString(R.string.mtv_address_hint)
                     inputType = android.text.InputType.TYPE_CLASS_TEXT
                 }
                 val pad = dp(22f)
                 val box = android.widget.FrameLayout(this).apply { setPadding(pad, dp(8f), pad, 0); addView(input) }
                 androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("Adresse de la TV qui partage")
-                    .setMessage("Elle s'affiche sur la TV qui partage quand tu actives Multi-TV.")
+                    .setTitle(getString(R.string.mtv_address_title))
+                    .setMessage(getString(R.string.mtv_address_msg))
                     .setView(box)
-                    .setPositiveButton("Rejoindre") { _, _ ->
+                    .setPositiveButton(getString(R.string.mtv_join)) { _, _ ->
                         val t = input.text.toString().trim()
-                        if (t.isNotEmpty()) open("TV principale", t.substringBefore(':'), t.substringAfter(':', "").toIntOrNull() ?: MultiTv.DEFAULT_PORT)
+                        if (t.isNotEmpty()) open(getString(R.string.mtv_main_tv), t.substringBefore(':'), t.substringAfter(':', "").toIntOrNull() ?: MultiTv.DEFAULT_PORT)
                     }
                     .setNegativeButton(getString(R.string.common_cancel), null)
                     .show()
             }
-            .setNegativeButton("Fermer") { _, _ -> finder?.stop() }
+            .setNegativeButton(getString(R.string.common_close)) { _, _ -> finder?.stop() }
             .setOnCancelListener { finder?.stop() }
             .show()
         finder = MultiTvFinder(this) { name, host, port ->
@@ -355,7 +355,7 @@ abstract class BaseActivity : AppCompatActivity() {
         window.decorView.postDelayed({
             if (dialog.isShowing && found.isEmpty()) {
                 adapter.clear()
-                adapter.add("Aucune TV trouvée. Lance « Multi-TV » sur l'autre TV, ou saisis son adresse.")
+                adapter.add(getString(R.string.mtv_none_found))
                 adapter.notifyDataSetChanged()
             }
         }, 8000)

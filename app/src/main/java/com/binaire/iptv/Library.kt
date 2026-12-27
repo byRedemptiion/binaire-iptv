@@ -18,7 +18,10 @@ object Library {
 
     const val UNKNOWN = "??"
 
-    data class CountryInfo(val code: String, val name: String, val categories: Int, val channels: Int)
+    data class CountryInfo(val code: String, val categories: Int, val channels: Int) {
+        /** Nom affiché, calculé à la demande pour suivre la langue choisie dans l'appli. */
+        val name: String get() = Library.countryName(code)
+    }
 
     /** Catégorie fusionnée, avec ce qu'il faut pour l'écran « Organiser ». */
     data class CatInfo(
@@ -78,7 +81,23 @@ object Library {
         "MOVIE", "MOVIES", "FILM", "FILMS", "KIDS", "NEWS", "SPORT", "LIVE", "EPL", "DAZN", "MAX", "PLUS", "CINE"
     )
 
-    fun countryName(code: String): String = countryNames[code] ?: code
+    /** Groupes qui ne sont pas un pays au sens strict : libellé traduit dans les ressources. */
+    private val specialCountries = mapOf(
+        "CA" to R.string.country_ca, "EN" to R.string.country_en, "EXYU" to R.string.country_exyu,
+        "AR" to R.string.country_ar, "AF" to R.string.country_af, "KU" to R.string.country_ku,
+        "LAT" to R.string.country_lat, "CARIB" to R.string.country_carib, UNKNOWN to R.string.country_unknown
+    )
+
+    /** Nom du pays dans la langue de l'appli (la liste française sert de référence). */
+    fun countryName(code: String): String {
+        specialCountries[code]?.let { return Txt.get(it) }
+        val loc = Txt.locale()
+        if (loc.language == "fr") return countryNames[code] ?: code
+        val iso = if (code == "UK") "GB" else code
+        if (iso.length != 2) return countryNames[code] ?: code
+        val n = runCatching { Locale.Builder().setRegion(iso).build().getDisplayCountry(loc) }.getOrDefault("")
+        return if (n.isBlank() || n.equals(iso, true)) countryNames[code] ?: code else n
+    }
 
     private val prefixRegex = Regex("""^[\s|\[({]*([A-Za-z]{2,5}(?:-[A-Za-z]{2})?)\s*([|:\])}\-–—»>#/•●▶★✦◉]+|\s)""")
 
@@ -137,44 +156,6 @@ object Library {
     data class Cleaned(val name: String, val quality: String?, val year: String?, val backup: Boolean)
 
     fun isAdult(raw: String) = adultRegex.containsMatchIn(raw)
-
-    /** Catégories qui font peur (horreur, épouvante, thriller…) : masquées sur les profils Enfant. */
-    private val scaryRegex = Regex("""(?i)(horr|épouvant|epouvant|terreur|terror|gore|slasher|zombie|paranormal|thriller|frisson|orrore|grusel|miedo|suspense|halloween|creepy|scary)""")
-
-    fun isScary(raw: String?) = raw != null && scaryRegex.containsMatchIn(raw)
-
-    private val ageNumber = Regex("""(\d{1,2})""")
-    private val matureRating = Regex("""(?i)^\s*(R|NC-?17|PG-?13|TV-?14|TV-?MA|X)\s*$""")
-
-    /** Profil Enfant : film ou série à bloquer (genre horreur/thriller, ou âge conseillé de 12 ans et plus). */
-    fun kidBlocked(genre: String?, age: String?): Boolean {
-        if (isScary(genre)) return true
-        val a = age?.trim().orEmpty()
-        if (a.isEmpty()) return false
-        if (matureRating.matches(a)) return true
-        val n = ageNumber.find(a)?.groupValues?.get(1)?.toIntOrNull() ?: return false
-        return n >= 12
-    }
-
-    /**
-     * Fausses chaînes « séparateurs » que certains fournisseurs mettent en tête de liste
-     * (ex. « ##### FRANCE ##### », « ===== FR =====», « ★★★ SPORT ★★★ ») : pas de vraie diffusion, on les masque.
-     */
-    private val separatorRegex = Regex("[#=*~_★☆•●▬━─═■◆♦]{3,}|-{4,}")
-    fun isSeparator(raw: String) = separatorRegex.containsMatchIn(raw)
-
-    /** Nom de chaîne qui n'est qu'un nom de pays (« FRANCE », « FR| FRANCE », « Belgique »…). */
-    // Calculés une seule fois (avant : recalculés pour CHAQUE chaîne, des millions d'opérations = ~40 s de « rangement »).
-    private val countryPrefix = Regex("^\\s*[A-Za-z]{2,3}\\s*[|:\\-]\\s*")
-    private val countryKeys: Set<String> by lazy {
-        (countryWords.keys.map { normKey(it) } + countryNames.values.map { normKey(it) }).filter { it.isNotEmpty() }.toHashSet()
-    }
-
-    fun isCountryLabel(raw: String): Boolean {
-        if (raw.length > 40) return false
-        val k = normKey(raw.replace(countryPrefix, ""))
-        return k.isNotEmpty() && k in countryKeys
-    }
 
     private fun superscriptQuality(s: String): String? {
         val m = superscript.find(s)?.value ?: return null
@@ -299,7 +280,12 @@ object Library {
     fun normKey(s: String): String =
         stripAccents(s).lowercase(Locale.ROOT).replace(nonKey, "")
 
-    val qualityChoices = listOf("auto" to "Automatique (la meilleure)", "4K" to "4K / UHD", "FHD" to "Full HD (1080p)", "HD" to "HD (720p)", "SD" to "SD (économie de données)")
+    /** Qualités proposées (clé enregistrée → libellé traduit). */
+    val qualityChoices: List<Pair<String, String>>
+        get() = listOf(
+            "auto" to Txt.get(R.string.q_auto), "4K" to "4K / UHD", "FHD" to "Full HD (1080p)",
+            "HD" to "HD (720p)", "SD" to Txt.get(R.string.q_sd)
+        )
 
     /** Score d'une version selon la qualité préférée : identique > juste en dessous > au-dessus. */
     private fun qualityScore(q: String?, backup: Boolean, preferred: String): Double {
@@ -360,7 +346,7 @@ object Library {
             }
         }
         Session.countries = catCount.keys
-            .map { CountryInfo(it, countryName(it), catCount[it] ?: 0, chanCount[it] ?: 0) }
+            .map { CountryInfo(it, catCount[it] ?: 0, chanCount[it] ?: 0) }
             .sortedWith(compareBy<CountryInfo> { it.code == UNKNOWN }.thenByDescending { it.categories + it.channels / 20 })
 
         val total = Kind.values().sumOf { Session.rawStreams[it]?.size ?: 0 }.coerceAtLeast(1)

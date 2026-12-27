@@ -116,7 +116,6 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = sp.getBoolean("large_buffer", false)
         set(v) = sp.edit().putBoolean("large_buffer", v).apply()
 
-    /** Format d'image : fit (ajusté), zoom (recadré), fill (étiré). */
     /** Sous-titres : dernier choix (activés + langue), réappliqué aux films/épisodes suivants. */
     var subsOn: Boolean
         get() = sp.getBoolean("subs_on", false)
@@ -139,6 +138,7 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = sp.getString("sub_edge", "outline") ?: "outline"
         set(v) = sp.edit().putString("sub_edge", v).apply()
 
+    /** Format d'image : fit (ajusté), zoom (recadré), fill (étiré), z115 / z133 (zooms). */
     var resizeMode: String
         get() = sp.getString("resize", "fit") ?: "fit"
         set(v) = sp.edit().putString("resize", v).apply()

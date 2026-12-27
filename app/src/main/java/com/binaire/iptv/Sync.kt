@@ -18,7 +18,7 @@ import java.security.MessageDigest
 object Sync {
 
     /** Clés propres à l'appareil, jamais envoyées (le profil « p1 » partage ce fichier). */
-    private val deviceKeys = setOf("server", "user", "pass", "last_server", "last_user")
+    private val deviceKeys = setOf("server", "user", "pass", "last_server", "last_user", "last_startup", "boost_always")
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

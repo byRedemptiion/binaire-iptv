@@ -1,4 +1,4 @@
-# Binaire IPTV — règles R8 (version Play Store).
+# Binaire IPTV — règles R8 (versions site et Play Store).
 
 # Les énumérations sont enregistrées par leur nom (ex. « MOVIE:123 » dans Ma liste) : garder les noms.
 -keepclassmembers,allowoptimization enum * {

@@ -107,7 +107,10 @@ data class WatchMeta(
     val ext: String? = null
 )
 
-class XtreamException(message: String) : Exception(message)
+/** Erreur d'abonnement (message traduit) ; [reason] permet d'agir sans dépendre du texte. */
+class XtreamException(message: String, val reason: Reason = Reason.OTHER) : Exception(message) {
+    enum class Reason { OTHER, AUTH_REFUSED, BLOCKED }
+}
 
 internal fun JSONObject.str(key: String): String? {
     if (isNull(key)) return null
@@ -193,7 +196,7 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
 
     private fun request(action: String?, extra: Map<String, String> = emptyMap()): String {
         val base = "$server/player_api.php".toHttpUrlOrNull()
-            ?: throw XtreamException("Adresse du serveur invalide")
+            ?: throw XtreamException(Txt.get(R.string.xt_bad_address))
         val url = base.newBuilder().apply {
             addQueryParameter("username", user)
             addQueryParameter("password", pass)
@@ -205,14 +208,14 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
                     throw XtreamException(
-                        if (resp.code == 401 || resp.code == 403) "Accès refusé par le serveur (${resp.code})"
-                        else "Erreur du serveur (${resp.code})"
+                        if (resp.code == 401 || resp.code == 403) Txt.get(R.string.xt_refused, resp.code)
+                        else Txt.get(R.string.xt_server_error, resp.code)
                     )
                 }
                 resp.body?.string().orEmpty()
             }
         } catch (e: IOException) {
-            throw XtreamException("Impossible de joindre le serveur. Vérifie l'adresse et ta connexion.")
+            throw XtreamException(Txt.get(R.string.xt_unreachable))
         }
     }
 
@@ -230,9 +233,10 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
 
     open fun login(): AccountInfo {
         val root = obj(request(null))
-            ?: throw XtreamException("Réponse inattendue : ce serveur n'est peut-être pas un serveur Xtream Codes")
-        val ui = root.optJSONObject("user_info") ?: throw XtreamException("Identifiants refusés")
-        if (ui.str("auth") != "1") throw XtreamException("Identifiants refusés")
+            ?: throw XtreamException(Txt.get(R.string.xt_not_xtream))
+        val ui = root.optJSONObject("user_info")
+            ?: throw XtreamException(Txt.get(R.string.xt_bad_credentials), XtreamException.Reason.AUTH_REFUSED)
+        if (ui.str("auth") != "1") throw XtreamException(Txt.get(R.string.xt_bad_credentials), XtreamException.Reason.AUTH_REFUSED)
         val formats = mutableListOf<String>()
         ui.optJSONArray("allowed_output_formats")?.let { arr ->
             for (i in 0 until arr.length()) formats.add(arr.optString(i))
@@ -253,10 +257,11 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
         }
         val arr = array(request(action))
         val out = ArrayList<Category>(arr.length())
+        val noName = Txt.get(R.string.item_no_name)
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             val id = o.str("category_id") ?: continue
-            out.add(Category(id, o.str("category_name") ?: "Sans nom"))
+            out.add(Category(id, o.str("category_name") ?: noName))
         }
         return out
     }
@@ -264,7 +269,7 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
     /** Lit la réponse au fil de l'eau (sans charger tout le texte en mémoire). */
     private fun <T> requestStream(action: String, block: (JsonReader) -> T): T {
         val base = "$server/player_api.php".toHttpUrlOrNull()
-            ?: throw XtreamException("Adresse du serveur invalide")
+            ?: throw XtreamException(Txt.get(R.string.xt_bad_address))
         val url = base.newBuilder()
             .addQueryParameter("username", user)
             .addQueryParameter("password", pass)
@@ -272,8 +277,8 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
             .build()
         return try {
             http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
-                if (!resp.isSuccessful) throw XtreamException("Erreur du serveur (${resp.code})")
-                val body = resp.body ?: throw XtreamException("Réponse vide du serveur")
+                if (!resp.isSuccessful) throw XtreamException(Txt.get(R.string.xt_server_error, resp.code))
+                val body = resp.body ?: throw XtreamException(Txt.get(R.string.xt_empty))
                 JsonReader(body.charStream()).use { r ->
                     r.isLenient = true
                     block(r)
@@ -282,9 +287,9 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
         } catch (e: XtreamException) {
             throw e
         } catch (e: IOException) {
-            throw XtreamException("Impossible de joindre le serveur. Vérifie l'adresse et ta connexion.")
+            throw XtreamException(Txt.get(R.string.xt_unreachable))
         } catch (e: IllegalStateException) {
-            throw XtreamException("Réponse inattendue du serveur")
+            throw XtreamException(Txt.get(R.string.xt_unexpected))
         }
     }
 
@@ -320,6 +325,8 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
             Kind.MOVIE -> "get_vod_streams"
             Kind.SERIES -> "get_series"
         }
+        // Nom par défaut si le fournisseur n'en donne pas.
+        val noName = Txt.get(when (kind) { Kind.LIVE -> R.string.item_channel; Kind.MOVIE -> R.string.item_movie; Kind.SERIES -> R.string.item_series })
         return requestStream(action) { r ->
             val out = ArrayList<Item>()
             if (r.peek() != JsonToken.BEGIN_ARRAY) {
@@ -332,17 +339,17 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
                 val o = readFlat(r, streamKeys)
                 val item = when (kind) {
                     Kind.LIVE -> Item(
-                        kind, o["stream_id"] ?: continue, o["name"] ?: "Chaîne",
+                        kind, o["stream_id"] ?: continue, o["name"] ?: noName,
                         o["stream_icon"], o["category_id"] ?: "", null, o["num"],
                         o["added"]?.toLongOrNull() ?: 0L, null
                     )
                     Kind.MOVIE -> Item(
-                        kind, o["stream_id"] ?: continue, o["name"] ?: "Film",
+                        kind, o["stream_id"] ?: continue, o["name"] ?: noName,
                         o["stream_icon"], o["category_id"] ?: "", o["container_extension"] ?: "mp4", null,
                         o["added"]?.toLongOrNull() ?: 0L, parseRating(o["rating"]), genre = o["genre"]
                     )
                     Kind.SERIES -> Item(
-                        kind, o["series_id"] ?: continue, o["name"] ?: "Série",
+                        kind, o["series_id"] ?: continue, o["name"] ?: noName,
                         o["cover"], o["category_id"] ?: "", null, null,
                         o["last_modified"]?.toLongOrNull() ?: 0L, parseRating(o["rating"]), genre = o["genre"]
                     )
@@ -357,7 +364,7 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
 
     open fun vodInfo(vodId: String): VodInfo {
         val root = obj(request("get_vod_info", mapOf("vod_id" to vodId)))
-            ?: throw XtreamException("Film introuvable sur le serveur")
+            ?: throw XtreamException(Txt.get(R.string.xt_movie_not_found))
         val info = root.optJSONObject("info") ?: JSONObject()
         val data = root.optJSONObject("movie_data")
         val date = info.str("releasedate") ?: info.str("release_date")
@@ -376,7 +383,7 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
 
     open fun seriesInfo(seriesId: String): SeriesInfo {
         val root = obj(request("get_series_info", mapOf("series_id" to seriesId)))
-            ?: throw XtreamException("Série introuvable sur le serveur")
+            ?: throw XtreamException(Txt.get(R.string.xt_series_not_found))
         val info = root.optJSONObject("info")
         val map = LinkedHashMap<String, MutableList<Episode>>()
 
@@ -389,7 +396,7 @@ open class XtreamClient(rawServer: String, val user: String, val pass: String) {
                     id = id,
                     season = season,
                     number = o.str("episode_num") ?: "",
-                    title = o.str("title") ?: "Épisode",
+                    title = o.str("title") ?: Txt.get(R.string.item_episode),
                     ext = o.str("container_extension") ?: "mp4",
                     image = einfo?.str("movie_image"),
                     durationSecs = parseDurationSecs(einfo)

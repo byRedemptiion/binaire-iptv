@@ -27,7 +27,12 @@ object Cloud {
     private const val FS = "https://firestore.googleapis.com/v1/projects/$PROJECT/databases/(default)/documents"
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
-    class CloudException(message: String, val code: Int = 0) : Exception(message)
+    /**
+     * Erreur du compte Binaire. [message] est traduit pour l'affichage ; [reason] garde la cause
+     * (« WRONG_LOGIN », « TOO_MANY », « WEAK_PASSWORD », « EMAIL_EXISTS », « INVALID_EMAIL »…)
+     * pour réagir sans dépendre de la langue du texte.
+     */
+    class CloudException(message: String, val code: Int = 0, val reason: String? = null) : Exception(message)
 
     // ------------------------------------------------------------------
     // État local (commun à l'appareil)
@@ -73,12 +78,12 @@ object Cloud {
                 val text = r.body?.string().orEmpty()
                 if (!r.isSuccessful) {
                     val msg = runCatching { JSONObject(text).optJSONObject("error")?.optString("message") }.getOrNull().orEmpty()
-                    throw CloudException(msg.ifBlank { "Erreur ${r.code}" }, r.code)
+                    throw CloudException(msg.ifBlank { Txt.get(R.string.cloud_error_code, r.code) }, r.code)
                 }
                 return if (text.isBlank()) JSONObject() else JSONObject(text)
             }
         } catch (e: IOException) {
-            throw CloudException("Pas de connexion au serveur Binaire")
+            throw CloudException(Txt.get(R.string.cloud_offline))
         }
     }
 
@@ -143,19 +148,16 @@ object Cloud {
                 JSONObject().put("email", email.trim()).put("password", password).put("returnSecureToken", true)
             )
             val idToken = o.getString("idToken")
-            if (!emailVerified(idToken)) throw CloudException(
-                "Valide d'abord ton adresse e-mail : clique sur le lien reçu par mail (regarde aussi dans les spams), puis réessaie.", 403
-            )
+            if (!emailVerified(idToken)) throw CloudException(Txt.get(R.string.cloud_verify_email), 403, "EMAIL_NOT_VERIFIED")
             return o.getString("localId") to idToken
         } catch (e: CloudException) {
             if (e.code == 403) throw e
-            throw CloudException(
-                when {
-                    e.message?.contains("INVALID") == true || e.message?.contains("NOT_FOUND") == true -> "E-mail ou mot de passe incorrect"
-                    e.message?.contains("TOO_MANY") == true -> "Trop d'essais, réessaie dans quelques minutes"
-                    else -> e.message ?: "Connexion impossible"
-                }, e.code
-            )
+            val m = e.message.orEmpty()
+            throw when {
+                m.contains("INVALID") || m.contains("NOT_FOUND") -> CloudException(Txt.get(R.string.cloud_wrong_login), e.code, "WRONG_LOGIN")
+                m.contains("TOO_MANY") -> CloudException(Txt.get(R.string.acc_err_too_many), e.code, "TOO_MANY")
+                else -> CloudException(e.message ?: Txt.get(R.string.login_failed), e.code, e.reason)
+            }
         }
     }
 
@@ -262,12 +264,12 @@ object Cloud {
                 if (e.code != 409) throw e // code déjà pris : on en tire un autre
             }
         }
-        throw CloudException("Impossible de créer un code d'activation")
+        throw CloudException(Txt.get(R.string.cloud_activation_failed))
     }
 
     /** Renvoie (uid du compte, e-mail) quand le téléphone a validé, sinon null. */
     fun checkActivation(ctx: Context, code: String): Pair<String, String?>? {
-        val d = getDoc(token(ctx), "activations/$code") ?: throw CloudException("Demande expirée", 404)
+        val d = getDoc(token(ctx), "activations/$code") ?: throw CloudException(Txt.get(R.string.cloud_request_expired), 404)
         val owner = d["owner"] as? String ?: return null
         return owner to (d["email"] as? String)
     }
@@ -280,7 +282,7 @@ object Cloud {
     fun finishActivation(ctx: Context, code: String, owner: String, email: String?) {
         val token = token(ctx)
         if (getDoc(token, "users/$owner/devices/${deviceUid(ctx)}") == null) {
-            throw CloudException("L'autorisation n'est pas encore enregistrée, réessaie")
+            throw CloudException(Txt.get(R.string.cloud_not_yet))
         }
         runCatching { deleteDoc(token, "activations/$code") }
         setOwner(ctx, owner, email)
@@ -339,19 +341,20 @@ object Cloud {
 
     /** Change le pseudo du compte (visible dans l'admin, partagé par tous les appareils). */
     fun setAccountPseudo(ctx: Context, pseudo: String) {
-        val owner = ownerUid(ctx) ?: error("Appareil non relié à un compte")
+        val owner = ownerUid(ctx) ?: throw CloudException(Txt.get(R.string.cloud_not_linked), 0)
         setDoc(token(ctx), "users/$owner", mapOf("name" to pseudo.trim().take(30)))
     }
 
     /** Change le mot de passe du compte (l'actuel est vérifié d'abord). */
     fun changePassword(ctx: Context, current: String, newPass: String) {
-        val email = ownerEmail(ctx) ?: throw CloudException("Appareil non relié à un compte", 0)
+        val email = ownerEmail(ctx) ?: throw CloudException(Txt.get(R.string.cloud_not_linked), 0)
         val (_, idToken) = signInEmail(email, current)
         try {
             postJson("https://identitytoolkit.googleapis.com/v1/accounts:update?key=$API_KEY",
                 JSONObject().put("idToken", idToken).put("password", newPass).put("returnSecureToken", false))
         } catch (e: CloudException) {
-            throw CloudException(if (e.message?.contains("WEAK_PASSWORD") == true) "Mot de passe trop faible (6 caractères minimum)" else (e.message ?: "Échec"), e.code)
+            throw if (e.message?.contains("WEAK_PASSWORD") == true) CloudException(Txt.get(R.string.cloud_weak_password), e.code, "WEAK_PASSWORD")
+            else CloudException(e.message ?: Txt.get(R.string.cloud_failed), e.code, e.reason)
         }
     }
 
@@ -360,17 +363,17 @@ object Cloud {
      * le changement n'a lieu qu'après le clic (l'ancienne reste valable jusque-là).
      */
     fun requestEmailChange(ctx: Context, current: String, newEmail: String) {
-        val email = ownerEmail(ctx) ?: throw CloudException("Appareil non relié à un compte", 0)
+        val email = ownerEmail(ctx) ?: throw CloudException(Txt.get(R.string.cloud_not_linked), 0)
         val (_, idToken) = signInEmail(email, current)
         try {
             postJson("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=$API_KEY",
                 JSONObject().put("requestType", "VERIFY_AND_CHANGE_EMAIL").put("idToken", idToken).put("newEmail", newEmail.trim()))
         } catch (e: CloudException) {
-            throw CloudException(when {
-                e.message?.contains("EMAIL_EXISTS") == true -> "Cette adresse est déjà utilisée par un autre compte"
-                e.message?.contains("INVALID_EMAIL") == true -> "Adresse e-mail invalide"
-                else -> e.message ?: "Échec"
-            }, e.code)
+            throw when {
+                e.message?.contains("EMAIL_EXISTS") == true -> CloudException(Txt.get(R.string.acc_err_email_used), e.code, "EMAIL_EXISTS")
+                e.message?.contains("INVALID_EMAIL") == true -> CloudException(Txt.get(R.string.acc_bad_email), e.code, "INVALID_EMAIL")
+                else -> CloudException(e.message ?: Txt.get(R.string.cloud_failed), e.code, e.reason)
+            }
         }
     }
 
@@ -379,7 +382,7 @@ object Cloud {
      * puis l'identifiant de connexion lui-même. Le mot de passe est vérifié d'abord.
      */
     fun deleteAccount(ctx: Context, password: String) {
-        val email = ownerEmail(ctx) ?: throw CloudException("Appareil non relié à un compte", 0)
+        val email = ownerEmail(ctx) ?: throw CloudException(Txt.get(R.string.cloud_not_linked), 0)
         val (uid, idToken) = signInEmail(email, password)
         for (col in listOf("subs", "profiles", "devices", "live")) {
             val docs = runCatching { listDocs(idToken, "users/$uid/$col") }.getOrDefault(emptyList())

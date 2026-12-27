@@ -39,7 +39,7 @@ object PlaybackLock {
 
     fun holder(ctx: Context): Holder? {
         val m = Cloud.getDoc(Cloud.token(ctx), path(ctx)) ?: return null
-        return Holder((m["device"] as? String).orEmpty(), (m["name"] as? String) ?: "Un autre appareil", (m["at"] as? Long) ?: 0L)
+        return Holder((m["device"] as? String).orEmpty(), (m["name"] as? String) ?: Txt.get(R.string.player_other_device), (m["at"] as? Long) ?: 0L)
     }
 }
 

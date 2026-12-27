@@ -35,7 +35,7 @@ class CountriesActivity : BaseActivity() {
         first = intent.getBooleanExtra(EXTRA_FIRST, false)
         setContentView(R.layout.activity_countries)
         applyBackground(findViewById(R.id.root))
-        setupHeader(if (first) null else "PAYS", showBack = !first)
+        setupHeader(if (first) null else getString(R.string.hdr_countries), showBack = !first)
 
         val countries = Session.countries
         val totalCats = countries.sumOf { it.categories }

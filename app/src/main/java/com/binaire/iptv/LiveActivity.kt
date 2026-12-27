@@ -77,7 +77,7 @@ class LiveActivity : BaseActivity() {
         if (redirectIfNotReady()) return
         setContentView(R.layout.activity_live)
         applyBackground(findViewById(R.id.root))
-        setupHeader("TV")
+        setupHeader(getString(R.string.home_tv))
         findViewById<TextView>(R.id.headerGuide)?.let { g ->
             g.background = BTheme.selector(this, 18f, BTheme.PANEL, accent, BTheme.WHITE, null, 2f)
             g.visibility = View.VISIBLE
@@ -202,15 +202,20 @@ class LiveActivity : BaseActivity() {
         showChannels()
     }
 
-    private fun showChannels() {
+    /** Chaînes de la catégorie affichée, dans l'ordre du fournisseur. */
+    private fun categoryList(): List<Item> {
         val all = Session.items(Kind.LIVE)
-        val q = search.text.toString().trim()
-        val list = when {
-            q.isNotEmpty() -> all.filter { it.name.contains(q, ignoreCase = true) }
-            currentCat == FAV -> all.filter(::isFav)
-            currentCat == ALL -> all
+        return when (currentCat) {
+            FAV -> all.filter(::isFav)
+            ALL -> all
             else -> all.filter { it.inCat(currentCat) }
-        }.let { if (q.isEmpty()) ordered(it) else it }
+        }
+    }
+
+    private fun showChannels() {
+        val q = search.text.toString().trim()
+        val list = if (q.isNotEmpty()) Session.items(Kind.LIVE).filter { it.name.contains(q, ignoreCase = true) }
+        else ordered(categoryList())
         channelAdapter.submit(list)
         rvChannels.scrollToPosition(0)
         if (list.isEmpty()) {
@@ -262,12 +267,12 @@ class LiveActivity : BaseActivity() {
             epgNext.text = ""
             return
         }
-        epgTime.text = "EN CE MOMENT · ${EpgCache.time(now.start)} – ${EpgCache.time(now.end)}"
+        epgTime.text = getString(R.string.live_now, EpgCache.time(now.start), EpgCache.time(now.end))
         epgTitle.text = now.title
         epgDesc.text = now.description
         epgBar.visibility = View.VISIBLE
         epgBar.progress = (EpgCache.progress(now) * 1000).toInt()
-        epgNext.text = epg.getOrNull(1)?.let { "Ensuite · ${EpgCache.time(it.start)}  ${it.title}" }.orEmpty()
+        epgNext.text = epg.getOrNull(1)?.let { getString(R.string.epg_then) + " · ${EpgCache.time(it.start)}  ${it.title}" }.orEmpty()
     }
 
     // ---------- Aperçu ----------
@@ -351,6 +356,18 @@ class LiveActivity : BaseActivity() {
         return list.withIndex().sortedWith(compareBy({ rank[it.value.id] ?: Int.MAX_VALUE }, { it.index })).map { it.value }
     }
 
+    /**
+     * Enregistre seulement le début de la liste qui diffère de l'ordre du fournisseur : la suite est déjà
+     * dans cet ordre. Une catégorie de milliers de chaînes ne gonfle donc plus le profil (synchronisé).
+     */
+    private fun saveOrder(items: List<Item>) {
+        val base = categoryList()
+        val ids = items.map { it.id }
+        var last = -1
+        for (i in ids.indices) if (base.getOrNull(i)?.id != ids[i]) last = i
+        prefs.setChannelOrder(currentCat, ids.take(last + 1))
+    }
+
     /** Appui long : Favori / Modifier l'ordre. */
     private fun channelMenu(item: Item) {
         if (channelAdapter.movingId != null) return
@@ -392,7 +409,7 @@ class LiveActivity : BaseActivity() {
                 if (from >= 0 && to != from) {
                     val l = channelAdapter.items.toMutableList(); val x = l.removeAt(from); l.add(to, x)
                     channelAdapter.submit(l)
-                    prefs.setChannelOrder(currentCat, l.map { it.id }); Sync.pushLater(this)
+                    saveOrder(l); Sync.pushLater(this)
                     rvChannels.scrollToPosition(to)
                     toast(getString(R.string.live_move_done))
                 }
@@ -413,7 +430,7 @@ class LiveActivity : BaseActivity() {
     private fun endMove() {
         val id = channelAdapter.movingId ?: return
         channelAdapter.movingId = null
-        prefs.setChannelOrder(currentCat, channelAdapter.items.map { it.id })
+        saveOrder(channelAdapter.items)
         Sync.pushLater(this)
         channelAdapter.notifyItemChanged(channelAdapter.indexOf(id))
         toast(getString(R.string.live_move_done))

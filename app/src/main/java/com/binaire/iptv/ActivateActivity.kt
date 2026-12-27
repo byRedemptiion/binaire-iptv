@@ -42,7 +42,7 @@ class ActivateActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_activate)
         applyBackground(findViewById(R.id.root))
-        setupHeader("COMPTE BINAIRE", showBack = prefs.hasLogin())
+        setupHeader(getString(R.string.hdr_account), showBack = prefs.hasLogin())
 
         qr = findViewById(R.id.qr)
         qrLoading = findViewById(R.id.qrLoading)
@@ -66,10 +66,10 @@ class ActivateActivity : BaseActivity() {
         // sinon « Découvrir l'appli » (mode découverte sans abonnement, pour voir les menus).
         btnLater.visibility = View.VISIBLE
         if (prefs.hasLogin()) {
-            btnLater.text = "Plus tard"
+            btnLater.text = getString(R.string.common_later)
             btnLater.setOnClickListener { finish() }
         } else {
-            btnLater.text = "Découvrir l'appli sans abonnement"
+            btnLater.text = getString(R.string.activate_discover)
             btnLater.setOnClickListener { enterDemo() }
         }
         btnEmail.requestFocus()
@@ -198,7 +198,7 @@ class ActivateActivity : BaseActivity() {
                         throw ex
                     } catch (ex: Exception) {
                         linking = false
-                        status.text = ex.message ?: "Connexion impossible"
+                        status.text = ex.message ?: getString(R.string.login_failed)
                         startPolling()
                     }
                 }
@@ -218,7 +218,7 @@ class ActivateActivity : BaseActivity() {
                             if (ok) getString(R.string.activate_email_sent_msg, e)
                             else getString(R.string.activate_email_failed_msg)
                         )
-                        .setPositiveButton("OK") { _, _ -> if (ok) emailDialog() }
+                        .setPositiveButton(android.R.string.ok) { _, _ -> if (ok) emailDialog() }
                         .show()
                 }
             }

@@ -41,7 +41,7 @@ class MovieDetailActivity : BaseActivity() {
         item = found
         setContentView(R.layout.activity_detail)
         applyBackground(findViewById(R.id.root))
-        setupHeader("FILMS")
+        setupHeader(getString(R.string.home_films))
 
         val backdrop: ImageView = findViewById(R.id.backdrop)
         val title: TextView = findViewById(R.id.title)
@@ -106,7 +106,7 @@ class MovieDetailActivity : BaseActivity() {
             btnPlay.text = getString(R.string.detail_play)
             btnRestart.visibility = View.GONE
         }
-        btnList.text = if (watch.inMyList(Kind.MOVIE, item.id)) getString(R.string.detail_in_list) else "+ Ma liste"
+        btnList.text = if (watch.inMyList(Kind.MOVIE, item.id)) getString(R.string.detail_in_list) else getString(R.string.detail_add_list)
     }
 
     private fun play(fromStart: Boolean) {

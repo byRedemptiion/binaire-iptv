@@ -97,21 +97,21 @@
                     style="@style/Btn"
                     android:drawableStart="@drawable/ic_play"
                     android:drawablePadding="8dp"
-                    android:text="Lecture"
+                    android:text="@string/detail_play"
                     android:textStyle="bold" />
 
                 <Button
                     android:id="@+id/btnRestart"
                     style="@style/Btn"
                     android:layout_marginStart="10dp"
-                    android:text="Depuis le début"
+                    android:text="@string/detail_restart"
                     android:visibility="gone" />
 
                 <Button
                     android:id="@+id/btnList"
                     style="@style/Btn"
                     android:layout_marginStart="10dp"
-                    android:text="+ Ma liste" />
+                    android:text="@string/detail_add_list" />
             </LinearLayout>
 
             <ProgressBar

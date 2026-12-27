@@ -31,7 +31,7 @@
                 android:id="@+id/qr"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:contentDescription="QR code d'activation"
+                android:contentDescription="@string/activate_qr_desc"
                 android:scaleType="fitCenter" />
 
             <ProgressBar
@@ -63,7 +63,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:lineSpacingMultiplier="1.35"
-                android:text="1.  Ouvre l'appareil photo et vise le QR code\n2.  Connecte-toi ou crée ton compte Binaire\n3.  Autorise ce téléviseur : ton abonnement arrive tout seul"
+                android:text="@string/activate_steps"
                 android:textColor="#C9D1DD"
                 android:textSize="14sp" />
 

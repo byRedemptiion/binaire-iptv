@@ -123,7 +123,7 @@ class PlayerActivity : AppCompatActivity() {
             }
             if (refused && guard.mayBeBusy && System.currentTimeMillis() - guard.claimedAt < 45_000 && takeoverRetries < 12) {
                 takeoverRetries++
-                showMessage("Un instant…", getString(R.string.player_takeover, takeoverRetries))
+                showMessage(getString(R.string.acc_working), getString(R.string.player_takeover, takeoverRetries))
                 handler.postDelayed({ if (player != null) play(index, attempt, keepClaim = true) }, 3500)
                 return
             }
@@ -219,33 +219,6 @@ class PlayerActivity : AppCompatActivity() {
     private fun hideNextCard() {
         if (!::nextCard.isInitialized) return
         nextCard.visibility = View.GONE
-    }
-
-    /** Fin d'épisode : « Épisode suivant dans 10 s » avec Lire maintenant / Annuler (comme Netflix). */
-    private var countdownDialog: AlertDialog? = null
-    private fun nextCountdown() {
-        val next = playlist.getOrNull(index + 1) ?: return finish()
-        var left = 5
-        val d = AlertDialog.Builder(this)
-            .setTitle(getString(R.string.player_next_in, left))
-            .setMessage(next.title)
-            .setPositiveButton(getString(R.string.player_play_now)) { _, _ -> countdownDialog = null; play(index + 1, 0) }
-            .setNegativeButton(getString(R.string.player_cancel_next)) { _, _ -> countdownDialog = null; finish() }
-            .setCancelable(false)
-            .create()
-        countdownDialog = d
-        d.show()
-        d.getButton(AlertDialog.BUTTON_POSITIVE)?.requestFocus()
-        val tick = object : Runnable {
-            override fun run() {
-                if (countdownDialog !== d || !d.isShowing) return
-                left--
-                if (left <= 0) { countdownDialog = null; d.dismiss(); play(index + 1, 0); return }
-                d.setTitle(getString(R.string.player_next_in, left))
-                handler.postDelayed(this, 1000)
-            }
-        }
-        handler.postDelayed(tick, 1000)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -673,7 +646,7 @@ class PlayerActivity : AppCompatActivity() {
             val epg = EpgCache.get(c, liveId)
             val now = epg.firstOrNull() ?: return@launch
             if (current != item) return@launch
-            val next = epg.getOrNull(1)?.let { "\nEnsuite ${EpgCache.time(it.start)}  ${it.title}" }.orEmpty()
+            val next = epg.getOrNull(1)?.let { "\n" + getString(R.string.epg_then) + " ${EpgCache.time(it.start)}  ${it.title}" }.orEmpty()
             overlaySub.text = "${EpgCache.time(now.start)}–${EpgCache.time(now.end)}  ${now.title}$next"
             overlaySub.visibility = View.VISIBLE
         }
@@ -743,7 +716,9 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun languageName(code: String?): String? {
         if (code.isNullOrBlank() || code == "und") return null
-        return Locale(code).getDisplayLanguage(Locale.FRANCE).replaceFirstChar { it.titlecase(Locale.FRANCE) }.ifBlank { code }
+        // Nom de la langue dans la langue de l'appli (« Anglais », « English », « Englisch »…).
+        val ui = androidx.core.os.ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.getDefault()
+        return Locale.forLanguageTag(code).getDisplayLanguage(ui).replaceFirstChar { it.titlecase(ui) }.ifBlank { code }
     }
 
     private fun trackChoices(type: Int): List<TrackChoice> {
@@ -773,7 +748,7 @@ class PlayerActivity : AppCompatActivity() {
         val audio = trackChoices(C.TRACK_TYPE_AUDIO)
         val subs = trackChoices(C.TRACK_TYPE_TEXT)
         val entries = mutableListOf<Pair<String, () -> Unit>>()
-        val current = BTheme.imageFormatName(prefs.resizeMode)
+        val current = BTheme.imageFormatName(this, prefs.resizeMode)
         entries.add(getString(R.string.player_image_format_toast, current) to { pickResize() })
         if (audio.size > 1) entries.add(getString(R.string.player_audio) to { pickTrack(getString(R.string.player_audio), audio, null) })
         if (subs.isNotEmpty()) entries.add(getString(R.string.player_subtitles) to {
@@ -875,7 +850,7 @@ class PlayerActivity : AppCompatActivity() {
                 androidx.media3.common.MimeTypes.AUDIO_OPUS -> "Opus"
                 else -> null
             }
-            val ch = when (f.channelCount) { 1 -> "Mono"; 2 -> "Stéréo"; 6 -> "5.1"; 8 -> "7.1"; androidx.media3.common.Format.NO_VALUE -> null; else -> "${f.channelCount} canaux" }
+            val ch = when (f.channelCount) { 1 -> "Mono"; 2 -> getString(R.string.player_ch_stereo); 6 -> "5.1"; 8 -> "7.1"; androidx.media3.common.Format.NO_VALUE -> null; else -> getString(R.string.player_ch_n, f.channelCount) }
             return listOfNotNull(codec, ch).joinToString(" · ")
         }
         val labels = audio.mapIndexed { i, o ->
@@ -894,19 +869,6 @@ class PlayerActivity : AppCompatActivity() {
             }
             .setNegativeButton(getString(R.string.common_close), null)
             .show()
-    }
-
-    private fun cycleAudio() {
-        val p = player ?: return
-        val audio = opts(C.TRACK_TYPE_AUDIO)
-        if (audio.size < 2) return
-        val next = (audio.indexOfFirst { it.selected } + 1).mod(audio.size)
-        val o = audio[next]
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
-            .setOverrideForType(TrackSelectionOverride(o.group, o.index)).build()
-        toast(getString(R.string.quick_audio_toast, longLang(o.format, next + 1)))
-        playerView.showController()
     }
 
     /** Bouton ST : menu avec « Désactivés » + toutes les pistes de sous-titres, la piste en cours cochée. */
@@ -945,27 +907,6 @@ class PlayerActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun cycleSubs() {
-        val p = player ?: return
-        val subs = opts(C.TRACK_TYPE_TEXT)
-        if (subs.isEmpty()) return
-        val cur = subs.indexOfFirst { it.selected }
-        val next = cur + 1 // -1 (aucun) -> 0 -> ... -> dernier -> aucun
-        val b = p.trackSelectionParameters.buildUpon()
-        if (next >= subs.size) {
-            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-            prefs.subsOn = false
-            toast(getString(R.string.quick_subs_toast, getString(R.string.player_disabled)))
-        } else {
-            val o = subs[next]
-            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(o.group, o.index))
-            rememberSubs(o.format)
-            toast(getString(R.string.quick_subs_toast, longLang(o.format, next + 1)))
-        }
-        p.trackSelectionParameters = b.build()
-        playerView.showController()
-    }
-
     private fun cycleFormat() {
         val modes = BTheme.imageFormats
         val next = (modes.indexOfFirst { it.first == prefs.resizeMode } + 1).mod(modes.size)
@@ -981,7 +922,7 @@ class PlayerActivity : AppCompatActivity() {
         val idx = resizeModes.indexOfFirst { it.first == prefs.resizeMode }.coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.set_image_format))
-            .setSingleChoiceItems(resizeModes.map { it.second }.toTypedArray(), idx) { d, w ->
+            .setSingleChoiceItems(resizeModes.map { getString(it.second) }.toTypedArray(), idx) { d, w ->
                 prefs.resizeMode = resizeModes[w].first
                 applyResizeMode()
                 refreshQuick()
@@ -1124,7 +1065,7 @@ class PlayerActivity : AppCompatActivity() {
             1 -> getString(R.string.player_multitv_1)
             else -> getString(R.string.player_multitv_n, n)
         }
-        multiTvBadge.text = "Multi-TV · $who · adresse ${MultiTv.localIp() ?: "?"}"
+        multiTvBadge.text = getString(R.string.player_multitv_badge, who, MultiTv.localIp() ?: "?")
         multiTvBadge.visibility = View.VISIBLE
         btnMultiTv.text = if (n > 0) "Multi-TV · $n" else getString(R.string.player_multitv_active)
     }
@@ -1136,21 +1077,13 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
         AlertDialog.Builder(this)
-            .setTitle("Multi-TV actif")
-            .setMessage(
-                "Sur l'autre TV : accueil → bouton Multi-TV (en haut).\n" +
-                    "Adresse si elle n'apparaît pas : ${MultiTv.localIp() ?: "?"}\n\n" +
-                    "${MultiTvHost.guestCount} autre(s) TV connectée(s). Pause et avance sont partagées."
-            )
-            .setPositiveButton("Continuer", null)
-            .setNegativeButton("Arrêter le partage") { _, _ -> stopSharing(true) }
+            .setTitle(getString(R.string.player_multitv_on_title))
+            .setMessage(getString(R.string.player_multitv_on_msg, MultiTv.localIp() ?: "?", MultiTvHost.guestCount))
+            .setPositiveButton(getString(R.string.common_continue), null)
+            .setNegativeButton(getString(R.string.player_multitv_stop)) { _, _ -> stopSharing(true) }
             .show()
     }
 
-    /**
-     * Langues par défaut : VF si elle existe (sous-titres coupés) ;
-     * film sans piste française (VOSTFR) : sous-titres français activés.
-     */
     /** Mémorise le choix de sous-titres (langue) pour les lectures suivantes. */
     private fun rememberSubs(f: androidx.media3.common.Format) {
         prefs.subsOn = true
@@ -1159,6 +1092,10 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun langKey(f: androidx.media3.common.Format) = (f.language ?: f.label ?: "").lowercase()
 
+    /**
+     * Langues par défaut : VF si elle existe (sous-titres coupés) ;
+     * film sans piste française (VOSTFR) : sous-titres français activés.
+     */
     private fun applyLanguageDefaults(tracks: androidx.media3.common.Tracks) {
         val p = player ?: return
         fun isFrench(f: androidx.media3.common.Format): Boolean {
@@ -1234,7 +1171,7 @@ class PlayerActivity : AppCompatActivity() {
         updateBadge()
         if (resume && p != null && current != null) {
             play(index, 0, if (current?.isLive == true) 0L else pos)
-            showMessage(getString(R.string.header_multitv), "Partage arrêté.")
+            showMessage(getString(R.string.header_multitv), getString(R.string.player_multitv_stopped))
         }
     }
 

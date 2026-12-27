@@ -46,7 +46,7 @@ class SeriesDetailActivity : BaseActivity() {
         item = found
         setContentView(R.layout.activity_detail)
         applyBackground(findViewById(R.id.root))
-        setupHeader("SÉRIES")
+        setupHeader(getString(R.string.home_series))
 
         val backdrop: ImageView = findViewById(R.id.backdrop)
         val title: TextView = findViewById(R.id.title)
@@ -172,7 +172,7 @@ class SeriesDetailActivity : BaseActivity() {
         val target = nextTarget() ?: return
         val ep = i.episodes[target.first]?.getOrNull(target.second) ?: return
         val last = watch.lastEpisodeOf(item.id)
-        val label = "S${target.first} · É${ep.number.ifEmpty { (target.second + 1).toString() }}"
+        val label = getString(R.string.ep_short, target.first, ep.number.ifEmpty { (target.second + 1).toString() })
         btnPlay.text = when {
             last == null -> getString(R.string.series_play, label)
             last.meta.episodeId == ep.id -> getString(R.string.series_resume, label)
@@ -182,7 +182,7 @@ class SeriesDetailActivity : BaseActivity() {
     }
 
     private fun updateListButton() {
-        btnList.text = if (watch.inMyList(Kind.SERIES, item.id)) getString(R.string.detail_in_list) else "+ Ma liste"
+        btnList.text = if (watch.inMyList(Kind.SERIES, item.id)) getString(R.string.detail_in_list) else getString(R.string.detail_add_list)
     }
 
     private fun showSeason(s: String) {
@@ -196,12 +196,12 @@ class SeriesDetailActivity : BaseActivity() {
             Card(
                 key = e.id,
                 item = null,
-                title = "É${e.number.ifEmpty { (idx + 1).toString() }} · ${e.title}",
+                title = getString(R.string.ep_only, e.number.ifEmpty { (idx + 1).toString() }) + " · ${e.title}",
                 image = e.image ?: i.cover ?: item.icon,
-                sub = if (isCurrent && last != null && last.progress < 0.95f) getString(R.string.series_remaining_min, last.remainingMin) else minutes,
+                sub = if (isCurrent && last.progress < 0.95f) getString(R.string.series_remaining_min, last.remainingMin) else minutes,
                 progress = when {
                     watch.isWatched(e.id) -> 1f
-                    isCurrent && last != null -> last.progress
+                    isCurrent -> last.progress
                     else -> -1f
                 },
                 watched = watch.isWatched(e.id),
@@ -216,7 +216,7 @@ class SeriesDetailActivity : BaseActivity() {
         if (index !in eps.indices) return
         Session.playlist = eps.map { e ->
             PlayItem(
-                title = "${item.name} — S$s · É${e.number}  ${e.title}",
+                title = "${item.name} — " + getString(R.string.ep_short, s, e.number) + "  ${e.title}",
                 url = client.episodeUrl(e.id, e.ext),
                 isLive = false,
                 watch = WatchMeta(

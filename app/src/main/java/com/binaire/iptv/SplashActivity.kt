@@ -96,7 +96,7 @@ class SplashActivity : BaseActivity() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: XtreamException) {
-                if (e.message?.contains("Identifiants refusés") == true) {
+                if (e.reason == XtreamException.Reason.AUTH_REFUSED) {
                     openLogin(getString(R.string.splash_bad_credentials))
                     return@launch
                 }
@@ -135,7 +135,7 @@ class SplashActivity : BaseActivity() {
                 progress.progress = 10 + 20 * done.incrementAndGet()
                 status.text = loadingText()
             }
-            if (c is XtreamClient) Kind.values().map { k -> async { loadKind(k) } }.forEach { it.await() }
+            if (c !is StalkerClient) Kind.values().map { k -> async { loadKind(k) } }.forEach { it.await() }
             else for (kind in Kind.values()) loadKind(kind)
             t.mark("listes")
             // Abonnement changé depuis le compte (rare) : on recharge avec le bon.

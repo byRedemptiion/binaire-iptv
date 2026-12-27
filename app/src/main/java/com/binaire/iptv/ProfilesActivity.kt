@@ -45,7 +45,7 @@ class ProfilesActivity : BaseActivity() {
         }
         setContentView(R.layout.activity_profiles)
         applyBackground(findViewById(R.id.root))
-        setupHeader(if (manage) "PROFILS" else null, showBack = !start)
+        setupHeader(if (manage) getString(R.string.hdr_profiles) else null, showBack = !start)
         findViewById<TextView>(R.id.title).text = if (manage) getString(R.string.profiles_manage_title) else getString(R.string.profiles_who)
         findViewById<TextView>(R.id.hint).text =
             if (manage) getString(R.string.profiles_hint_manage_short)
@@ -122,7 +122,7 @@ class ProfilesActivity : BaseActivity() {
         // Gratuit : seul le profil principal est utilisable (les autres restent enregistrés).
         if (p.id != Profiles.all(this).first().id && !premiumGate(getString(R.string.gate_profiles), getString(R.string.gate_profiles_free))) return
         val go = { switchTo(p) }
-        if (p.pin != null && !(p.id == Profiles.currentId(this) && !start)) askPin("Code de « ${p.name} »", p.pin, go) else go()
+        if (p.pin != null && !(p.id == Profiles.currentId(this) && !start)) askPin(getString(R.string.profiles_code_of, p.name), p.pin, go) else go()
     }
 
     private fun switchTo(p: Profiles.Profile) {
@@ -162,7 +162,7 @@ class ProfilesActivity : BaseActivity() {
         val open = { actions(p) }
         val parental = Profiles.parentalPin(this)
         when {
-            p.pin != null -> askPin("Code de « ${p.name} »", p.pin, open)
+            p.pin != null -> askPin(getString(R.string.profiles_code_of, p.name), p.pin, open)
             p.kid && parental != null -> askPin(getString(R.string.profiles_parental_code), parental, open)
             Profiles.current(this).kid && parental != null -> askPin(getString(R.string.profiles_parental_code), parental, open)
             else -> open()
@@ -192,7 +192,7 @@ class ProfilesActivity : BaseActivity() {
             }
         })
         items.add((if (p.pin == null) getString(R.string.profiles_add_code) else getString(R.string.profiles_remove_code)) to {
-            if (p.pin == null) newPin("Code de « ${p.name} »") { pin ->
+            if (p.pin == null) newPin(getString(R.string.profiles_code_of, p.name)) { pin ->
                 Profiles.update(this, p.copy(pin = pin)); render(); toast(getString(R.string.profiles_code_saved))
             } else {
                 Profiles.update(this, p.copy(pin = null)); render(); toast(getString(R.string.profiles_code_removed))
@@ -237,14 +237,14 @@ class ProfilesActivity : BaseActivity() {
             textSize = 15f
         }
         fun paintColor() {
-            colorBtn.text = getString(R.string.profiles_color, BTheme.accents[chosen].first)
+            colorBtn.text = getString(R.string.profiles_color, BTheme.accentLabel(this, chosen))
             colorBtn.setTextColor(BTheme.accents[chosen].second)
         }
         paintColor()
         colorBtn.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle(getString(R.string.profiles_color_title))
-                .setSingleChoiceItems(BTheme.accents.map { it.first }.toTypedArray(), chosen) { d, w ->
+                .setSingleChoiceItems(BTheme.accents.map { getString(it.first) }.toTypedArray(), chosen) { d, w ->
                     chosen = w; paintColor(); d.dismiss()
                 }
                 .show()

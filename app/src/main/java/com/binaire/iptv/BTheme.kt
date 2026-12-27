@@ -19,22 +19,24 @@ object BTheme {
     const val BG_NOIR = "noir"
     const val BG_IMAGE = "image"
 
+    /** Fonds proposés : clé enregistrée → nom traduit. */
     val backgrounds = listOf(
-        BG_BINAIRE to "Thème Binaire",
-        BG_AURORE to "Aurore (suit ta couleur)",
-        BG_NOIR to "Noir profond",
-        BG_IMAGE to "Image floutée"
+        BG_BINAIRE to R.string.bg_binaire,
+        BG_AURORE to R.string.bg_aurore,
+        BG_NOIR to R.string.bg_noir,
+        BG_IMAGE to R.string.bg_image
     )
 
+    /** Couleurs principales : nom traduit → couleur (l'ordre est enregistré, ne pas le changer). */
     val accents = listOf(
-        "Rouge Binaire" to 0xFFE5203A.toInt(),
-        "Bleu" to 0xFF3B7BF6.toInt(),
-        "Vert" to 0xFF16A34A.toInt(),
-        "Orange" to 0xFFEA7A0C.toInt(),
-        "Violet" to 0xFF8B5CF6.toInt(),
-        "Rose" to 0xFFDB2777.toInt(),
-        "Turquoise" to 0xFF0E9F9A.toInt(),
-        "Or" to 0xFFC9A227.toInt()
+        R.string.accent_red to 0xFFE5203A.toInt(),
+        R.string.accent_blue to 0xFF3B7BF6.toInt(),
+        R.string.accent_green to 0xFF16A34A.toInt(),
+        R.string.accent_orange to 0xFFEA7A0C.toInt(),
+        R.string.accent_purple to 0xFF8B5CF6.toInt(),
+        R.string.accent_pink to 0xFFDB2777.toInt(),
+        R.string.accent_teal to 0xFF0E9F9A.toInt(),
+        R.string.accent_gold to 0xFFC9A227.toInt()
     )
 
     const val PANEL = 0xB812141C.toInt()
@@ -43,9 +45,10 @@ object BTheme {
     const val WHITE18 = 0x2EFFFFFF
 
     fun accent(ctx: Context): Int = accents.getOrElse(Prefs(ctx).accentIndex) { accents[0] }.second
-    fun accentName(ctx: Context): String = accents.getOrElse(Prefs(ctx).accentIndex) { accents[0] }.first
+    fun accentName(ctx: Context): String = accentLabel(ctx, Prefs(ctx).accentIndex)
+    fun accentLabel(ctx: Context, index: Int): String = ctx.getString(accents.getOrElse(index) { accents[0] }.first)
     fun backgroundName(ctx: Context): String =
-        backgrounds.firstOrNull { it.first == Prefs(ctx).background }?.second ?: backgrounds[0].second
+        ctx.getString(backgrounds.firstOrNull { it.first == Prefs(ctx).background }?.second ?: backgrounds[0].second)
 
     /** Change quand l'apparence change : les écrans ouverts se redessinent. */
     fun stamp(ctx: Context): String {
@@ -169,16 +172,17 @@ object BTheme {
     /** Couleur principale adoucie (fond des boutons sélectionnés du lecteur). */
     fun soft(color: Int): Int = (color and 0x00FFFFFF) or (0x99 shl 24)
 
-    /** Formats d'image proposés (clé enregistrée → libellé). */
+    /** Formats d'image proposés (clé enregistrée → libellé traduit). */
     val imageFormats = listOf(
-        "fit" to "Ajusté (image entière)",
-        "zoom" to "Plein écran (recadré)",
-        "fill" to "Étiré",
-        "z115" to "Zoom léger (+15 %)",
-        "z133" to "Zoom cinéma (enlève les bandes noires)"
+        "fit" to R.string.fmt_fit_long,
+        "zoom" to R.string.fmt_zoom_long,
+        "fill" to R.string.fmt_fill_long,
+        "z115" to R.string.fmt_z115_long,
+        "z133" to R.string.fmt_z133_long
     )
 
-    fun imageFormatName(key: String): String = imageFormats.firstOrNull { it.first == key }?.second ?: imageFormats[0].second
+    fun imageFormatName(ctx: Context, key: String): String =
+        ctx.getString(imageFormats.firstOrNull { it.first == key }?.second ?: imageFormats[0].second)
 
     /**
      * Applique le format : les 3 premiers jouent sur le cadre de la vidéo, les zooms agrandissent

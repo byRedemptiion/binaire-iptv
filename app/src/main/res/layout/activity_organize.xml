@@ -33,7 +33,7 @@
             android:id="@+id/btnReset"
             style="@style/Btn"
             android:layout_height="34dp"
-            android:text="Tout réinitialiser" />
+            android:text="@string/org_reset_all" />
     </LinearLayout>
 
     <TextView
@@ -42,7 +42,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="OK sur une catégorie pour la masquer, la renommer ou la déplacer." />
+        android:text="@string/org_hint" />
 
     <com.binaire.iptv.FocusRecyclerView
         android:id="@+id/rvCats"

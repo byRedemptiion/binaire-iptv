@@ -60,7 +60,7 @@ class VodActivity : BaseActivity() {
         kind = if (intent.getStringExtra(EXTRA_KIND) == Kind.SERIES.name) Kind.SERIES else Kind.MOVIE
         setContentView(R.layout.activity_vod)
         applyBackground(findViewById(R.id.root))
-        setupHeader(if (kind == Kind.MOVIE) "FILMS" else "SÉRIES")
+        setupHeader(getString(if (kind == Kind.MOVIE) R.string.home_films else R.string.home_series))
 
         heroBg = findViewById(R.id.heroBg)
         heroTag = findViewById(R.id.heroTag)
@@ -139,7 +139,7 @@ class VodActivity : BaseActivity() {
     private var catNames: List<String> = emptyList()
     private fun chipLabels() = listOf(getString(R.string.vod_home),
         getString(R.string.vod_mosaic) + if (prefs.mosaic) "  ✓" else "",
-        "Ma liste", "🆕 " + getString(R.string.vod_recent)) + catNames
+        getString(R.string.vod_my_list), "🆕 " + getString(R.string.vod_recent)) + catNames
 
     private fun currentChip(): String = chipIds.getOrElse(chipAdapter.selected) { "__home" }
 
@@ -226,7 +226,7 @@ class VodActivity : BaseActivity() {
             val resumes = watch.episodeResumes()
             if (resumes.isNotEmpty()) rows.add(Row(getString(R.string.vod_episodes_follow), resumes.mapNotNull { r ->
                 val item = byId[r.meta.contentId] ?: return@mapNotNull null
-                val label = "S${r.meta.season ?: "?"} · É${r.meta.episode ?: "?"}"
+                val label = getString(R.string.ep_short, r.meta.season ?: "?", r.meta.episode ?: "?")
                 Card(
                     key = "resume:" + r.meta.key, item = item, title = item.name, image = item.icon,
                     sub = if (r.progress >= 0.95f) getString(R.string.vod_seen_next, label) else getString(R.string.vod_label_remaining, label, formatMinutes(r.remainingMin)),
@@ -236,7 +236,7 @@ class VodActivity : BaseActivity() {
         }
 
         val myList = watch.myListIds(kind)
-        if (myList.isNotEmpty()) rows.add(Row("Ma liste", all.filter { it.id in myList }.take(MAX_ROW).map(::cardFor)))
+        if (myList.isNotEmpty()) rows.add(Row(getString(R.string.vod_my_list), all.filter { it.id in myList }.take(MAX_ROW).map(::cardFor)))
 
         val recent = all.filter { it.added > 0 }.sortedByDescending { it.added }.take(MAX_ROW)
         if (recent.isNotEmpty()) rows.add(Row(getString(R.string.vod_recent), recent.map(::cardFor)))
@@ -343,7 +343,7 @@ class VodActivity : BaseActivity() {
 
 internal fun formatRating(r: Double): String {
     val v = if (r > 10) r / 10 else r
-    return String.format(Locale.FRANCE, "%.1f", v)
+    return String.format(Txt.locale(), "%.1f", v)
 }
 
 internal fun firstGenres(g: String): String =

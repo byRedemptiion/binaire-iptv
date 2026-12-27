@@ -50,7 +50,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
 
     /** Une requête HTTP brute vers le point d'entrée courant. */
     private fun raw(params: String): StalkerProtocol.Parsed {
-        val base = api ?: throw XtreamException("Portail non connecté")
+        val base = api ?: throw XtreamException(Txt.get(R.string.stk_not_connected))
         val b = Request.Builder().url(StalkerProtocol.buildUrl(base, params))
             .header("User-Agent", STB_UA)
             .header("Cookie", cookie())
@@ -60,14 +60,14 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
         val resp = try {
             http.newCall(b.build()).execute()
         } catch (e: IOException) {
-            throw XtreamException("Portail injoignable. Vérifie l'adresse et ta connexion.")
+            throw XtreamException(Txt.get(R.string.stk_unreachable))
         }
         resp.use {
             // 401/403 : on laisse parse() voir le corps au cas où, mais on retient l'indice d'auth.
             if (it.code == 403 || it.code == 401) return StalkerProtocol.Parsed(
                 StalkerProtocol.ResultKind.TOKEN_EXPIRED, null, "HTTP ${it.code}"
             )
-            if (!it.isSuccessful) throw XtreamException("Portail : réponse inattendue (${it.code}).")
+            if (!it.isSuccessful) throw XtreamException(Txt.get(R.string.stk_unexpected_code, it.code))
             return StalkerProtocol.parse(it.body?.string().orEmpty())
         }
     }
@@ -82,7 +82,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
         return when (r.kind) {
             StalkerProtocol.ResultKind.OK, StalkerProtocol.ResultKind.EMPTY -> r.js
             StalkerProtocol.ResultKind.TOKEN_EXPIRED -> {
-                if (!allowReauth) throw XtreamException("Session du portail expirée.")
+                if (!allowReauth) throw XtreamException(Txt.get(R.string.stk_session_expired))
                 sessionReady = false
                 token = null
                 ensureSession()
@@ -91,13 +91,13 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
                 else throw XtreamException(humanError(r2))
             }
             StalkerProtocol.ResultKind.BLOCKED ->
-                throw XtreamException("Portail : cet appareil (MAC) est bloqué ou l'abonnement a expiré.")
+                throw XtreamException(Txt.get(R.string.stk_blocked), XtreamException.Reason.BLOCKED)
             StalkerProtocol.ResultKind.ERROR -> throw XtreamException(humanError(r))
         }
     }
 
     private fun humanError(r: StalkerProtocol.Parsed) =
-        "Portail : " + (r.message?.takeIf { it.isNotBlank() } ?: "réponse inattendue") + "."
+        r.message?.takeIf { it.isNotBlank() }?.let { Txt.get(R.string.stk_error, it.trimEnd('.')) } ?: Txt.get(R.string.stk_unexpected)
 
     /** Point d'entrée + jeton. On essaie les emplacements habituels ; on ne fabrique aucune signature. */
     private fun ensureSession() {
@@ -108,26 +108,26 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
             try {
                 val hs = raw("type=stb&action=handshake&token=")
                 if (hs.kind == StalkerProtocol.ResultKind.BLOCKED)
-                    throw XtreamException("Portail : appareil bloqué ou abonnement expiré.")
+                    throw XtreamException(Txt.get(R.string.stk_blocked), XtreamException.Reason.BLOCKED)
                 val t = StalkerProtocol.token(hs.js)
-                if (t == null) { lastError = "pas de jeton"; token = null; continue }
+                if (t == null) { lastError = Txt.get(R.string.stk_no_token); token = null; continue }
                 token = t
                 // get_profile : exigé par certains portails. On n'envoie PAS de signature ni d'ID matériel inventés.
                 val prof = raw("type=stb&action=get_profile&hd=1&num_banks=2&stb_type=MAG250&client_type=STB&not_valid_token=0")
                 when (prof.kind) {
                     StalkerProtocol.ResultKind.BLOCKED ->
-                        throw XtreamException("Portail : appareil bloqué ou abonnement expiré.")
-                    StalkerProtocol.ResultKind.TOKEN_EXPIRED -> { token = null; lastError = "profil refusé"; continue }
+                        throw XtreamException(Txt.get(R.string.stk_blocked), XtreamException.Reason.BLOCKED)
+                    StalkerProtocol.ResultKind.TOKEN_EXPIRED -> { token = null; lastError = Txt.get(R.string.stk_profile_refused); continue }
                     else -> { sessionReady = true; return }
                 }
             } catch (e: XtreamException) {
                 lastError = e.message
                 token = null
                 // Un « bloqué » est définitif : inutile d'essayer les autres points d'entrée.
-                if (e.message?.contains("bloqué") == true) throw e
+                if (e.reason == XtreamException.Reason.BLOCKED) throw e
             }
         }
-        throw XtreamException(lastError ?: "Impossible de se connecter au portail.")
+        throw XtreamException(lastError ?: Txt.get(R.string.stk_connect_failed))
     }
 
     // ---------- API Binaire ----------
@@ -149,7 +149,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
             val o = arr.optJSONObject(i) ?: continue
             val id = o.optString("id")
             if (id.isBlank() || id == "*" || id == "0" || !seen.add(id)) continue
-            out.add(Category(id, o.optString("title").ifBlank { o.optString("name", "Catégorie") }))
+            out.add(Category(id, o.optString("title").ifBlank { o.optString("name").ifBlank { Txt.get(R.string.cat_default) } }))
         }
         return out
     }
@@ -167,7 +167,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
                 out.add(
                     Item(
                         kind = kind, id = id,
-                        name = o.optString("name").ifBlank { o.optString("o_name", "Sans nom") },
+                        name = o.optString("name").ifBlank { o.optString("o_name").ifBlank { Txt.get(R.string.item_no_name) } },
                         icon = StalkerProtocol.absUrl(portal, o.str("logo") ?: o.str("screenshot_uri")),
                         categoryId = cat.id,
                         ext = if (kind == Kind.MOVIE) "mp4" else null,
@@ -193,7 +193,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
                 out.add(
                     Item(
                         kind = Kind.SERIES, id = id,
-                        name = o.optString("name", "Série"),
+                        name = o.optString("name").ifBlank { Txt.get(R.string.item_series) },
                         icon = StalkerProtocol.absUrl(portal, o.str("screenshot_uri") ?: o.str("logo")),
                         categoryId = cat.id, ext = null, num = null,
                         added = o.optLong("added", 0L),
@@ -243,7 +243,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
             val season = o.str("season_number") ?: o.optJSONObject("series")?.optString("season") ?: "1"
             val epNum = o.str("episode_number") ?: o.str("number") ?: (episodes[season]?.size ?: 0).plus(1).toString()
             episodes.getOrPut(season) { mutableListOf() }.add(
-                Episode(id, season, epNum, o.optString("name", "Épisode $epNum"), "mp4",
+                Episode(id, season, epNum, o.optString("name").ifBlank { Txt.get(R.string.item_episode_n, epNum) }, "mp4",
                     StalkerProtocol.absUrl(portal, o.str("screenshot_uri")), 0)
             )
         }
@@ -267,7 +267,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
                 val epId = "$seriesId:s$season:e$epNum"
                 if (cmd != null) cmds[idKey(Kind.SERIES, epId)] = "$cmd|series=$epNum"
                 episodes.getOrPut(season) { mutableListOf() }.add(
-                    Episode(epId, season, epNum, "Épisode $epNum", "mp4", null, 0)
+                    Episode(epId, season, epNum, Txt.get(R.string.item_episode_n, epNum), "mp4", null, 0)
                 )
             }
         }
@@ -286,7 +286,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
     private fun idKey(kind: Kind, id: String) = "${kind.name}:$id"
 
     private fun resolve(kind: Kind, id: String): String {
-        val stored = cmds[idKey(kind, id)] ?: throw XtreamException("Élément introuvable dans le portail")
+        val stored = cmds[idKey(kind, id)] ?: throw XtreamException(Txt.get(R.string.stk_item_not_found))
         // Variante plate : "cmd|series=<n>" → on passe le numéro d'épisode à create_link.
         val cmd = stored.substringBefore("|series=")
         val seriesParam = if ("|series=" in stored) "&series=${stored.substringAfter("|series=")}" else ""
@@ -296,7 +296,7 @@ class StalkerClient(rawServer: String, macInput: String) : XtreamClient(rawServe
         val resolved = js?.optString("cmd").orEmpty()
         return StalkerProtocol.normalizePlayUrl(resolved)
             ?: StalkerProtocol.normalizePlayUrl(cmd) // certains portails renvoient déjà une URL dans le cmd d'origine
-            ?: throw XtreamException("Le portail n'a pas renvoyé de lien de lecture valide.")
+            ?: throw XtreamException(Txt.get(R.string.stk_no_link))
     }
 
     override fun liveUrl(id: String, ext: String) = resolve(Kind.LIVE, id)

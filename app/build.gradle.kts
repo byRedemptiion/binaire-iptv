@@ -20,6 +20,9 @@ android {
         versionCode = appVersionCode
         versionName = appVersion
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+        // Langues de l'appli : on ne garde que celles-ci dans les bibliothèques (AppCompat,
+        // media3… en apportent plus de 80, inutiles et visibles nulle part).
+        resourceConfigurations += listOf("fr", "en", "de", "es", "it")
     }
 
     buildFeatures {
@@ -32,7 +35,13 @@ android {
     //            intégrée ni permission d'installer des APK, interdites sur le Play Store.
     flavorDimensions += "dist"
     productFlavors {
-        create("direct") { dimension = "dist" }
+        create("direct") {
+            dimension = "dist"
+            // Décodeur FFmpeg : uniquement pour les processeurs ARM (téléphones, box, TV, Fire TV).
+            // Les bibliothèques x86 (émulateurs, rares PC sous Android) pesaient 5 Mo de plus.
+            // Le Play Store découpe déjà le fichier par processeur : rien à faire côté play.
+            ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+        }
         create("play") {
             dimension = "dist"
             buildConfigField("String", "UPDATE_REPO", "\"\"")
@@ -55,12 +64,11 @@ android {
 
     buildTypes {
         release {
-            // Optimisation R8 (code compressé, optimisé, obscurci), demandée par Google Play.
-            // Activée seulement quand le build la demande (-Pbinaire.minify) : la CI l'utilise pour
-            // le fichier Play Store, la version du site reste comme avant tant que R8 n'est pas validé.
-            val minify = providers.gradleProperty("binaire.minify").isPresent
-            isMinifyEnabled = minify
-            isShrinkResources = minify
+            // Optimisation R8 (code compressé, optimisé, obscurci) et retrait des ressources
+            // inutilisées, pour les deux versions : validée sur le Play Store, elle divise par deux
+            // le code de la version du site. -Pbinaire.minify (ancienne option de la CI) n'est plus utile.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Clé fixe (obligatoire pour les mises à jour) quand elle est fournie, sinon clé de debug.
             signingConfig = if (keystoreFile != null) signingConfigs.getByName("release")

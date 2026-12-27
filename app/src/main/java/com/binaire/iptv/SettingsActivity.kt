@@ -23,9 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.imageLoader
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /** RÉGLAGES : Apparence, Lecture, Abonnement, Mises à jour, À propos. */
 class SettingsActivity : BaseActivity() {
@@ -170,7 +168,7 @@ class SettingsActivity : BaseActivity() {
                     switchOn = Profiles.askOnStart(this)) {
                     Profiles.setAskOnStart(this, !Profiles.askOnStart(this)); refreshRows()
                 },
-                SettingRow("Code parental", getString(R.string.set_parental_sub),
+                SettingRow(getString(R.string.profiles_parental_code), getString(R.string.set_parental_sub),
                     if (Profiles.parentalPin(this) != null) getString(R.string.set_defined) else getString(R.string.set_none)) { parentalCode() },
                 SettingRow(getString(R.string.set_notify_episodes), getString(R.string.set_notify_episodes_sub),
                     switchOn = SeriesNotifier.enabled(this)) {
@@ -218,7 +216,7 @@ class SettingsActivity : BaseActivity() {
             ) { pickQuality() },
             SettingRow(
                 getString(R.string.set_image_format), getString(R.string.set_image_format_sub),
-                BTheme.imageFormatName(prefs.resizeMode)
+                BTheme.imageFormatName(this, prefs.resizeMode)
             ) {
                 val keys = BTheme.imageFormats.map { it.first }
                 prefs.resizeMode = keys[(keys.indexOf(prefs.resizeMode) + 1) % keys.size]
@@ -247,14 +245,14 @@ class SettingsActivity : BaseActivity() {
         )
         "Abonnement" -> {
             val acc = Session.account
-            val exp = acc?.expDate?.takeIf { it > 0 }?.let { SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(Date(it * 1000)) }
+            val exp = acc?.expDate?.takeIf { it > 0 }?.let { Txt.date(it * 1000) }
             listOf(
                 when {
                     XtreamClient.isM3u(prefs.server) -> SettingRow(getString(R.string.set_type), getString(R.string.set_type_m3u), "Lien M3U · " + (Uri.parse(prefs.server.orEmpty().removePrefix(XtreamClient.M3U_PREFIX)).host ?: ""))
                     StalkerClient.isStalker(prefs.server) -> SettingRow(getString(R.string.set_type), getString(R.string.set_type_stalker), "Portail · " + (Uri.parse(prefs.server.orEmpty().removePrefix(StalkerClient.STALKER_PREFIX)).host ?: ""))
                     else -> SettingRow(getString(R.string.set_server), getString(R.string.set_server_sub), Uri.parse(prefs.server.orEmpty()).host ?: prefs.server.orEmpty())
                 },
-                SettingRow(getString(R.string.set_status), getString(R.string.set_status_sub), acc?.status?.let { statusFr(it).replaceFirstChar(Char::uppercase) } ?: "—"),
+                SettingRow(getString(R.string.set_status), getString(R.string.set_status_sub), acc?.status?.let { statusLabel(this, it).replaceFirstChar(Char::uppercase) } ?: "—"),
                 SettingRow(getString(R.string.set_expiry), getString(R.string.set_expiry_sub), exp ?: getString(R.string.set_no_date)),
                 SettingRow(getString(R.string.set_max_conn), getString(R.string.set_max_conn_sub), acc?.maxConnections ?: "—"),
                 SettingRow(getString(R.string.set_refresh), getString(R.string.set_refresh_sub), getString(R.string.set_now)) {
@@ -297,7 +295,7 @@ class SettingsActivity : BaseActivity() {
                 startActivity(Intent(this, ActivateActivity::class.java))
             }
         )
-        val fmt = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG)
+        val fmt = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Txt.locale())
         val detail = when {
             st.kind == "trial" && st.until != null -> getString(R.string.premium_until, fmt.format(Date(st.until)))
             (st.kind == "monthly" || st.kind == "yearly") && st.until != null -> getString(R.string.premium_renews, fmt.format(Date(st.until)))
@@ -470,13 +468,14 @@ class SettingsActivity : BaseActivity() {
 
     /** Message d'erreur traduit selon la cause. */
     private fun accountError(e: Throwable?): String {
-        val m = e?.message.orEmpty()
+        // Cause transmise par le compte (indépendante de la langue), sinon code brut du serveur.
+        val m = (e as? Cloud.CloudException)?.reason ?: e?.message.orEmpty()
         return getString(when {
-            m.contains("incorrect", true) || m.contains("INVALID_LOGIN", true) || m.contains("INVALID_PASSWORD", true) -> R.string.acc_err_wrong_pass
-            m.contains("Trop d'essais") || m.contains("TOO_MANY", true) -> R.string.acc_err_too_many
-            m.contains("déjà utilisée") || m.contains("EMAIL_EXISTS", true) -> R.string.acc_err_email_used
-            m.contains("invalide", true) || m.contains("INVALID_EMAIL", true) -> R.string.acc_bad_email
-            m.contains("trop faible") || m.contains("WEAK_PASSWORD", true) -> R.string.acc_pass_short
+            m == "WRONG_LOGIN" || m.contains("INVALID_LOGIN", true) || m.contains("INVALID_PASSWORD", true) -> R.string.acc_err_wrong_pass
+            m.contains("TOO_MANY", true) -> R.string.acc_err_too_many
+            m.contains("EMAIL_EXISTS", true) -> R.string.acc_err_email_used
+            m.contains("INVALID_EMAIL", true) -> R.string.acc_bad_email
+            m.contains("WEAK_PASSWORD", true) -> R.string.acc_pass_short
             else -> R.string.acc_err_generic
         })
     }
@@ -639,7 +638,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun pickAccent() {
         val labels = BTheme.accents.map { (name, color) ->
-            SpannableString("●   $name").apply { setSpan(ForegroundColorSpan(color), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            SpannableString("●   ${getString(name)}").apply { setSpan(ForegroundColorSpan(color), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         }.toTypedArray<CharSequence>()
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.set_accent))
@@ -654,7 +653,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun pickBackground() {
         val ids = BTheme.backgrounds.map { it.first }
-        val labels = BTheme.backgrounds.map { it.second }.toTypedArray<CharSequence>()
+        val labels = BTheme.backgrounds.map { getString(it.second) }.toTypedArray<CharSequence>()
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.set_background))
             .setSingleChoiceItems(labels, ids.indexOf(prefs.background).coerceAtLeast(0)) { d, which ->

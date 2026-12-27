@@ -48,7 +48,7 @@ object StoreBilling {
                 } else if (r.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
                     main.post { done?.invoke(false, null) }
                 } else {
-                    main.post { done?.invoke(false, r.debugMessage.ifBlank { "Erreur Google Play (${r.responseCode})" }) }
+                    main.post { done?.invoke(false, r.debugMessage.ifBlank { Txt.get(R.string.billing_play_error, r.responseCode) }) }
                 }
             }
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
@@ -99,7 +99,7 @@ object StoreBilling {
         val uid = Cloud.ownerUid(activity) ?: return done(false, activity.getString(R.string.premium_need_account))
         val pd = offer.details ?: return done(false, null)
         ready(activity) { c ->
-            if (c == null) return@ready done(false, "Google Play indisponible")
+            if (c == null) return@ready done(false, activity.getString(R.string.billing_play_unavailable))
             pendingDone = done
             val params = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(listOf(
@@ -126,7 +126,7 @@ object StoreBilling {
                     val req = Request.Builder().url(VERIFY_URL)
                         .post(body.toString().toRequestBody("application/json".toMediaType())).build()
                     XtreamClient.http.newCall(req).execute().use { res ->
-                        if (!res.isSuccessful) error("Vérification refusée (${res.code})")
+                        if (!res.isSuccessful) error(Txt.get(R.string.billing_verify_refused, res.code))
                     }
                     ok = true
                     if (!p.isAcknowledged) client?.acknowledgePurchase(

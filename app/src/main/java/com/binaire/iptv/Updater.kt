@@ -84,14 +84,14 @@ object Updater {
                     lastError = e
                 }
             }
-            throw lastError ?: IllegalStateException("Téléchargement impossible")
+            throw lastError ?: IllegalStateException(activity.getString(R.string.updater_download_failed))
         }
 
     private suspend fun fetch(url: String, out: File, onProgress: (Int) -> Unit) {
             val req = Request.Builder().url(url).build()
             XtreamClient.http.newCall(req).execute().use { r ->
-                if (!r.isSuccessful) throw IllegalStateException("Téléchargement impossible (${r.code})")
-                val body = r.body ?: throw IllegalStateException("Fichier vide")
+                if (!r.isSuccessful) throw IllegalStateException(Txt.get(R.string.updater_download_failed_code, r.code))
+                val body = r.body ?: throw IllegalStateException(Txt.get(R.string.updater_empty_file))
                 val total = body.contentLength()
                 body.byteStream().use { input ->
                     out.outputStream().use { output ->
