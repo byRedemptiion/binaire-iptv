@@ -229,6 +229,48 @@ module.exports = async function selftest({ app, player, getMainWin, hooks }) {
     dbg = player.debug();
     if (process.platform === "win32") R("sortie du plein écran : vidéo suit la fenêtre", near(dbg.mpvRect, dbg.wantRect), { mpv: dbg.mpvRect, want: dbg.wantRect });
 
+    // Fenêtre réduite puis restaurée, puis déplacée / redimensionnée : la vidéo suit.
+    if (process.platform === "win32") {
+      main.minimize();
+      await waitFor(() => main.isMinimized(), 4000); await sleep(800);
+      R("fenêtre réduite : vidéo cachée avec elle", !player.debug().mpvVisible, { mpvVisible: player.debug().mpvVisible, commandes: ov().isVisible() });
+      main.restore();
+      await waitFor(() => !main.isMinimized(), 4000); await sleep(1200);
+      dbg = player.debug();
+      R("fenêtre restaurée : vidéo revenue à sa place", dbg.mpvVisible && near(dbg.mpvRect, dbg.wantRect), { mpv: dbg.mpvRect, want: dbg.wantRect });
+      main.unmaximize(); await sleep(500);
+      main.setBounds({ x: 60, y: 40, width: 820, height: 560 }); await sleep(900);
+      dbg = player.debug();
+      R("fenêtre déplacée / redimensionnée : vidéo suit", near(dbg.mpvRect, dbg.wantRect), { mpv: dbg.mpvRect, want: dbg.wantRect });
+      await capture("6b-fenetre-reduite");
+      main.maximize(); await sleep(900);
+      dbg = player.debug();
+      R("fenêtre agrandie : vidéo suit", near(dbg.mpvRect, dbg.wantRect), { mpv: dbg.mpvRect, want: dbg.wantRect });
+    }
+
+    // Souris (événements envoyés à l'interface) : clic sur « reculer », double-clic = plein écran.
+    {
+      const at = await js(`(() => { const r = document.getElementById('cRew').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+      const wc = ov().webContents;
+      const z = wc.getZoomFactor();
+      note("bouton reculer à " + JSON.stringify(at) + " (zoom " + z + ")");
+      const mouse = (type, x, y, extra) => wc.sendInputEvent(Object.assign({ type, x, y, button: "left", clickCount: 1 }, extra || {}));
+      mouse("mouseMove", 20, 20); await sleep(150);
+      await waitFor(() => js(`!document.body.classList.contains('idle')`), 2000);
+      const p0 = H().st.pos;
+      const bx = Math.round(at.x * z), by = Math.round(at.y * z);
+      mouse("mouseMove", bx, by); mouse("mouseDown", bx, by); mouse("mouseUp", bx, by);
+      R("clic sur « reculer de 10 s »", await waitFor(() => H().st.pos < p0 - 5 || (p0 < 10 && H().st.pos < 2), 3000), { avant: p0, après: H().st.pos });
+      const fs0 = main.isFullScreen();
+      mouse("mouseMove", 40, 300);
+      mouse("mouseDown", 40, 300, { clickCount: 1 }); mouse("mouseUp", 40, 300, { clickCount: 1 });
+      mouse("mouseDown", 40, 300, { clickCount: 2 }); mouse("mouseUp", 40, 300, { clickCount: 2 });
+      R("double-clic = plein écran", await waitFor(() => main.isFullScreen() !== fs0, 4000));
+      await sleep(1200);
+      R("pas de pause sur un double-clic", !H().st.pause, { pause: H().st.pause });
+      main.setFullScreen(fs0); await waitFor(() => main.isFullScreen() === fs0, 4000); await sleep(1000);
+    }
+
     // Plantage de mpv : relance automatique au même endroit.
     player.cmd(["seek", 10, "absolute+exact"]); await sleep(1200);
     try { process.kill(H().mpv.pid); } catch (e) { note("kill : " + e.message); }

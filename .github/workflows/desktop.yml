@@ -94,6 +94,18 @@ jobs:
           Write-Host "Réussis : $($r.passed) — échecs : $($r.failed) — avertissements : $($r.warnings)"
           foreach ($x in $r.results) { if (-not $x.ok) { if ($x.soft) { Write-Host "::warning::$($x.name)" } else { Write-Host "::error::$($x.name)" } } }
           if ($r.exit -ne 0) { throw "autotest du lecteur en échec" }
+      # Branches d'essai : captures aussi poussées sur la branche « autotest-captures » (consultables sans artefact).
+      - name: Captures de l'autotest (branche autotest-captures)
+        if: always() && github.ref != 'refs/heads/main'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$GITHUB_WORKSPACE/selftest-out" || exit 0
+          git init -q . && git checkout -q -b autotest-captures
+          git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Autotest ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" autotest-captures
       - uses: actions/upload-artifact@v4
         if: always()
         with:
