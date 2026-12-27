@@ -61,6 +61,8 @@ module.exports = async function selftest({ app, player, getMainWin, hooks }) {
   const main = getMainWin();
   await waitFor(() => main && !main.webContents.isLoading(), 20000);
   await sleep(2500);
+  // Compteur de touches reçues par la page du catalogue (doit rester à 0 pendant la lecture).
+  await main.webContents.executeJavaScript(`window.__keysSeen = 0; window.addEventListener("keydown", () => { window.__keysSeen++; }, true); true`, true);
   const content = () => { const b = main.getContentBounds(); const d = screen.getDisplayMatching(b); return { b, d }; };
   async function capture(name) {
     const { b, d } = content();
@@ -228,6 +230,16 @@ module.exports = async function selftest({ app, player, getMainWin, hooks }) {
     await waitFor(() => !main.isFullScreen(), 5000); await sleep(1500);
     dbg = player.debug();
     if (process.platform === "win32") R("sortie du plein écran : vidéo suit la fenêtre", near(dbg.mpvRect, dbg.wantRect), { mpv: dbg.mpvRect, want: dbg.wantRect });
+
+    // Vraies touches tapées dans la fenêtre Binaire : elles vont au lecteur (M = couper le son).
+    main.webContents.sendInputEvent({ type: "keyDown", keyCode: "M" });
+    main.webContents.sendInputEvent({ type: "char", keyCode: "m" });
+    main.webContents.sendInputEvent({ type: "keyUp", keyCode: "M" });
+    R("touche M dans la fenêtre Binaire = couper le son", await waitFor(async () => (await prop("mute")) === true, 3000), { mute: await prop("mute") });
+    main.webContents.sendInputEvent({ type: "keyDown", keyCode: "M" });
+    main.webContents.sendInputEvent({ type: "keyUp", keyCode: "M" });
+    R("touche M à nouveau = son rétabli", await waitFor(async () => (await prop("mute")) === false, 3000));
+    R("le catalogue derrière ne reçoit pas les touches", await main.webContents.executeJavaScript(`(window.__keysSeen || 0) === 0`, true));
 
     // Fenêtre réduite puis restaurée, puis déplacée / redimensionnée : la vidéo suit.
     if (process.platform === "win32") {

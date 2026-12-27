@@ -594,6 +594,17 @@ on("bFs", toggleFs);
 on("ncGo", () => { hideNext(); if (M.hasNext) nav(1); });
 on("ncClose", () => { ncDismissed = true; hideNext(); });
 
+// Messages d'erreur de mpv (en anglais) traduits.
+function errorText(err) {
+  const e = String(err || "").trim();
+  const t = {
+    "loading failed": "ouverture impossible", "unrecognized file format": "format non reconnu",
+    "no audio or video data played": "ni image ni son reçus", "audio output initialization failed": "sortie audio indisponible",
+    "video output initialization failed": "affichage vidéo indisponible", "network error": "erreur réseau", "ouverture impossible": "ouverture impossible"
+  }[e.toLowerCase()];
+  return t || e || "erreur";
+}
+
 // ---------------------------------------------------------------- messages du processus principal
 api.on("pl-meta", (m) => {
   const sameItem = M.key && m.key && M.key === m.key && M.title;
@@ -653,7 +664,7 @@ api.on("pl-event", (e) => {
     case "error":
       openDialog({
         title: "Lecture impossible",
-        message: "La chaîne ou la vidéo est peut-être hors ligne, ou ton nombre de connexions est atteint.\n(" + (e.error || "erreur") + ")",
+        message: "La chaîne ou la vidéo est peut-être hors ligne, ou ton nombre de connexions est atteint.\n(" + errorText(e.error) + ")",
         actions: [{ label: "Retour", act: () => close("erreur de lecture") }, { label: "Réessayer", primary: true, act: () => { api.send("retry"); S.started = false; renderLoading(); } }],
         focus: 1
       });

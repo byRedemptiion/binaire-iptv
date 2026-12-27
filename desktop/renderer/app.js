@@ -78,7 +78,7 @@ window.addEventListener("unhandledrejection", (e) => { try { window.binaire && w
 // Lecteur : intégré à la fenêtre (mêmes boutons que sur mobile) ou fenêtre mpv séparée.
 let mpvCtx = null;   // film/épisode en cours (pour la reprise)
 let playQ = null;    // file de lecture : chaînes de la catégorie, épisodes de la saison…
-let inPlayer = false; // une lecture mpv est en cours
+let inPlayer = false; // le lecteur intégré est ouvert
 const playerMode = () => (localStorage.getItem("player_mode") === "classic" ? "classic" : "integrated");
 const playerFs = () => localStorage.getItem("player_fs") !== "0"; // plein écran par défaut, comme sur mobile
 const accentHex = () => (getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || ACCENTS[0]);
@@ -110,7 +110,7 @@ async function tryMpv(opts, ctx) {
     const r = await window.binaire.mpvPlay(Object.assign({ mode: playerMode(), fullscreen: playerFs() }, opts));
     if (r && r.ok) {
       if (prevCtx && r.prev) saveProgress(prevCtx, r.prev); // vidéo quittée (épisode précédent…)
-      mpvCtx = ctx || null; inPlayer = true;
+      mpvCtx = ctx || null; inPlayer = r.mode === "integrated";
       if (r.mode === "classic") toast("Lecture mpv — Échap pour revenir");
       return true;
     }
@@ -963,7 +963,7 @@ async function playEpisode(ep, seriesName, extra = {}) {
     const ctx = Object.assign({ url: r.url }, meta);
     if (useMpv() && await tryMpv(Object.assign({ url: r.url, start,
       meta: { key, kind: "episode", title, index, count: queue.length, hasPrev: index > 0, hasNext: index < queue.length - 1, accent: accentHex() } }, stalkerExtras()), ctx)) {
-      playQ = { kind: "episode", items: queue, index, seriesName, extra: { season, seriesId: extra.seriesId, image: extra.image } };
+      playQ = { kind: "episode", items: queue, index, seriesName, extra: { season, seriesId: meta.contentId, image: meta.image } };
       if (start && playerMode() === "classic") toast("Reprise où tu t'étais arrêté");
       return;
     }
