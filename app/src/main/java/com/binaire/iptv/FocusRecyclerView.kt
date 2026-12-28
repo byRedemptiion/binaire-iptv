@@ -73,9 +73,35 @@ class FocusRecyclerView @JvmOverloads constructor(
         val t = pendingTarget
         if (t < 0) return
         val h = findViewHolderForAdapterPosition(t)
-        if (h == null) { if (++tries < 10) post { focusPending() } else pendingTarget = -1; return }
+        if (h == null) {
+            // Le défilement n'est fait qu'à la prochaine image : on attend une image (16 ms), pas
+            // un simple post qui pouvait tout épuiser avant (le focus partait alors au début).
+            if (++tries < 30) postDelayed({ focusPending() }, 16) else pendingTarget = -1
+            return
+        }
         pendingTarget = -1
         h.itemView.requestFocus()
+    }
+
+    /**
+     * Listes horizontales (catégories, rangées d'affiches) : l'élément choisi reste dans une zone
+     * sûre, loin des bords. Sur beaucoup de TV le bord de l'image est rogné (overscan) : un élément
+     * « visible » pour Android y était coupé, et la liste ne défilait plus.
+     */
+    override fun requestChildFocus(child: View?, focused: View?) {
+        super.requestChildFocus(child, focused)
+        val lm = layoutManager as? LinearLayoutManager ?: return
+        if (child == null || lm.orientation != RecyclerView.HORIZONTAL || width == 0) return
+        val margin = (width * 0.12f).toInt()
+        val dx = when {
+            child.right > width - margin -> child.right - (width - margin)
+            child.left < margin && canScrollHorizontally(-1) -> child.left - margin
+            else -> 0
+        }
+        if (dx != 0) {
+            stopScroll()
+            smoothScrollBy(dx, 0)
+        }
     }
 
     private fun isFullyInside(v: View): Boolean =
