@@ -106,6 +106,12 @@ for lang in en fr; do
     for t in "TV" "FILMS" "MOVIES" "SÉRIES" "SERIES"; do
       if tap "$t"; then
         sleep 6; shot "$lang-3-$t"; check "$lang : écran $t" || break
+        if [ "$t" = FILMS ] || [ "$t" = MOVIES ]; then
+          if tap "▦ Mosa"; then
+            sleep 4; shot "$lang-3b-mosaique"; check "$lang : mosaïque" || break
+            tap "▦ Quitter" "▦ Leave" && sleep 3
+          fi
+        fi
         adb shell input keyevent KEYCODE_BACK; sleep 3
       fi
     done

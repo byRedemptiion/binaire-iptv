@@ -107,7 +107,7 @@ class SeriesDetailActivity : BaseActivity() {
                 info = i
                 val n = i.seasons.size
                 meta.text = listOfNotNull(
-                    i.year, if (n > 0) "$n saison" + (if (n > 1) "s" else "") else null,
+                    i.year, if (n > 0) getString(if (n > 1) R.string.season_many else R.string.season_one, n) else null,
                     i.genre?.let(::firstGenres), (i.rating ?: item.rating)?.let { "★ " + formatRating(it) }
                 ).joinToString("   ·   ")
                 plot.text = i.plot.orEmpty()

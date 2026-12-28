@@ -59,7 +59,7 @@ class CatAdapter(
     override fun onBindViewHolder(h: VH, position: Int) {
         val row = rows[position]
         h.name.text = row.name
-        h.count.text = row.count.toString()
+        h.count.text = if (row.count >= 0) row.count.toString() else ""
         val sel = row.id == selectedId
         h.itemView.isSelected = sel
         h.name.paint.isFakeBoldText = sel

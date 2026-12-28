@@ -711,4 +711,11 @@
     <string name="billing_play_error">Error de Google Play (%1$d)</string>
     <string name="profile_default_me">Yo</string>
     <string name="profile_default">Perfil</string>
+    <string name="hero_resume">CONTINUAR</string>
+    <string name="hero_new">NUEVO</string>
+    <string name="hero_movie">PELÍCULA</string>
+    <string name="season_one">%1$d temporada</string>
+    <string name="season_many">%1$d temporadas</string>
+    <string name="mosaic_all">Todo el catálogo</string>
+    <string name="mosaic_exit">▦ Salir del mosaico</string>
 </resources>

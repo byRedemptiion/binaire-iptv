@@ -26,6 +26,8 @@ class VodActivity : BaseActivity() {
         const val EXTRA_KIND = "kind"
         private const val MAX_ROW = 40
         private const val MAX_CATEGORY_ROWS = 40
+        private const val MOSAIC_ALL = "__all"
+        private const val MOSAIC_EXIT = "__exit"
 
         /** Infos détaillées déjà récupérées (partagées avec les fiches). */
         val vodInfoCache = HashMap<String, VodInfo>()
@@ -39,6 +41,10 @@ class VodActivity : BaseActivity() {
     private lateinit var heroMeta: TextView
     private lateinit var heroPlot: TextView
     private lateinit var rvChips: RecyclerView
+    private lateinit var rvMosaicCats: RecyclerView
+    private lateinit var mosaicCatAdapter: CatAdapter
+    private var mosaicCat = MOSAIC_ALL
+    private var mosaicJob: Job? = null
     private lateinit var rvRows: RecyclerView
     private lateinit var tvEmpty: TextView
     private lateinit var search: EditText
@@ -68,6 +74,7 @@ class VodActivity : BaseActivity() {
         heroMeta = findViewById(R.id.heroMeta)
         heroPlot = findViewById(R.id.heroPlot)
         rvChips = findViewById(R.id.rvChips)
+        rvMosaicCats = findViewById(R.id.rvMosaicCats)
         rvRows = findViewById(R.id.rvRows)
         tvEmpty = findViewById(R.id.tvEmpty)
         search = findViewById(R.id.headerSearch)
@@ -106,10 +113,9 @@ class VodActivity : BaseActivity() {
 
         chipAdapter = ChipAdapter(accent) { i ->
             if (chipIds.getOrNull(i) == "__mosaic") {
-                prefs.mosaic = !prefs.mosaic
-                chipAdapter.submit(chipLabels(), chipAdapter.selected)
-                rvRows.adapter = null // reconstruit les cases à la bonne taille
-                refresh()
+                // Entrée en mosaïque : la catégorie choisie dans les puces est reprise à gauche.
+                mosaicCat = chipIds.getOrNull(chipAdapter.selected)?.takeIf { it != "__home" } ?: MOSAIC_ALL
+                setMosaic(true)
             } else if (i >= 0) {
                 chipAdapter.select(i)
                 refresh()
@@ -126,8 +132,83 @@ class VodActivity : BaseActivity() {
         catNames = usedCats.map { it.name }
         chipAdapter.submit(chipLabels(), 0)
 
+        mosaicCatAdapter = CatAdapter(
+            accent,
+            onFocus = { row ->
+                if (row.id == MOSAIC_EXIT) return@CatAdapter
+                mosaicJob?.cancel()
+                mosaicJob = lifecycleScope.launch {
+                    delay(350)
+                    selectMosaicCat(row.id)
+                }
+            },
+            onClick = { row ->
+                mosaicJob?.cancel()
+                if (row.id == MOSAIC_EXIT) { setMosaic(false); return@CatAdapter }
+                selectMosaicCat(row.id)
+                rvRows.post { rvRows.getChildAt(0)?.findViewById<View>(R.id.card)?.requestFocus() }
+            }
+        )
+        rvMosaicCats.layoutManager = LinearLayoutManager(this)
+        rvMosaicCats.adapter = mosaicCatAdapter
+        rvMosaicCats.itemAnimator = null
+
         rvRows.itemAnimator = null
+        applyMosaicLayout()
         refresh()
+        if (prefs.mosaic) focusMosaicCat()
+    }
+
+    // ---------- Mosaïque : catégories à gauche, affiches à droite ----------
+    private fun setMosaic(on: Boolean) {
+        prefs.mosaic = on
+        chipAdapter.submit(chipLabels(), if (on) chipAdapter.selected else 0)
+        rvRows.adapter = null // reconstruit les cases à la bonne taille
+        applyMosaicLayout()
+        refresh()
+        if (on) focusMosaicCat()
+        else rvChips.post { rvChips.getChildAt(0)?.requestFocus() }
+    }
+
+    /** Affiche ou cache la colonne des catégories, les puces et « À la une » selon le mode. */
+    private fun applyMosaicLayout() {
+        val on = prefs.mosaic
+        rvMosaicCats.visibility = if (on) View.VISIBLE else View.GONE
+        rvChips.visibility = if (on) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.heroBox).visibility = if (on || isShortScreen) View.GONE else View.VISIBLE
+        if (on) buildMosaicCats()
+    }
+
+    private fun buildMosaicCats() {
+        val all = Session.items(kind)
+        val counts = all.groupingBy { it.categoryId }.eachCount()
+        val rows = mutableListOf(
+            CatRow(MOSAIC_EXIT, getString(R.string.mosaic_exit), -1),
+            CatRow(MOSAIC_ALL, getString(R.string.mosaic_all), all.size),
+            CatRow("__list", getString(R.string.vod_my_list), watch.myListIds(kind).size),
+            CatRow("__new", "🆕 " + getString(R.string.vod_recent), all.count { it.added > 0 }.coerceAtMost(300))
+        )
+        for (c in Session.cats(kind)) {
+            val n = counts[c.id] ?: 0
+            if (n > 0) rows.add(CatRow(c.id, c.name, n))
+        }
+        if (rows.none { it.id == mosaicCat }) mosaicCat = MOSAIC_ALL
+        mosaicCatAdapter.submit(rows, mosaicCat)
+    }
+
+    private fun selectMosaicCat(id: String) {
+        if (id == mosaicCat) return
+        mosaicCat = id
+        mosaicCatAdapter.select(id)
+        refresh()
+    }
+
+    private fun focusMosaicCat() {
+        rvMosaicCats.post {
+            val i = mosaicCatAdapter.rows.indexOfFirst { it.id == mosaicCat }.coerceAtLeast(0)
+            rvMosaicCats.scrollToPosition(i)
+            rvMosaicCats.post { rvMosaicCats.findViewHolderForAdapterPosition(i)?.itemView?.requestFocus() }
+        }
     }
 
     override fun onResume() {
@@ -141,7 +222,9 @@ class VodActivity : BaseActivity() {
         getString(R.string.vod_mosaic) + if (prefs.mosaic) "  ✓" else "",
         getString(R.string.vod_my_list), "🆕 " + getString(R.string.vod_recent)) + catNames
 
-    private fun currentChip(): String = chipIds.getOrElse(chipAdapter.selected) { "__home" }
+    private fun currentChip(): String =
+        if (prefs.mosaic) (if (mosaicCat == MOSAIC_ALL) "__home" else mosaicCat)
+        else chipIds.getOrElse(chipAdapter.selected) { "__home" }
 
     private fun refresh(keepFocus: Boolean = false) {
         val all = Session.items(kind)
@@ -196,11 +279,13 @@ class VodActivity : BaseActivity() {
     private fun showGrid(cards: List<Card>) {
         if (rvRows.adapter !== gridAdapter) {
             val dm = resources.displayMetrics
-            val span = if (prefs.mosaic) (if (dm.widthPixels / dm.density >= 900) 7 else 4)
+            val span = if (prefs.mosaic) (if (dm.widthPixels / dm.density >= 900) 6 else 3)
                 else ((dm.widthPixels - dp(64f)) / dp(122f)).coerceIn(3, 10)
             // Nouvel adaptateur : les cases déjà créées gardent leur taille.
             gridAdapter = CardAdapter(false, accent, callbacks).also {
-                it.mosaicCell = if (prefs.mosaic) ((rvRows.width.takeIf { w -> w > 0 } ?: (dm.widthPixels - dp(48f))) - rvRows.paddingLeft - rvRows.paddingRight) / span else 0
+                // Largeur calculée (marge gauche 32 dp + colonne des catégories 190 dp + 12 dp) : la colonne
+                // vient d'apparaître, la largeur réelle de la grille n'est pas encore mesurée.
+                it.mosaicCell = if (prefs.mosaic) (dm.widthPixels - dp(32f + 190f + 12f + 8f)) / span else 0
             }
             rvRows.layoutManager = GridLayoutManager(this, span)
             rvRows.adapter = gridAdapter
@@ -270,9 +355,9 @@ class VodActivity : BaseActivity() {
         val changed = heroKey != key
         heroKey = key
         heroTag.text = when {
-            card?.payload is WatchStore.Resume -> "REPRENDRE"
-            item.added > 0 && System.currentTimeMillis() / 1000 - item.added < 14 * 86400 -> "NOUVEAU"
-            else -> if (kind == Kind.MOVIE) "FILM" else getString(R.string.vod_series_badge)
+            card?.payload is WatchStore.Resume -> getString(R.string.hero_resume)
+            item.added > 0 && System.currentTimeMillis() / 1000 - item.added < 14 * 86400 -> getString(R.string.hero_new)
+            else -> if (kind == Kind.MOVIE) getString(R.string.hero_movie) else getString(R.string.vod_series_badge)
         }
         heroTitle.text = item.name
         if (changed) {
@@ -292,7 +377,7 @@ class VodActivity : BaseActivity() {
                 val info = seriesInfoCache[item.id] ?: withContext(Dispatchers.IO) { client.seriesInfo(item.id) }.also { seriesInfoCache[item.id] = it }
                 if (heroKey != key) return
                 val seasons = info.seasons.size
-                heroMeta.text = listOfNotNull(info.year, if (seasons > 0) "$seasons saison" + (if (seasons > 1) "s" else "") else null,
+                heroMeta.text = listOfNotNull(info.year, if (seasons > 0) getString(if (seasons > 1) R.string.season_many else R.string.season_one, seasons) else null,
                     info.genre?.let(::firstGenres), (info.rating ?: item.rating)?.let { "★ " + formatRating(it) }).joinToString("   ·   ")
                 heroPlot.text = info.plot.orEmpty()
                 loadBackdrop(info.backdrop ?: info.cover ?: item.icon, changed)
