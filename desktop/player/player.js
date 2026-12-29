@@ -530,6 +530,16 @@ document.addEventListener("mousemove", (e) => {
 // active au milieu du clic, Windows l'annulait, et plus aucun bouton ne répondait à la souris
 // (seul le clavier marchait) tant que Binaire n'était pas déjà la fenêtre active.
 document.addEventListener("mouseup", () => setTimeout(() => api.send("focus"), 0), true);
+// Diagnostic (journal binaire-crash.log) : les 80 premiers événements de clic de chaque lecture.
+let mouseLog = 0;
+["pointerdown", "mousedown", "pointerup", "mouseup", "click", "pointercancel", "lostpointercapture"].forEach((t) =>
+  document.addEventListener(t, (e) => {
+    if (mouseLog++ >= 80) return;
+    const el = e.target || {};
+    const what = el.id || (typeof el.className === "string" && el.className.split(" ")[0]) || el.tagName || "?";
+    api.send("log", { m: "souris " + t + " sur " + what + " bouton=" + e.button + "/" + e.buttons + " @" + Math.round(e.clientX) + "," + Math.round(e.clientY) +
+      (document.hasFocus() ? "" : " (page sans focus)") + (dlg ? " [menu]" : "") });
+  }, true));
 const onControl = (el) => !!(el && el.closest && el.closest(".ctl, #nextCard, #dlg, .pill, .round, .icon"));
 let clickT = 0;
 $("stage").addEventListener("click", (e) => {
@@ -622,6 +632,7 @@ function errorText(err) {
 
 // ---------------------------------------------------------------- messages du processus principal
 api.on("pl-meta", (m) => {
+  mouseLog = 0;
   const sameItem = M.key && m.key && M.key === m.key && M.title;
   M = Object.assign({}, m);
   if (!sameItem) {

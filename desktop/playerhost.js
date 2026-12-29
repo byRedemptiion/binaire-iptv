@@ -188,6 +188,9 @@ module.exports = function createPlayerHost({ app, getMainWin, crashLog, resource
       const r = W.rect(H.mpvHwnd);
       const oh = W.hwndOf(o);
       if (!r || r.x !== want.x || r.y !== want.y || r.width !== want.width || r.height !== want.height || W.above(H.mpvHwnd) !== oh) {
+        if ((H.keeperFixes = (H.keeperFixes || 0) + 1) <= 20)
+          log("LECTEUR : vidéo replacée sous les commandes (au-dessus : " + W.above(H.mpvHwnd) + ", commandes : " + oh +
+            ", vidéo " + JSON.stringify(r) + " → " + JSON.stringify(want) + ", premier plan : " + W.foreground() + ")");
         W.placeBelow(H.mpvHwnd, oh, want);
       }
     }, 1000);
@@ -297,7 +300,7 @@ module.exports = function createPlayerHost({ app, getMainWin, crashLog, resource
   function launch() {
     const bin = mpvPath();
     const integrated = H.mode === "integrated";
-    H.lastReply = 0; H.mpvHwnd = 0; H.attached = false; H.launchedAt = Date.now(); H.failed = false;
+    H.lastReply = 0; H.mpvHwnd = 0; H.attached = false; H.launchedAt = Date.now(); H.failed = false; H.keeperFixes = 0;
     H.title = "Binaire IPTV - video " + process.pid + "-" + (++H.seq);
     const args = baseArgs(integrated).concat(itemArgs(H.opts));
     if (integrated) {
@@ -751,7 +754,10 @@ module.exports = function createPlayerHost({ app, getMainWin, crashLog, resource
       case "focus": {
         // Seulement si Windows n'a vraiment pas Binaire au premier plan (évite de réactiver pour rien).
         const w = mainWin();
-        if (w && !w.isFocused() && !(IS_WIN && W.foreground() === W.hwndOf(w))) try { w.focus(); } catch (x) {}
+        if (w && !w.isFocused() && !(IS_WIN && W.foreground() === W.hwndOf(w))) {
+          log("LECTEUR : clavier rendu à Binaire (premier plan : " + W.foreground() + ", Binaire : " + W.hwndOf(w) + ", commandes : " + W.hwndOf(H.overlay) + ", vidéo : " + H.mpvHwnd + ")");
+          try { w.focus(); } catch (x) {}
+        }
         break;
       }
       case "retry":
