@@ -53,7 +53,7 @@
       <button class="bp-close" aria-label="Fermer">✕</button>
       <h2>Gratuit ou Premium ?</h2>
       <div class="bp-grid">${PLANS}</div>
-      <a class="bp-cta" href="index.html">Créer mon compte · 7 jours de Premium offerts</a>
+      <a class="bp-cta" href="compte.html">Créer mon compte · 7 jours de Premium offerts</a>
       <p class="bp-foot">Sans engagement, résiliable à tout moment. Binaire IPTV est un lecteur : il ne fournit aucune chaîne ni aucun contenu. <a href="cgv.html">Conditions de vente</a></p>
     </div>`;
     const close = () => { back.remove(); document.removeEventListener("keydown", esc); };

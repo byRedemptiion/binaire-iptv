@@ -4,988 +4,366 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070912">
-<title>Binaire IPTV — Mon compte</title>
+<title>Binaire IPTV — Ton IPTV, enfin simple</title>
+<meta name="description" content="Binaire IPTV : le lecteur IPTV simple pour Android TV, Fire TV, box, téléphones et PC. Xtream Codes, portail MAG et M3U. Profils famille, reprise de lecture, Multi-TV.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>
+  // Anciens liens (QR code des TV « ?code= », retour de paiement « ?paye », etc.) : ils visaient
+  // l'espace compte, qui était la page d'accueil. On les y renvoie tels quels.
+  (function () {
+    var q = location.search, h = location.hash;
+    if (/[?&](code|paye|mode|oobCode|connexion|inscription)=?/.test(q) || /^#(code|compte)/.test(h)) {
+      location.replace("compte.html" + q + h);
+    }
+  })();
+</script>
 <style>
   :root {
     --bg: #070912;
-    --panel: rgba(18, 20, 28, 0.78);
-    --panel-solid: #12141c;
-    --field: #1c202b;
-    --line: rgba(255, 255, 255, 0.10);
+    --panel: rgba(18, 20, 28, .72);
+    --line: rgba(255, 255, 255, .10);
     --text: #f2f4f8;
     --muted: #b8c0cc;
     --faint: #8a94a6;
     --accent: #e5203a;
-    --accent-ink: #ffffff;
-    --ok: #3ccf7a;
-    --warn: #ff8a98;
+    --blue: #1e6bff;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
   body {
     background:
-      radial-gradient(60% 45% at 0% 0%, rgba(30, 107, 255, 0.55) 0%, transparent 70%),
-      radial-gradient(60% 45% at 100% 100%, rgba(255, 31, 61, 0.45) 0%, transparent 70%),
-      radial-gradient(40% 35% at 85% 10%, rgba(91, 42, 158, 0.30) 0%, transparent 70%),
+      radial-gradient(55% 40% at 0% 0%, rgba(30, 107, 255, .50) 0%, transparent 70%),
+      radial-gradient(50% 40% at 100% 30%, rgba(255, 31, 61, .35) 0%, transparent 70%),
+      radial-gradient(60% 40% at 50% 100%, rgba(91, 42, 158, .28) 0%, transparent 70%),
       var(--bg);
-    background-attachment: fixed;
     color: var(--text);
     font-family: Outfit, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    font-size: 16px;
-    line-height: 1.45;
+    font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  main {
-    max-width: 460px;
-    margin: 0 auto;
-    padding: max(20px, env(safe-area-inset-top)) 16px 40px;
-  }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-  header img { height: 40px; width: auto; display: block; }
-  .who { font-size: 13px; color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
-  h1 { font-size: 26px; font-weight: 800; line-height: 1.15; margin: 0 0 6px; }
-  h2 { font-size: 17px; font-weight: 700; margin: 26px 0 10px; }
-  p.lead { color: var(--muted); margin: 0 0 18px; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 16px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  .stack { display: flex; flex-direction: column; gap: 12px; }
-  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-  input {
-    height: 50px;
-    border-radius: 12px;
-    border: 2px solid transparent;
-    background: var(--field);
-    color: var(--text);
-    font: 16px Outfit, system-ui, sans-serif;
-    padding: 0 14px;
-    outline: none;
-    width: 100%;
-  }
-  input:focus { border-color: var(--accent); }
-  .row { display: flex; gap: 10px; align-items: center; }
-  .check { flex-direction: row; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
-  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
-  button {
-    min-height: 50px;
-    border-radius: 25px;
-    border: none;
-    padding: 0 20px;
-    font: 700 16px Outfit, system-ui, sans-serif;
-    cursor: pointer;
-    color: var(--accent-ink);
-    background: var(--accent);
-  }
-  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  button.secondary { background: rgba(255, 255, 255, 0.12); color: var(--text); font-weight: 500; }
-  button.ghost { background: transparent; color: var(--muted); font-weight: 500; min-height: 44px; }
-  button.small { min-height: 38px; padding: 0 14px; font-size: 14px; border-radius: 19px; }
-  button:disabled { opacity: 0.55; cursor: default; }
-  .tabs { display: flex; background: var(--field); border-radius: 25px; padding: 4px; margin-bottom: 14px; }
-  .tabs button { flex: 1; min-height: 42px; background: transparent; color: var(--muted); font-weight: 500; }
-  .tabs button[aria-selected="true"] { background: #fff; color: #070912; font-weight: 700; }
-  .msg { font-size: 14px; border-radius: 12px; padding: 10px 12px; display: none; }
-  .msg.err { display: block; background: rgba(229, 32, 58, 0.16); color: var(--warn); }
-  .msg.ok { display: block; background: rgba(60, 207, 122, 0.14); color: var(--ok); }
-  .code {
-    font-size: 34px; font-weight: 800; letter-spacing: 6px; text-align: center; color: var(--accent);
-    margin: 4px 0 2px;
-  }
-  .tv {
-    width: 84px; height: 84px; border-radius: 42px; background: rgba(255, 255, 255, 0.08);
-    display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;
-  }
-  .center { text-align: center; }
-  .list { display: flex; flex-direction: column; gap: 8px; }
-  .item {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--panel-solid); border-radius: 12px; padding: 12px 12px 12px 14px;
-  }
-  .item .grow { flex: 1; min-width: 0; }
-  .item .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item .s { font-size: 13px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .avatar {
-    width: 36px; height: 36px; border-radius: 10px; flex: none;
-    display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff;
-  }
-  .empty { color: var(--faint); font-size: 14px; padding: 4px 2px; }
-  .hint { font-size: 13px; color: var(--faint); }
-  a { color: #ff9aa7; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- En-tête ---------- */
+  .top { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(7, 9, 18, .62); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 18px; height: 64px; }
+  .top img { height: 34px; display: block; }
+  .links { display: flex; gap: 4px; margin-left: 10px; flex: 1; }
+  .links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; padding: 8px 12px; border-radius: 10px; }
+  .links a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .acct { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .top .lang-pick { position: static !important; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px;
+    border-radius: 21px; font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+  .btn.red { background: var(--accent); color: #fff; box-shadow: 0 8px 26px rgba(229, 32, 58, .35); }
+  .btn.red:hover { background: #f0304a; }
+  .btn.ghost { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); color: #fff; }
+  .btn.ghost:hover { border-color: var(--accent); }
+  .btn.big { min-height: 52px; padding: 0 26px; font-size: 17px; border-radius: 26px; }
+  .me { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; padding: 4px 14px 4px 4px; border-radius: 22px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); font-weight: 700; font-size: 14px; }
+  .me:hover { border-color: var(--accent); }
+  .me i { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-style: normal; font-weight: 800; }
   .hidden { display: none !important; }
-  .plan-now { display: flex; align-items: center; gap: 12px; }
-  .plan-now .ico { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex: none; background: rgba(255,255,255,.08); }
-  .plan-now.premium .ico { background: linear-gradient(135deg, #e8b931, #e5203a); }
-  .plan-now .t { font-weight: 800; font-size: 18px; }
-  .plan-now .s { font-size: 13px; color: var(--muted); }
-  .compare { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .compare th, .compare td { padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: center; }
-  .compare th:first-child, .compare td:first-child { text-align: left; }
-  .compare td.y { color: #3ccf7a; font-weight: 800; }
-  .compare td.n { color: var(--faint); }
-  .offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-  .offer { border: 2px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px; text-align: center; }
-  .offer.best { border-color: var(--accent); }
-  .offer .p { font-size: 22px; font-weight: 800; margin: 4px 0; }
-  .offer .d { font-size: 12px; color: var(--faint); min-height: 16px; }
-  footer { margin-top: 30px; text-align: center; font-size: 12px; color: var(--faint); }
-</style>
-<style>
-  .topnav { display:flex; gap:6px; flex-wrap:wrap; margin: -6px 0 20px; }
-  .topnav a { flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:42px; padding:0 8px; border-radius:21px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); color:#f2f4f8; font-weight:700; font-size:13px; text-decoration:none; white-space:nowrap; }
-  .topnav a:hover { border-color:#e5203a; }
-  .topnav a.on { background:#e5203a; border-color:#e5203a; color:#fff; }
+
+  /* ---------- Accroche ---------- */
+  .hero { display: grid; grid-template-columns: 1.02fr 1fr; gap: 44px; align-items: center; padding: 70px 0 56px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ff8a98;
+    background: rgba(229, 32, 58, .12); border: 1px solid rgba(229, 32, 58, .35); padding: 5px 12px; border-radius: 20px; margin-bottom: 18px; }
+  h1 { font-size: 56px; line-height: 1.04; font-weight: 800; margin: 0 0 18px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 19px; color: var(--muted); margin: 0 0 28px; max-width: 520px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .small { font-size: 13px; color: var(--faint); margin-top: 14px; }
+
+  /* Maquette d'écran TV */
+  .tv { position: relative; border-radius: 18px; padding: 10px; background: linear-gradient(160deg, #22262f, #0c0e14);
+    box-shadow: 0 40px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); transform: perspective(1400px) rotateY(-7deg) rotateX(2deg); }
+  .screen { border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; position: relative;
+    background:
+      radial-gradient(70% 70% at 0% 0%, rgba(30,107,255,.75) 0%, transparent 70%),
+      radial-gradient(70% 70% at 100% 100%, rgba(229,32,58,.6) 0%, transparent 70%), #0b0e1a; padding: 4.2% 4.5%; }
+  .sbar { display: flex; align-items: center; gap: 3%; margin-bottom: 4%; }
+  .sbar img { height: 9%; width: auto; max-height: 22px; }
+  .sbar .pill { font-size: clamp(7px, 1.1vw, 12px); font-weight: 800; color: #ffd36b; background: rgba(0,0,0,.35); padding: .35em .8em; border-radius: 1em; }
+  .sbar .clock { margin-left: auto; font-size: clamp(9px, 1.4vw, 16px); font-weight: 700; color: #cfd6e3; }
+  .tiles { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 3%; height: 48%; }
+  .tile { border-radius: 8px; padding: 6% 7%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; }
+  .tile b { font-size: clamp(11px, 2vw, 22px); font-weight: 800; }
+  .tile span { font-size: clamp(6px, .9vw, 10px); color: rgba(255,255,255,.8); }
+  .tile.t1 { background: linear-gradient(145deg, #e5203a, #8c1023); outline: 2px solid #fff; outline-offset: 2px; }
+  .tile.t2 { background: linear-gradient(145deg, #2b5be0, #182f78); }
+  .tile.t3 { background: linear-gradient(145deg, #7b3fd0, #3b1e70); }
+  .row { display: flex; gap: 2%; margin-top: 4%; }
+  .row img { width: 14%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  .glow { position: absolute; inset: auto 10% -40px; height: 60px; background: radial-gradient(50% 50% at 50% 50%, rgba(229,32,58,.45), transparent); filter: blur(14px); z-index: -1; }
+
+  /* ---------- Appareils ---------- */
+  .devices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 8px 0 40px; }
+  .devices span { font-size: 14px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,.05); border: 1px solid var(--line); padding: 8px 16px; border-radius: 20px; }
+
+  /* ---------- Sections ---------- */
+  section.block { padding: 64px 0; }
+  h2 { font-size: 38px; font-weight: 800; line-height: 1.1; margin: 0 0 10px; letter-spacing: -.01em; text-align: center; }
+  .sub { color: var(--muted); text-align: center; max-width: 640px; margin: 0 auto 40px; font-size: 17px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .card .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; margin-bottom: 14px;
+    background: rgba(229, 32, 58, .14); border: 1px solid rgba(229, 32, 58, .3); }
+  .card h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+  .step { position: relative; padding-top: 30px; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: -18px; left: 22px; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 18px; box-shadow: 0 6px 18px rgba(229,32,58,.4); }
+
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 860px; margin: 0 auto; }
+  .plan { padding: 26px; display: flex; flex-direction: column; }
+  .plan ul { flex: 1; }
+  .plan li.plus { padding-left: 4px; color: var(--muted); font-weight: 700; }
+  .plan li.plus::before { content: none; }
+  .plan h3 { font-size: 22px; margin: 0 0 4px; }
+  .plan .price { font-size: 34px; font-weight: 800; margin: 8px 0 2px; }
+  .plan .price small { font-size: 16px; color: var(--muted); font-weight: 500; }
+  .plan .note { color: var(--faint); font-size: 14px; margin: 0 0 16px; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 22px; }
+  .plan li { padding: 7px 0 7px 28px; position: relative; color: #dfe4ec; font-size: 15px; border-top: 1px solid rgba(255,255,255,.06); }
+  .plan li::before { content: "✓"; position: absolute; left: 4px; color: #3ccf7a; font-weight: 800; }
+  .plan.prem { border-color: rgba(229, 32, 58, .55); background: linear-gradient(170deg, rgba(229,32,58,.16), rgba(18,20,28,.78) 55%); position: relative; }
+  .plan.prem .badge { position: absolute; top: -13px; right: 22px; background: var(--accent); font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 14px; }
+  .plan .btn { width: 100%; }
+
+  .faq { max-width: 780px; margin: 0 auto; display: grid; gap: 10px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 0 20px; }
+  summary { cursor: pointer; list-style: none; font-weight: 700; font-size: 17px; padding: 18px 28px 18px 0; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 0; top: 14px; font-size: 24px; color: var(--accent); font-weight: 500; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 0 0 18px; color: var(--muted); }
+
+  .final { text-align: center; padding: 70px 20px; border-radius: 26px; margin: 20px 0 60px;
+    background: radial-gradient(80% 120% at 50% 0%, rgba(229,32,58,.30), transparent 70%), rgba(18,20,28,.6); border: 1px solid var(--line); }
+  .final h2 { margin-bottom: 12px; }
+  .final .cta { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 30px 0 46px; color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: #fff; }
+
+  @media (max-width: 920px) {
+    .links { display: none; }
+    .hero { grid-template-columns: 1fr; padding-top: 44px; gap: 40px; }
+    h1 { font-size: 42px; }
+    .tv { transform: none; }
+    .grid, .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .top .wrap { gap: 10px; }
+    .top img { height: 24px; }
+    .top .wrap { padding: 0 12px; }
+    .top .lang-pick select { max-width: 78px; padding: 4px 2px !important; font-size: 12px !important; }
+    .acct .red { padding: 0 12px; font-size: 13px; min-height: 38px; }
+    .acct .ghost { display: none; }
+    .btn { padding: 0 14px; font-size: 14px; }
+    h1 { font-size: 36px; }
+    h2 { font-size: 30px; }
+    .lead { font-size: 17px; }
+    .grid, .steps, .plans { grid-template-columns: 1fr; }
+    .steps { gap: 32px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <img src="logo.png" alt="Binaire IPTV">
-    <div class="who" id="who"></div>
-  </header>
-  <nav class="topnav"><a href="telechargement.html">⬇️ Téléchargement</a><a href="installation.html">❓ Installation &amp; aide</a><a href="index.html" class="on">👤 Mon compte</a></nav>
 
-  <!-- Chargement -->
-  <section id="v-loading" class="center">
-    <p class="lead">Chargement…</p>
-  </section>
-
-  <!-- Connexion / création de compte -->
-  <section id="v-auth" class="hidden">
-    <h1 id="auth-title">Ton compte Binaire</h1>
-    <p class="lead" id="auth-lead">Une seule fois : ensuite ton abonnement et tes profils te suivent sur toutes tes TV, box et téléphones.</p>
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tab-signup" aria-selected="true">Créer un compte</button>
-      <button type="button" role="tab" id="tab-login" aria-selected="false">Se connecter</button>
+<header class="top">
+  <div class="wrap">
+    <a href="index.html" aria-label="Binaire IPTV"><img src="logo.png" alt="Binaire IPTV"></a>
+    <nav class="links">
+      <a href="#fonctions">Fonctionnalités</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="telechargement.html">Téléchargement</a>
+      <a href="installation.html">Aide</a>
+    </nav>
+    <div class="acct" id="guest">
+      <a class="btn ghost" href="compte.html?connexion">Se connecter</a>
+      <a class="btn red" href="compte.html">Créer un compte</a>
     </div>
-    <form id="f-auth" class="card stack" novalidate>
-      <label id="a-name-row">Pseudo
-        <input type="text" id="a-name" autocomplete="nickname" maxlength="30" placeholder="Ton pseudo">
-      </label>
-      <label>E-mail
-        <input type="email" id="a-email" autocomplete="email" required placeholder="toi@exemple.fr">
-      </label>
-      <label>Mot de passe
-        <input type="password" id="a-pass" autocomplete="new-password" required minlength="6" placeholder="6 caractères minimum">
-      </label>
-      <label class="check"><input type="checkbox" id="a-show"> Afficher le mot de passe</label>
-      <div class="msg" id="a-msg" role="alert"></div>
-      <button type="submit" id="a-submit">Créer mon compte</button>
-      <button type="button" class="secondary hidden" id="a-forgot">Mot de passe oublié ?</button>
-      <p class="hint" style="margin:0; text-align:center">Ton e-mail sert uniquement à ton compte Binaire : connexion et récupération du mot de passe.</p>
-    </form>
-  </section>
+    <div class="acct hidden" id="member">
+      <a class="me" href="compte.html"><i id="meInitial">B</i><span>Mon compte</span></a>
+    </div>
+  </div>
+</header>
 
-  <!-- Vérification de l'adresse e-mail -->
-  <section id="v-verify" class="hidden">
-    <div class="card stack center">
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="tag">Lecteur IPTV · Android TV · PC</div>
+      <h1>Ton IPTV,<br><em>enfin simple.</em></h1>
+      <p class="lead">Binaire lit l'abonnement IPTV que tu as déjà, avec une interface claire pensée pour la télécommande. Tes chaînes, tes films et tes séries sur toutes tes TV, sans jamais retaper tes codes.</p>
+      <div class="cta">
+        <a class="btn red big" href="compte.html">Essayer 7 jours gratuits</a>
+        <a class="btn ghost big" href="telechargement.html">Télécharger l'appli</a>
+      </div>
+      <p class="small">Sans engagement. Binaire ne fournit aucune chaîne : il lit ton propre abonnement.</p>
+    </div>
+    <div style="position:relative">
       <div class="tv" aria-hidden="true">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f2f4f8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        <div class="screen">
+          <div class="sbar"><img src="logo.png" alt=""><span class="pill">★ Premium</span><span class="clock">20:45</span></div>
+          <div class="tiles">
+            <div class="tile t1"><b>TV</b><span>Chaînes en direct</span></div>
+            <div class="tile t2"><b>FILMS</b><span>Reprendre · Ma liste</span></div>
+            <div class="tile t3"><b>SÉRIES</b><span>Épisodes à suivre</span></div>
+          </div>
+          <div class="row">
+            <img src="demo/film1.jpg" alt=""><img src="demo/film3.jpg" alt=""><img src="demo/serie1.jpg" alt=""><img src="demo/film4.jpg" alt=""><img src="demo/serie2.jpg" alt=""><img src="demo/film6.jpg" alt="">
+          </div>
+        </div>
       </div>
-      <h1>Confirme ton e-mail</h1>
-      <p class="lead" style="margin:0">On t'a envoyé un lien à <strong id="vf-email"></strong>. Ouvre-le, puis reviens ici : la suite se fait toute seule.</p>
-      <p class="hint" style="margin:0">Rien reçu ? Regarde dans les spams, ou renvoie l'e-mail.</p>
-      <div class="msg" id="vf-msg" role="alert"></div>
-      <button type="button" id="vf-check">J'ai cliqué sur le lien</button>
-      <button type="button" class="secondary" id="vf-resend">Renvoyer l'e-mail</button>
-      <button type="button" class="ghost" id="vf-out">Changer d'adresse</button>
+      <div class="glow"></div>
     </div>
   </section>
 
-  <!-- Ajouter un abonnement -->
-  <section id="v-sub" class="hidden">
-    <h1 id="sub-title">Ajoute ton abonnement</h1>
-    <p class="lead">Les identifiants Xtream Codes donnés par ton fournisseur. Tu ne les taperas plus jamais sur la TV.</p>
-    <form id="f-sub" class="card stack" novalidate>
-      <label>Nom (pour t'y retrouver)
-        <input type="text" id="s-name" placeholder="Mon abonnement" maxlength="40">
-      </label>
-      <div class="tabs" role="tablist" style="margin:0">
-        <button type="button" role="tab" id="tab-xtream" aria-selected="true">Xtream</button>
-        <button type="button" role="tab" id="tab-m3u" aria-selected="false">Lien M3U</button>
-        <button type="button" role="tab" id="tab-stalker" aria-selected="false">Portail MAC</button>
-      </div>
-      <div class="stack" id="xtream-fields">
-        <label>Serveur
-          <input type="url" id="s-server" placeholder="http://exemple.com:8080" autocapitalize="off" autocorrect="off" spellcheck="false">
-        </label>
-        <label>Nom d'utilisateur
-          <input type="text" id="s-user" autocapitalize="off" autocorrect="off" spellcheck="false">
-        </label>
-        <label>Mot de passe
-          <input type="password" id="s-pass" autocapitalize="off" autocorrect="off" spellcheck="false">
-        </label>
-        <label class="check"><input type="checkbox" id="s-show"> Afficher le mot de passe</label>
-        <p class="hint">Astuce : colle ton lien M3U complet dans « Serveur », les champs se remplissent tout seuls.</p>
-      </div>
-      <div class="stack hidden" id="m3u-fields">
-        <label>Lien de la liste M3U
-          <input type="url" id="s-m3u" placeholder="http://exemple.com/liste.m3u" autocapitalize="off" autocorrect="off" spellcheck="false">
-        </label>
-        <p class="hint">Le lien que t'a donné ton fournisseur. Chaînes, films et séries sont rangés automatiquement.</p>
-      </div>
-      <div class="stack hidden" id="stalker-fields">
-        <label>Adresse du portail
-          <input type="url" id="s-portal" placeholder="http://exemple.com:8080/c/" autocapitalize="off" autocorrect="off" spellcheck="false">
-        </label>
-        <label>Adresse MAC
-          <input type="text" id="s-mac" placeholder="00:1A:79:XX:XX:XX" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="17">
-        </label>
-        <button type="button" class="secondary" id="gen-mac">Générer une MAC</button>
-        <p class="hint">Pour un abonnement « portail Stalker/MAG ». Donne cette MAC à ton fournisseur pour qu'il y rattache ta ligne, puis entre l'adresse du portail qu'il t'indique.</p>
-      </div>
-      <div class="msg" id="s-msg" role="alert"></div>
-      <button type="submit" id="s-submit">Enregistrer l'abonnement</button>
-      <button type="button" class="ghost" id="s-cancel">Annuler</button>
-    </form>
-  </section>
+  <div class="devices">
+    <span>Android TV &amp; Google TV</span><span>Fire TV Stick</span><span>Box Android</span><span>Téléphones Android</span><span>PC Windows</span><span>Google Play</span>
+  </div>
 
-  <!-- Autoriser une TV -->
-  <section id="v-approve" class="hidden">
-    <div class="card stack center">
-      <div class="tv" aria-hidden="true">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#f2f4f8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-      </div>
-      <h1>Autoriser cet appareil ?</h1>
-      <p class="lead" style="margin:0">Un appareil demande l'accès à ton compte avec le code</p>
-      <div class="code" id="ap-code"></div>
-      <p class="hint" id="ap-model" style="margin:0"></p>
-      <p class="hint" style="margin:0">Sur le compte <b id="ap-acct"></b> · <a href="#" id="ap-switch">pas toi ? Changer de compte</a></p>
-      <label style="text-align:left">Nom de l'appareil
-        <input type="text" id="ap-name" maxlength="30" placeholder="TV du salon">
-      </label>
-      <div class="msg" id="ap-msg" role="alert"></div>
-      <button type="button" id="ap-ok">Autoriser</button>
-      <button type="button" class="ghost" id="ap-no">Ce n'est pas moi</button>
+  <section class="block" id="fonctions">
+    <h2>Tout ce qu'il faut, rien de compliqué</h2>
+    <p class="sub">Une appli pensée d'abord pour la télécommande, aussi agréable sur téléphone et sur PC.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">📺</div><h3>TV, Films, Séries</h3><p>Un accueil en grandes tuiles, les catégories de ton fournisseur, le guide des programmes et la recherche.</p></div>
+      <div class="card"><div class="ic">⏯️</div><h3>Reprise de lecture</h3><p>Reprends un film là où tu l'as laissé, retrouve l'épisode suivant de chaque série et ta liste à regarder.</p></div>
+      <div class="card"><div class="ic">👨‍👩‍👧</div><h3>Profils famille</h3><p>Un profil par personne avec son avatar, sa couleur, ses favoris, et un code parental pour les enfants.</p></div>
+      <div class="card"><div class="ic">🔄</div><h3>Synchronisé partout</h3><p>Ton compte Binaire garde ton abonnement et tes profils : sur une nouvelle TV, tu scannes un QR code et c'est prêt.</p></div>
+      <div class="card"><div class="ic">🖥️</div><h3>Multi-TV</h3><p>Regarde la même chose sur plusieurs TV de la maison, avec pause et avance partagées.</p></div>
+      <div class="card"><div class="ic">🔌</div><h3>Compatible avec ton fournisseur</h3><p>Xtream Codes, portail MAG et listes M3U. Audio VF ou VO, sous-titres, formats d'image et décodeur renforcé.</p></div>
     </div>
   </section>
 
-  <!-- Succès -->
-  <section id="v-done" class="hidden">
-    <div class="card stack center">
-      <div class="tv" aria-hidden="true" style="background: rgba(60,207,122,0.16)">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3ccf7a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
-      </div>
-      <h1>C'est fait !</h1>
-      <p class="lead" style="margin:0">Regarde ta TV : elle se connecte toute seule à ton abonnement.</p>
-      <button type="button" class="secondary" id="done-account">Voir mon compte</button>
+  <section class="block">
+    <h2>Prêt en 3 étapes</h2>
+    <p class="sub">Tu n'as besoin que de ton abonnement IPTV actuel.</p>
+    <div class="steps">
+      <div class="card step"><h3>Installe Binaire</h3><p>Sur le Play Store, avec Downloader sur Fire TV et box, ou sur ton PC Windows.</p></div>
+      <div class="card step"><h3>Crée ton compte</h3><p>Ajoute ton abonnement une seule fois sur ce site ou dans l'appli. Tu as 7 jours de Premium offerts.</p></div>
+      <div class="card step"><h3>Scanne le QR code</h3><p>Sur chaque TV, scanne le code avec ton téléphone : tes chaînes et tes profils arrivent tout seuls.</p></div>
     </div>
   </section>
 
-  <!-- Mon compte -->
-  <section id="v-account" class="hidden">
-    <h1>Mon compte</h1>
-    <p class="lead">Tes abonnements et tes appareils Binaire IPTV.</p>
-
-    <form id="f-code" class="card stack" novalidate>
-      <label>Autoriser une TV avec son code
-        <input type="text" id="c-code" placeholder="ABC-123" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false">
-      </label>
-      <div class="msg" id="c-msg" role="alert"></div>
-      <button type="submit" class="secondary">Continuer</button>
-    </form>
-
-    <h2>Ma formule</h2>
-    <div class="card stack" id="plan-box">
-      <div class="plan-now" id="plan-now"><div class="ico">⏳</div><div><div class="t">Chargement…</div></div></div>
-      <table class="compare" aria-label="Gratuit ou Premium">
-        <thead><tr><th></th><th>Gratuit</th><th>Premium</th></tr></thead>
-        <tbody>
-          <tr><td>TV en direct, films et séries</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>Reprise, favoris, VF/VO, sous-titres</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>Profils famille avec avatars et code</td><td class="n">1 profil</td><td class="y">✓</td></tr>
-          <tr><td>Synchronisation entre tous tes appareils</td><td class="n">—</td><td class="y">✓</td></tr>
-          <tr><td>Multi-TV (plusieurs écrans)</td><td class="n">—</td><td class="y">✓</td></tr>
-          <tr><td>Notifications de nouveaux épisodes</td><td class="n">—</td><td class="y">✓</td></tr>
-          <tr><td><a href="windows.html">Version PC Windows</a></td><td class="n">—</td><td class="y">✓</td></tr>
-        </tbody>
-      </table>
-      <div class="offers" id="offers"></div>
-      <p class="hint" id="plan-hint" style="margin:0"></p>
-      <p class="hint" style="margin:0;font-size:12px">En t'abonnant, tu acceptes les <a href="cgv.html">conditions de vente</a>. Sans engagement, résiliable à tout moment.</p>
-    </div>
-
-    <h2>Mon profil</h2>
-    <form id="f-me" class="card stack" novalidate>
-      <label>Pseudo
-        <input type="text" id="me-name" maxlength="30" autocomplete="nickname" placeholder="Ton pseudo">
-      </label>
-      <div class="msg" id="me-msg" role="alert"></div>
-      <button type="submit" class="secondary">Enregistrer le pseudo</button>
-    </form>
-    <details class="card" id="me-sec" style="margin-top:10px">
-      <summary>Changer l'adresse e-mail ou le mot de passe</summary>
-      <div class="stack" style="margin-top:12px">
-        <label>Mot de passe actuel
-          <input type="password" id="me-cur" autocomplete="current-password">
-        </label>
-        <label>Nouvelle adresse e-mail
-          <input type="email" id="me-mail" autocomplete="email" placeholder="nouvelle@adresse.fr">
-        </label>
-        <button type="button" class="secondary" id="me-mail-go">Changer l'adresse e-mail</button>
-        <label>Nouveau mot de passe
-          <input type="password" id="me-pass" autocomplete="new-password" placeholder="6 caractères minimum">
-        </label>
-        <button type="button" class="secondary" id="me-pass-go">Changer le mot de passe</button>
-        <div class="msg" id="me-sec-msg" role="alert"></div>
-        <hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:6px 0">
-        <p class="lead" style="margin:0">Supprimer ton compte efface tes abonnements enregistrés, profils, favoris et reprises sur tous tes appareils. Le mot de passe actuel ci-dessus est demandé.</p>
-        <button type="button" class="secondary" id="me-del" style="color:#ff8a98">Supprimer mon compte</button>
+  <section class="block" id="tarifs">
+    <h2>Gratuit pour commencer</h2>
+    <p class="sub">Passe en Premium quand tu veux, sans engagement.</p>
+    <div class="plans">
+      <div class="card plan">
+        <h3>Gratuit</h3>
+        <div class="price">0 € <small>pour toujours</small></div>
+        <p class="note">L'essentiel pour regarder ton abonnement.</p>
+        <ul>
+          <li>Chaînes TV, films et séries</li>
+          <li>Guide des programmes</li>
+          <li>Favoris et Ma liste</li>
+          <li>Audio et sous-titres au choix</li>
+          <li>1 profil</li>
+        </ul>
+        <a class="btn ghost" href="compte.html">Créer mon compte</a>
       </div>
-    </details>
-
-    <h2>Mes abonnements</h2>
-    <div class="list" id="subs"></div>
-    <button type="button" class="secondary" id="add-sub" style="margin-top:10px; width:100%">+ Ajouter un abonnement</button>
-
-    <h2>Mes appareils</h2>
-    <div class="list" id="devices"></div>
-
-    <h2>Profils</h2>
-    <div class="list" id="profiles"></div>
-    <p class="hint">Les profils se créent et se modifient sur la TV (« Qui regarde ? ») et se synchronisent automatiquement.</p>
-
-    <button type="button" class="ghost" id="logout" style="margin-top:20px; width:100%">Se déconnecter</button>
+      <div class="card plan prem">
+        <span class="badge">7 jours offerts</span>
+        <h3>⭐ Premium</h3>
+        <div class="price">2,99 € <small>par mois</small></div>
+        <p class="note">ou 29,99 € par an, soit 2 mois offerts</p>
+        <ul>
+          <li class="plus">Tout le gratuit, plus :</li>
+          <li>Reprise de lecture</li>
+          <li>Profils famille avec avatars et code</li>
+          <li>Synchronisation entre tous tes appareils</li>
+          <li>Multi-TV sur plusieurs écrans</li>
+          <li>Notifications de nouveaux épisodes</li>
+          <li>Version PC Windows</li>
+          <li>Chargement renforcé contre les coupures</li>
+        </ul>
+        <a class="btn red" href="compte.html">Essayer 7 jours gratuits</a>
+      </div>
+    </div>
   </section>
 
-  <footer>Binaire IPTV · Simple. Numérique. Intuitif.<br>L'appli lit ton abonnement, elle ne fournit aucune chaîne.<br><a href="installation.html">Installation &amp; aide</a> · <a href="telechargement.html">Téléchargement</a> · <a href="cgv.html">Conditions de vente</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="suppression-compte.html">Supprimer son compte</a></footer>
+  <section class="block" id="faq">
+    <h2>Questions fréquentes</h2>
+    <p class="sub">Une autre question ? Écris-nous depuis la page d'aide.</p>
+    <div class="faq">
+      <details><summary>Binaire fournit-il des chaînes ?</summary><p>Non. Binaire est un lecteur : il lit l'abonnement IPTV que tu as déjà auprès de ton fournisseur. Il ne vend, ne fournit et n'héberge aucune chaîne ni aucun film.</p></details>
+      <details><summary>Quels abonnements sont compatibles ?</summary><p>Les abonnements Xtream Codes (adresse, identifiant et mot de passe), les portails MAG (adresse et adresse MAC) et les listes M3U.</p></details>
+      <details><summary>Sur quels appareils ?</summary><p>Android TV, Google TV, Fire TV, box Android, téléphones et tablettes Android, ainsi que les PC Windows. L'iPhone et l'iPad ne sont pas encore pris en charge.</p></details>
+      <details><summary>Comment fonctionne l'essai gratuit ?</summary><p>À la création de ton compte, tu as 7 jours de Premium offerts. Ensuite, tu gardes la version gratuite ou tu passes en Premium.</p></details>
+      <details><summary>Puis-je résilier à tout moment ?</summary><p>Oui, depuis ton espace compte, sans frais ni engagement.</p></details>
+      <details><summary>Mes identifiants sont-ils en sécurité ?</summary><p>Ils sont enregistrés uniquement sur ton compte Binaire, protégé par ton mot de passe, et ne sont jamais visibles par d'autres personnes.</p></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <h2>Ton IPTV mérite mieux</h2>
+    <p class="sub">Crée ton compte en une minute et essaie le Premium pendant 7 jours.</p>
+    <div class="cta">
+      <a class="btn red big" href="compte.html">Créer mon compte</a>
+      <a class="btn ghost big" href="telechargement.html">Télécharger l'appli</a>
+    </div>
+  </section>
 </main>
 
+<footer>
+  <div class="wrap">
+    <div>Binaire IPTV · Simple. Numérique. Intuitif.<br>Édité par ML Digital.</div>
+    <nav>
+      <a href="compte.html">Mon compte</a>
+      <a href="telechargement.html">Téléchargement</a>
+      <a href="installation.html">Installation &amp; aide</a>
+      <a href="retours.html">Nous écrire</a>
+      <a href="cgv.html">Conditions de vente</a>
+      <a href="mentions-legales.html">Mentions légales</a>
+      <a href="confidentialite.html">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="accueil-i18n.js"></script>
 <script src="i18n.js"></script>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-    sendPasswordResetEmail, signOut, sendEmailVerification, reload,
-    EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, deleteUser
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  // Après le clic dans l'e-mail de confirmation → page d'installation avec message de bienvenue.
-  const VERIFY_LINK = { url: "https://byredemptiion.github.io/binaire-iptv/installation.html?bienvenue=1" };
-  import {
-    getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const app = initializeApp({
-    apiKey: "AIzaSyD4AGPutgrGhmttoeeVuHhJQs8rzqJuQac",
-    authDomain: "binaire-iptv.firebaseapp.com",
-    projectId: "binaire-iptv",
-    storageBucket: "binaire-iptv.firebasestorage.app",
-    messagingSenderId: "712562892693",
-    appId: "1:712562892693:web:3c4b359ea30a0fff9b209c"
-  });
-  const auth = getAuth(app);
-  auth.languageCode = "fr";
-  const db = getFirestore(app);
-
-  const COLORS = ["#E5203A", "#3B7BF6", "#16A34A", "#EA7A0C", "#8B5CF6", "#DB2777", "#0E9F9A", "#C9A227"];
-  const $ = (id) => document.getElementById(id);
-  const views = ["v-loading", "v-auth", "v-verify", "v-sub", "v-approve", "v-done", "v-account"];
-
-  function show(view) {
-    for (const v of views) $(v).classList.toggle("hidden", v !== view);
-    window.scrollTo(0, 0);
+<script>
+  // Sélecteur de langue rangé dans l'en-tête (au lieu de flotter par-dessus les boutons).
+  function moveLang() {
+    var lp = document.querySelector(".lang-pick"), top = document.querySelector(".top .wrap");
+    if (lp && top) top.appendChild(lp);
   }
-  function msg(id, text, ok = false) {
-    const el = $(id);
-    el.textContent = (window.t ? t(text || "") : (text || ""));
-    el.className = "msg" + (text ? (ok ? " ok" : " err") : "");
-  }
-  function cleanCode(v) {
-    return (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-  }
-  function prettyCode(c) { return c.length === 6 ? c.slice(0, 3) + "-" + c.slice(3) : c; }
-  function esc(s) {
-    return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-  }
-  function authError(e) {
-    const c = (e && e.code) || "";
-    if (c.includes("email-already-in-use")) return "Un compte existe déjà avec cet e-mail : utilise « Se connecter ».";
-    if (c.includes("invalid-email")) return "Cette adresse e-mail n'est pas valide.";
-    if (c.includes("weak-password")) return "Mot de passe trop court (6 caractères minimum).";
-    if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "E-mail ou mot de passe incorrect.";
-    if (c.includes("too-many-requests")) return "Trop d'essais. Réessaie dans quelques minutes.";
-    if (c.includes("network")) return "Pas de connexion Internet.";
-    if (c.includes("permission-denied")) return "Action refusée par le serveur.";
-    return "Une erreur est survenue (" + (c || (e && e.message) || "inconnue") + ").";
-  }
-
-  // ---------- État ----------
-  let pendingCode = cleanCode(new URLSearchParams(location.search).get("code"));
-  let mode = "signup";
-  let editingSub = null;      // id de l'abonnement modifié, ou null
-  let afterSub = null;        // que faire après l'enregistrement d'un abonnement
-  let pendingSignup = null;   // { name, country } capturés à l'inscription
-
-  // Pays depuis la langue du navigateur (ex. "fr-FR" -> "FR"). Respectueux : pas d'IP/GPS.
-  function detectCountry() {
-    try {
-      const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
-      for (const l of langs) {
-        const region = (l && l.includes("-")) ? l.split("-").pop().toUpperCase() : "";
-        if (/^[A-Z]{2}$/.test(region)) return region;
-      }
-    } catch (e) {}
-    return "";
-  }
-
-  // ---------- Connexion ----------
-  function setMode(m) {
-    mode = m;
-    $("tab-signup").setAttribute("aria-selected", m === "signup");
-    $("tab-login").setAttribute("aria-selected", m === "login");
-    $("a-submit").textContent = m === "signup" ? t("Créer mon compte") : t("Se connecter");
-    $("a-pass").autocomplete = m === "signup" ? "new-password" : "current-password";
-    $("a-forgot").classList.toggle("hidden", m !== "login");
-    $("a-name-row").classList.toggle("hidden", m !== "signup");
-    msg("a-msg", "");
-  }
-  $("tab-signup").onclick = () => setMode("signup");
-  $("tab-login").onclick = () => setMode("login");
-  $("a-show").onchange = (e) => { $("a-pass").type = e.target.checked ? "text" : "password"; };
-  $("s-show").onchange = (e) => { $("s-pass").type = e.target.checked ? "text" : "password"; };
-
-  $("f-auth").onsubmit = async (e) => {
-    e.preventDefault();
-    const email = $("a-email").value.trim();
-    const pass = $("a-pass").value;
-    if (!email || !pass) return msg("a-msg", "Remplis l'e-mail et le mot de passe.");
-    $("a-submit").disabled = true;
-    msg("a-msg", "");
-    try {
-      if (mode === "signup") {
-        pendingSignup = { name: $("a-name").value.trim(), country: detectCountry() };
-        const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        try { await sendEmailVerification(cred.user, VERIFY_LINK); } catch (err) { /* renvoyable depuis l'écran suivant */ }
-      } else await signInWithEmailAndPassword(auth, email, pass);
-    } catch (err) {
-      const c = (err && err.code) || "";
-      if (c.includes("email-already-in-use")) setMode("login");
-      msg("a-msg", authError(err));
-      if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("email-already-in-use")) $("a-forgot").classList.remove("hidden");
-    } finally {
-      $("a-submit").disabled = false;
-    }
-  };
-  $("a-forgot").onclick = async () => {
-    const email = $("a-email").value.trim();
-    if (!email) return msg("a-msg", "Écris d'abord ton e-mail ci-dessus.");
-    try {
-      await sendPasswordResetEmail(auth, email);
-      msg("a-msg", "E-mail envoyé : suis le lien pour choisir un nouveau mot de passe.", true);
-    } catch (err) {
-      msg("a-msg", authError(err));
-    }
-  };
-  $("logout").onclick = () => signOut(auth);
-  // Code TV en cours : se déconnecter sans perdre le code (ex. compte prêté resté connecté sur le téléphone).
-  $("ap-switch").onclick = (e) => { e.preventDefault(); signOut(auth); };
-
-  // ---------- Mon profil : pseudo, e-mail, mot de passe ----------
-  $("f-me").onsubmit = async (e) => {
-    e.preventDefault();
-    const name = $("me-name").value.trim();
-    if (name.length < 2) return msg("me-msg", "Le pseudo doit faire au moins 2 caractères");
-    try {
-      await setDoc(doc(db, "users", auth.currentUser.uid), { name: name.slice(0, 30) }, { merge: true });
-      msg("me-msg", "Pseudo enregistré", true);
-    } catch (err) { msg("me-msg", "Impossible d'enregistrer pour l'instant"); }
-  };
-  async function reauth() {
-    const cur = $("me-cur").value;
-    if (!cur) { msg("me-sec-msg", "Entre ton mot de passe actuel"); return false; }
-    try {
-      await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, cur));
-      return true;
-    } catch (err) {
-      const c = err && err.code || "";
-      msg("me-sec-msg", c.includes("too-many") ? "Trop d'essais, réessaie dans quelques minutes" : "Mot de passe actuel incorrect");
-      return false;
-    }
-  }
-  $("me-mail-go").onclick = async () => {
-    const mail = $("me-mail").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return msg("me-sec-msg", "Adresse e-mail invalide");
-    if (!(await reauth())) return;
-    try {
-      await verifyBeforeUpdateEmail(auth.currentUser, mail);
-      msg("me-sec-msg", "Lien envoyé à la nouvelle adresse : clique dessus pour valider le changement", true);
-      $("me-mail").value = ""; $("me-cur").value = "";
-    } catch (err) {
-      const c = err && err.code || "";
-      msg("me-sec-msg", c.includes("email-already-in-use") ? "Cette adresse est déjà utilisée par un autre compte" : c.includes("invalid-email") ? "Adresse e-mail invalide" : "Impossible pour l'instant, vérifie ta connexion");
-    }
-  };
-  $("me-del").onclick = async () => {
-    const q = "Supprimer définitivement ton compte Binaire ? Cette action est irréversible.";
-    if (!confirm(window.t ? t(q) : q)) return;
-    if (!(await reauth())) return;
-    try {
-      const uid = auth.currentUser.uid;
-      for (const col of ["subs", "profiles", "devices", "live"]) {
-        const snap = await getDocs(collection(db, "users", uid, col)).catch(() => null);
-        if (snap) await Promise.all(snap.docs.map((d) => deleteDoc(d.ref).catch(() => {})));
-      }
-      await deleteDoc(doc(db, "users", uid)).catch(() => {});
-      await deleteUser(auth.currentUser);
-      const done = "Ton compte a été supprimé.";
-      alert(window.t ? t(done) : done);
-    } catch (err) { msg("me-sec-msg", "Impossible pour l'instant, vérifie ta connexion"); }
-  };
-  $("me-pass-go").onclick = async () => {
-    const np = $("me-pass").value;
-    if (np.length < 6) return msg("me-sec-msg", "6 caractères minimum");
-    if (!(await reauth())) return;
-    try {
-      await updatePassword(auth.currentUser, np);
-      msg("me-sec-msg", "Mot de passe changé", true);
-      $("me-pass").value = ""; $("me-cur").value = "";
-    } catch (err) { msg("me-sec-msg", (err && err.code || "").includes("weak") ? "6 caractères minimum" : "Impossible pour l'instant, vérifie ta connexion"); }
-  };
-
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      $("who").textContent = "";
-      $("auth-title").textContent = pendingCode ? t("Connecte ta TV") : t("Ton compte Binaire");
-      $("auth-lead").textContent = pendingCode
-        ? t("Crée ton compte Binaire (ou connecte-toi) pour autoriser ta TV. Ensuite, plus rien à taper.")
-        : t("Une seule fois : ensuite ton abonnement et tes profils te suivent sur toutes tes TV, box et téléphones.");
-      setMode(blockedNotice ? "login" : "signup");
-      if (blockedNotice) msg("a-msg", "Ce compte est suspendu. Contacte le support Binaire.");
-      blockedNotice = false;
-      show("v-auth");
-      return;
-    }
-    $("who").textContent = user.email || "";
-    if (!user.emailVerified) return showVerify(user);
-    try {
-      await saveProfile(user);
-    } catch (err) { /* sans gravité */ }
-    if (await isBlocked()) return;
-    if (pendingCode) await startApprove(pendingCode);
-    else await openAccount();
-  });
-
-  // ---------- Fiche du compte (visible par l'administrateur, sans les codes IPTV) ----------
-  async function saveProfile(user) {
-    const created = Date.parse(user.metadata && user.metadata.creationTime) || Date.now();
-    const extra = {};
-    if (pendingSignup) {
-      if (pendingSignup.name) extra.name = pendingSignup.name;
-      if (pendingSignup.country) extra.country = pendingSignup.country;
-      pendingSignup = null;
-    }
-    await setDoc(doc(db, "users", user.uid), { email: user.email || "", createdAt: created, lastLogin: Date.now(), ...extra }, { merge: true });
-  }
-  let blockedNotice = false;
-  async function isBlocked() {
-    try {
-      const snap = await getDoc(doc(db, "users", auth.currentUser.uid));
-      if (snap.exists() && snap.data().blocked) {
-        blockedNotice = true;
-        await signOut(auth);
-        return true;
-      }
-    } catch (err) {}
-    return false;
-  }
-
-  // ---------- Vérification de l'e-mail ----------
-  let verifyTimer = null;
-  function showVerify(user) {
-    $("vf-email").textContent = user.email || "";
-    msg("vf-msg", "");
-    show("v-verify");
-    clearInterval(verifyTimer);
-    verifyTimer = setInterval(() => checkVerified(false), 4000);
-  }
-  async function checkVerified(manual) {
-    const user = auth.currentUser;
-    if (!user) return clearInterval(verifyTimer);
-    try {
-      await reload(user);
-      if (!auth.currentUser.emailVerified) {
-        if (manual) msg("vf-msg", "Pas encore confirmé. Ouvre le lien reçu par mail, puis réessaie.");
-        return;
-      }
-      clearInterval(verifyTimer);
-      await auth.currentUser.getIdToken(true); // jeton à jour pour le serveur
-      $("who").textContent = auth.currentUser.email || "";
-      try { await saveProfile(auth.currentUser); } catch (err) {}
-      if (await isBlocked()) return;
-      if (pendingCode) await startApprove(pendingCode);
-      else await openAccount();
-    } catch (err) {
-      if (manual) msg("vf-msg", authError(err));
-    }
-  }
-  $("vf-check").onclick = () => checkVerified(true);
-  $("vf-resend").onclick = async () => {
-    try {
-      await sendEmailVerification(auth.currentUser, VERIFY_LINK);
-      msg("vf-msg", "E-mail renvoyé.", true);
-    } catch (err) {
-      msg("vf-msg", authError(err));
-    }
-  };
-  $("vf-out").onclick = () => { clearInterval(verifyTimer); signOut(auth); };
-
-  // ---------- Abonnements ----------
-  async function loadSubs() {
-    const snap = await getDocs(collection(db, "users", auth.currentUser.uid, "subs"));
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  }
-
-  const M3U = "m3u:";
-  const STALKER = "stalker:";
-  let subMode = "xtream";
-  function setSubMode(m) {
-    subMode = m;
-    $("tab-xtream").setAttribute("aria-selected", m === "xtream");
-    $("tab-m3u").setAttribute("aria-selected", m === "m3u");
-    $("tab-stalker").setAttribute("aria-selected", m === "stalker");
-    $("xtream-fields").classList.toggle("hidden", m !== "xtream");
-    $("m3u-fields").classList.toggle("hidden", m !== "m3u");
-    $("stalker-fields").classList.toggle("hidden", m !== "stalker");
-    msg("s-msg", "");
-  }
-  $("tab-xtream").onclick = () => setSubMode("xtream");
-  $("tab-m3u").onclick = () => setSubMode("m3u");
-  $("tab-stalker").onclick = () => setSubMode("stalker");
-
-  function randomMac() {
-    const b = () => Math.floor(Math.random() * 256).toString(16).padStart(2, "0").toUpperCase();
-    return `00:1A:79:${b()}:${b()}:${b()}`;
-  }
-  $("gen-mac").onclick = () => { $("s-mac").value = randomMac(); };
-
-  function openSubForm(sub, then) {
-    editingSub = sub ? sub.id : null;
-    afterSub = then;
-    $("sub-title").textContent = sub ? t("Modifier l'abonnement") : t("Ajoute ton abonnement");
-    $("s-name").value = sub ? sub.name || "" : "";
-    const isM3u = !!(sub && (sub.server || "").startsWith(M3U));
-    const isStalker = !!(sub && (sub.server || "").startsWith(STALKER));
-    setSubMode(isStalker ? "stalker" : isM3u ? "m3u" : "xtream");
-    $("s-m3u").value = isM3u ? sub.server.slice(M3U.length) : "";
-    $("s-portal").value = isStalker ? sub.server.slice(STALKER.length) : "";
-    $("s-mac").value = isStalker ? sub.user || "" : "";
-    $("s-server").value = sub && !isM3u && !isStalker ? sub.server || "" : "";
-    $("s-user").value = sub && !isM3u && !isStalker ? sub.user || "" : "";
-    $("s-pass").value = sub && !isM3u && !isStalker ? sub.pass || "" : "";
-    $("s-cancel").classList.toggle("hidden", !then || then === "approve-required");
-    msg("s-msg", "");
-    show("v-sub");
-  }
-
-  $("s-server").addEventListener("input", (e) => {
-    const v = e.target.value.trim();
-    if (!v.includes("username=")) return;
-    try {
-      const u = new URL(v.includes("://") ? v : "http://" + v);
-      const user = u.searchParams.get("username");
-      const pass = u.searchParams.get("password");
-      if (user) $("s-user").value = user;
-      if (pass) $("s-pass").value = pass;
-      e.target.value = u.protocol + "//" + u.host;
-      msg("s-msg", "Lien M3U détecté : identifiants remplis.", true);
-    } catch (err) { /* lien incomplet, on attend la suite */ }
-  });
-
-  $("s-cancel").onclick = () => (afterSub === "approve" ? startApprove(pendingCode) : openAccount());
-
-  // Un lien M3U qui contient l'identifiant est en fait un abonnement Xtream : on remplit les champs.
-  $("s-m3u").addEventListener("input", (e) => {
-    const v = e.target.value.trim();
-    if (!v.includes("username=")) return;
-    setSubMode("xtream");
-    $("s-server").value = v;
-    $("s-server").dispatchEvent(new Event("input"));
-    e.target.value = "";
-  });
-
-  $("f-sub").onsubmit = async (e) => {
-    e.preventDefault();
-    let server, user, pass;
-    if (subMode === "m3u") {
-      let link = $("s-m3u").value.trim();
-      if (!link) return msg("s-msg", "Colle le lien de ta liste M3U.");
-      if (!/^https?:\/\//i.test(link)) link = "http://" + link;
-      try { new URL(link); } catch (err) { return msg("s-msg", "Ce lien n'est pas valide."); }
-      server = M3U + link; user = "m3u"; pass = "m3u";
-    } else if (subMode === "stalker") {
-      let portal = $("s-portal").value.trim();
-      const macRaw = $("s-mac").value.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
-      if (!portal) return msg("s-msg", "Entre l'adresse du portail.");
-      if (!/^https?:\/\//i.test(portal)) portal = "http://" + portal;
-      try { new URL(portal); } catch (err) { return msg("s-msg", "L'adresse du portail n'est pas valide."); }
-      if (macRaw.length !== 12) return msg("s-msg", "La MAC doit avoir 12 caractères (ex. 00:1A:79:AA:BB:CC).");
-      server = STALKER + portal.replace(/\/+$/, ""); user = macRaw.match(/.{2}/g).join(":"); pass = "";
-    } else {
-      server = $("s-server").value.trim();
-      user = $("s-user").value.trim();
-      pass = $("s-pass").value.trim();
-      if (!server || !user || !pass) return msg("s-msg", "Remplis le serveur, le nom d'utilisateur et le mot de passe.");
-      if (!/^https?:\/\//i.test(server)) server = "http://" + server;
-      server = server.replace(/\/(player_api\.php|get\.php|c)\/?$/i, "").replace(/\/+$/, "");
-    }
-    $("s-submit").disabled = true;
-    try {
-      const id = editingSub || ("s" + Date.now().toString(36));
-      await setDoc(doc(db, "users", auth.currentUser.uid, "subs", id), {
-        name: $("s-name").value.trim() || "Mon abonnement",
-        server, user, pass,
-        updatedAt: Date.now()
-      }, { merge: true });
-      if (afterSub === "approve" || afterSub === "approve-required") await startApprove(pendingCode);
-      else await openAccount();
-    } catch (err) {
-      msg("s-msg", authError(err));
-    } finally {
-      $("s-submit").disabled = false;
-    }
-  };
-
-  // ---------- Autorisation d'une TV ----------
-  let approving = null; // { code, tvUid, model }
-
-  async function startApprove(code) {
-    pendingCode = code;
-    msg("ap-msg", "");
-    $("ap-acct").textContent = (auth.currentUser && auth.currentUser.email) || "";
-    show("v-loading");
-    let snap;
-    try {
-      snap = await getDoc(doc(db, "activations", code));
-    } catch (err) {
-      pendingCode = "";
-      await openAccount();
-      return msg("c-msg", authError(err));
-    }
-    if (!snap.exists()) {
-      pendingCode = "";
-      await openAccount();
-      return msg("c-msg", "Code inconnu ou expiré. Vérifie le code affiché sur la TV.");
-    }
-    const a = snap.data();
-    if (a.owner) {
-      pendingCode = "";
-      history.replaceState(null, "", location.pathname);
-      if (a.owner === auth.currentUser.uid) return show("v-done");
-      await openAccount();
-      return msg("c-msg", "Ce code a déjà été utilisé.");
-    }
-    // Il faut au moins un abonnement dans le compte pour que la TV ait quelque chose à lire.
-    const subs = await loadSubs();
-    if (subs.length === 0) return openSubForm(null, "approve-required");
-    approving = { code, tvUid: a.tvUid, model: a.model || "" };
-    $("ap-code").textContent = prettyCode(code);
-    $("ap-model").textContent = a.model ? t("Appareil : ") + a.model : "";
-    $("ap-name").value = "";
-    show("v-approve");
-    $("ap-name").focus();
-  }
-
-  $("ap-ok").onclick = async () => {
-    if (!approving) return;
-    const uid = auth.currentUser.uid;
-    const name = $("ap-name").value.trim() || approving.model || "Ma TV";
-    $("ap-ok").disabled = true;
-    msg("ap-msg", "");
-    try {
-      // 1. l'appareil est ajouté au compte, 2. la demande est validée (la TV le détecte).
-      await setDoc(doc(db, "users", uid, "devices", approving.tvUid), {
-        name, model: approving.model, addedAt: Date.now(), lastSeen: Date.now()
-      });
-      await updateDoc(doc(db, "activations", approving.code), {
-        owner: uid, email: auth.currentUser.email || "", deviceName: name, approvedAt: Date.now()
-      });
-      approving = null;
-      pendingCode = "";
-      history.replaceState(null, "", location.pathname);
-      show("v-done");
-    } catch (err) {
-      msg("ap-msg", authError(err));
-    } finally {
-      $("ap-ok").disabled = false;
-    }
-  };
-  $("ap-no").onclick = async () => {
-    approving = null;
-    pendingCode = "";
-    history.replaceState(null, "", location.pathname);
-    await openAccount();
-  };
-  $("done-account").onclick = () => openAccount();
-
-  $("f-code").onsubmit = async (e) => {
-    e.preventDefault();
-    const c = cleanCode($("c-code").value);
-    if (c.length !== 6) return msg("c-msg", "Le code fait 6 caractères (ex. ABC-123).");
-    $("c-code").value = "";
-    msg("c-msg", "");
-    await startApprove(c);
-  };
-
-  // ---------- Ma formule (Gratuit / Premium) ----------
-  // Liens de paiement Stripe : à remplir quand le compte Stripe de ML Digital est prêt.
-  const OFFERS = [
-    { id: "monthly", name: "Mensuel", price: "2,99 €", per: "par mois", link: "https://buy.stripe.com/fZu6ozbqe9zAgym7KP1gs00" },
-    { id: "yearly", name: "Annuel", price: "29,99 €", per: "par an · 2 mois offerts", link: "https://buy.stripe.com/6oU14f9i68vwbe2aX11gs01", best: true }
-  ];
-  const TRIAL_DAYS = 7;
-  const PORTAL = "https://billing.stripe.com/p/login/fZu6ozbqe9zAgym7KP1gs00";
-  const fmtDate = (t) => new Date(t).toLocaleDateString(document.documentElement.lang || "fr-FR", { day: "numeric", month: "long", year: "numeric" });
-  function planState(u) {
-    const now = Date.now();
-    const p = u.plan || "free";
-    if (p === "founder") return { k: "founder", title: "👑 " + t("Fondateur de Binaire"), sub: t("Premium à vie · Créateur de l'appli") };
-    if (p === "lifetime") return { k: "lifetime", title: t("Premium à vie"), sub: t("Merci pour ton soutien !") };
-    if (p === "gift" || p === "tester") return { k: p, title: t("Premium offert"), sub: p === "tester" ? t("Merci d'avoir testé Binaire !") : "" };
-    if ((p === "monthly" || p === "yearly") && (!u.planUntil || u.planUntil > now))
-      return { k: p, title: p === "monthly" ? t("Premium mensuel") : t("Premium annuel"), sub: u.planUntil ? t("Renouvellement le") + " " + fmtDate(u.planUntil) : "" };
-    if (u.trialUntil && u.trialUntil > now)
-      return { k: "trial", title: t("Essai Premium gratuit"), sub: t("Jusqu'au") + " " + fmtDate(u.trialUntil) };
-    return { k: "free", title: t("Version gratuite"), sub: u.trialUntil ? t("Ton essai Premium est terminé.") : "" };
-  }
-  async function renderPlan(uid) {
-    let u = {};
-    try {
-      const d = await getDoc(doc(db, "users", uid));
-      u = d.exists() ? d.data() : {};
-      // Premier passage : on démarre l'essai Premium de 7 jours (une seule fois par compte).
-      if (d.exists() && !u.trialUntil && (!u.plan || u.plan === "free")) {
-        const until = Date.now() + TRIAL_DAYS * 86400000;
-        await updateDoc(doc(db, "users", uid), { trialUntil: until });
-        u.trialUntil = until;
-      }
-    } catch (e) { /* la carte reste utilisable en lecture seule */ }
-    const st = planState(u);
-    const premium = st.k !== "free";
-    const box = $("plan-now");
-    box.className = "plan-now" + (premium ? " premium" : "");
-    box.innerHTML = `<div class="ico">${st.k === "founder" ? "👑" : premium ? "⭐" : "📺"}</div><div><div class="t">${esc(st.title)}</div>${st.sub ? `<div class="s">${esc(st.sub)}</div>` : ""}</div>`;
-    const paid = ["monthly", "yearly", "lifetime", "gift", "tester", "founder"].includes(st.k);
-    $("offers").innerHTML = paid ? "" : OFFERS.map((o) => `<div class="offer${o.best ? " best" : ""}">
-        <div><b>${esc(t(o.name))}</b></div><div class="p">${esc(o.price)}</div><div class="d">${esc(t(o.per))}</div>
-        ${o.link ? `<a class="btn-link" href="${esc(o.link)}?client_reference_id=${encodeURIComponent(uid)}&prefilled_email=${encodeURIComponent(auth.currentUser.email || "")}" target="_blank" rel="noopener"><button type="button" style="width:100%;margin-top:8px">${esc(t("Choisir"))}</button></a>`
-          : `<button type="button" class="secondary" disabled style="width:100%;margin-top:8px">${esc(t("Bientôt disponible"))}</button>`}
-      </div>`).join("");
-    $("plan-hint").textContent = paid ? "" : t("Sur Google Play, l'abonnement se prend directement dans l'appli. Résiliable à tout moment.");
-    // Abonnement payé sur le site : lien vers le portail Stripe (résilier, changer de carte, factures).
-    if ((st.k === "monthly" || st.k === "yearly") && u.planSource !== "play") {
-      $("offers").innerHTML = `<a href="${PORTAL}?prefilled_email=${encodeURIComponent(auth.currentUser.email || "")}" target="_blank" rel="noopener"><button type="button" class="secondary" style="width:100%">${esc(t("Gérer mon abonnement (factures, carte, résiliation)"))}</button></a>`;
-    }
-    // Retour de Stripe après paiement : le Premium est activé à la main pour l'instant.
-    if (new URLSearchParams(location.search).has("paye") && !paid) {
-      $("plan-hint").textContent = t("Merci pour ton paiement ! Ton Premium sera activé sur ce compte dans les prochaines heures.");
-    }
-  }
-
-  // ---------- Mon compte ----------
-  async function openAccount() {
-    show("v-account");
-    const uid = auth.currentUser.uid;
-    msg("me-msg", ""); msg("me-sec-msg", "");
-    getDoc(doc(db, "users", uid)).then((d) => { $("me-name").value = (d.exists() && d.data().name) || ""; }).catch(() => {});
-    renderPlan(uid);
-    const subsBox = $("subs");
-    const devBox = $("devices");
-    const profBox = $("profiles");
-    subsBox.innerHTML = devBox.innerHTML = profBox.innerHTML = '<p class="empty">Chargement…</p>';
-
-    try {
-      const subs = await loadSubs();
-      // Résumé pour l'administrateur : nombre et types d'abonnements, jamais les codes.
-      const typeOf = (x) => (x.server || "").startsWith(M3U) ? "M3U" : (x.server || "").startsWith(STALKER) ? "Portail MAC" : "Xtream";
-      const types = [...new Set(subs.map(typeOf))];
-      setDoc(doc(db, "users", uid), { subCount: subs.length, subTypes: types, subIds: subs.map((s) => s.id) }, { merge: true }).catch(() => {});
-      subsBox.innerHTML = subs.length ? "" : '<p class="empty">Aucun abonnement pour l\'instant.</p>';
-      for (const s of subs) {
-        const isM3u = (s.server || "").startsWith(M3U);
-        const isStalker = (s.server || "").startsWith(STALKER);
-        const raw = isM3u ? s.server.slice(M3U.length) : isStalker ? s.server.slice(STALKER.length) : s.server;
-        const host = (() => { try { return new URL(raw).host; } catch (e) { return raw; } })();
-        const detail = isM3u ? "Lien M3U" : isStalker ? "Portail · " + esc(s.user) : esc(s.user);
-        const row = document.createElement("div");
-        row.className = "item";
-        row.innerHTML = `<div class="grow"><div class="t">${esc(s.name || t("Abonnement"))}</div><div class="s">${esc(host)} · ${detail}</div></div>`;
-        const edit = document.createElement("button");
-        edit.className = "secondary small"; edit.textContent = "Modifier";
-        edit.onclick = () => openSubForm(s, "account");
-        const del = document.createElement("button");
-        del.className = "ghost small"; del.textContent = "Supprimer";
-        del.onclick = async () => {
-          if (!confirm(t("Supprimer « %s » de ton compte ?").replace("%s", s.name || t("Abonnement")))) return;
-          await deleteDoc(doc(db, "users", uid, "subs", s.id));
-          openAccount();
-        };
-        row.append(edit, del);
-        subsBox.append(row);
-      }
-    } catch (err) { subsBox.innerHTML = `<p class="empty">${esc(authError(err))}</p>`; }
-
-    try {
-      const devs = (await getDocs(collection(db, "users", uid, "devices"))).docs.map((d) => ({ id: d.id, ...d.data() }));
-      devBox.innerHTML = devs.length ? "" : '<p class="empty">Aucun appareil. Ouvre Binaire IPTV sur ta TV et scanne le QR code.</p>';
-      for (const d of devs.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0))) {
-        const seenAt = d.lastSeen ? new Date(d.lastSeen) : null;
-        const seen = seenAt ? seenAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + " à " + seenAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
-        const row = document.createElement("div");
-        row.className = "item";
-        row.innerHTML = `<div class="grow"><div class="t">${esc(d.name || "Appareil")}</div><div class="s">${esc(d.model || "")}</div>${seen ? `<div class="s" style="white-space:normal">${esc(t("Vu le"))} ${esc(seen)}</div>` : ""}</div>`;
-        const del = document.createElement("button");
-        del.className = "secondary small"; del.textContent = "Retirer";
-        del.onclick = async () => {
-          if (!confirm(t("Retirer « %s » ? Il ne pourra plus lire tes abonnements ni tes profils.").replace("%s", d.name || t("cet appareil")))) return;
-          await deleteDoc(doc(db, "users", uid, "devices", d.id));
-          openAccount();
-        };
-        const ren = document.createElement("button");
-        ren.className = "secondary small"; ren.textContent = t("Renommer");
-        ren.style.marginRight = "8px";
-        ren.onclick = async () => {
-          const name = prompt(t("Nouveau nom pour cet appareil :"), d.name || d.model || "");
-          if (name === null) return;
-          const clean = name.trim().slice(0, 40);
-          if (!clean || clean === d.name) return;
-          ren.disabled = true;
-          try {
-            await updateDoc(doc(db, "users", uid, "devices", d.id), { name: clean });
-            openAccount();
-          } catch (err) {
-            ren.disabled = false;
-            alert(authError(err));
-          }
-        };
-        row.append(ren, del);
-        devBox.append(row);
-      }
-    } catch (err) { devBox.innerHTML = `<p class="empty">${esc(authError(err))}</p>`; }
-
-    try {
-      const profs = (await getDocs(collection(db, "users", uid, "profiles"))).docs.map((d) => ({ id: d.id, ...d.data() }));
-      profBox.innerHTML = profs.length ? "" : '<p class="empty">Les profils apparaîtront ici après la première synchronisation de ta TV.</p>';
-      for (const p of profs) {
-        const row = document.createElement("div");
-        row.className = "item";
-        const color = COLORS[Number(p.color) || 0] || COLORS[0];
-        const initial = (p.name || "?").trim().charAt(0).toUpperCase();
-        row.innerHTML = `<div class="avatar" style="background:${color}">${esc(initial)}</div><div class="grow"><div class="t">${esc(p.name || t("Profil"))}</div><div class="s">${p.kid ? t("Profil Enfant") : ""}${p.pin ? (p.kid ? " · " : "") + t("protégé par un code") : ""}</div></div>`;
-        profBox.append(row);
-      }
-    } catch (err) { profBox.innerHTML = `<p class="empty">${esc(authError(err))}</p>`; }
-  }
-
-  $("add-sub").onclick = () => openSubForm(null, "account");
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveLang); else moveLang();
 </script>
-<script src="plans.js" defer></script>
+<script type="module">
+  // Déjà connecté ? On affiche « Mon compte » au lieu de « Se connecter ».
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  try {
+    const app = initializeApp({
+      apiKey: "AIzaSyD4AGPutgrGhmttoeeVuHhJQs8rzqJuQac",
+      authDomain: "binaire-iptv.firebaseapp.com",
+      projectId: "binaire-iptv"
+    });
+    onAuthStateChanged(getAuth(app), (user) => {
+      document.getElementById("guest").classList.toggle("hidden", !!user);
+      document.getElementById("member").classList.toggle("hidden", !user);
+      if (user) {
+        const n = (user.displayName || user.email || "B").trim();
+        document.getElementById("meInitial").textContent = n.charAt(0).toUpperCase();
+      }
+    });
+  } catch (e) { /* hors ligne : on garde « Se connecter » */ }
+</script>
 </body>
 </html>

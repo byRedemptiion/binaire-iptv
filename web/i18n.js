@@ -173,6 +173,7 @@
       "L'appli lit ton abonnement, elle ne fournit aucune chaîne.": "The app reads your subscription, it provides no channels.",
       "Voir mon compte": "View my account",
       "Mon compte": "My account",
+      "🏠 Accueil": "🏠 Home",
       "Tes abonnements et tes appareils Binaire IPTV.": "Your Binaire IPTV subscriptions and devices.",
       "Mes abonnements": "My subscriptions",
       "Aucun abonnement pour l'instant.": "No subscription yet.",
@@ -415,6 +416,7 @@
       "L'appli lit ton abonnement, elle ne fournit aucune chaîne.": "Die App liest dein Abo, sie liefert keine Sender.",
       "Voir mon compte": "Mein Konto ansehen",
       "Mon compte": "Mein Konto",
+      "🏠 Accueil": "🏠 Start",
       "Tes abonnements et tes appareils Binaire IPTV.": "Deine Binaire-IPTV-Abos und -Geräte.",
       "Mes abonnements": "Meine Abos",
       "Aucun abonnement pour l'instant.": "Noch kein Abo.",
@@ -657,6 +659,7 @@
       "L'appli lit ton abonnement, elle ne fournit aucune chaîne.": "La app lee tu suscripción, no proporciona ningún canal.",
       "Voir mon compte": "Ver mi cuenta",
       "Mon compte": "Mi cuenta",
+      "🏠 Accueil": "🏠 Inicio",
       "Tes abonnements et tes appareils Binaire IPTV.": "Tus suscripciones y dispositivos Binaire IPTV.",
       "Mes abonnements": "Mis suscripciones",
       "Aucun abonnement pour l'instant.": "Aún no hay suscripciones.",
@@ -899,6 +902,7 @@
       "L'appli lit ton abonnement, elle ne fournit aucune chaîne.": "L'app legge il tuo abbonamento, non fornisce alcun canale.",
       "Voir mon compte": "Vedi il mio account",
       "Mon compte": "Il mio account",
+      "🏠 Accueil": "🏠 Home",
       "Tes abonnements et tes appareils Binaire IPTV.": "I tuoi abbonamenti e dispositivi Binaire IPTV.",
       "Mes abonnements": "I miei abbonamenti",
       "Aucun abonnement pour l'instant.": "Ancora nessun abbonamento.",
@@ -975,6 +979,13 @@
     }
   };
 
+  // Textes propres à une page (ex. accueil-i18n.js), chargés avant ce fichier.
+  var EXTRA = window.BINAIRE_TR_EXTRA || {};
+  Object.keys(EXTRA).forEach(function (l) {
+    TR[l] = TR[l] || {};
+    Object.keys(EXTRA[l]).forEach(function (k) { TR[l][k] = EXTRA[l][k]; });
+  });
+
   var LANGS = [["fr", "Français"], ["en", "English"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"]];
 
   function pick() {
@@ -1028,6 +1039,7 @@
 
   function selector() {
     var wrap = document.createElement("div");
+    wrap.className = "lang-pick";
     wrap.style.cssText = "position:fixed;top:10px;right:12px;z-index:9999";
     var sel = document.createElement("select");
     sel.setAttribute("aria-label", "Language");
