@@ -191,6 +191,7 @@
         <option value="blocked">Bloqués</option>
       </select>
       <button type="button" class="secondary hidden" id="copy-gmail">Copier les Gmail pour Google Play</button>
+      <button type="button" class="secondary hidden" id="export-netpoche" title="Fichier à importer dans NetPoche › Encaissements. Les ventes déjà importées sont ignorées.">Exporter pour NetPoche</button>
     </div>
 
     <div class="table-wrap" id="table"></div>
@@ -207,6 +208,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { toNetPocheCsv, parisDate } from "./netpoche-export.js";
 
   const app = initializeApp({
     apiKey: "AIzaSyD4AGPutgrGhmttoeeVuHhJQs8rzqJuQac",
@@ -388,6 +390,7 @@
     $("tab-payments").setAttribute("aria-selected", t === "payments");
     $("filter").classList.toggle("hidden", t !== "users");
     $("copy-gmail").classList.toggle("hidden", t !== "testers");
+    $("export-netpoche").classList.toggle("hidden", t !== "payments");
     render();
   }
   $("tab-users").onclick = () => setTab("users");
@@ -716,6 +719,19 @@
       b.disabled = false;
     }
   });
+
+  // Export de tout l'historique des achats vers NetPoche (ML Digital › Encaissements).
+  $("export-netpoche").onclick = () => {
+    const { csv, count } = toNetPocheCsv(payments, users);
+    if (!count) { toast("Aucune vente à exporter."); return; }
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `binaire-ventes-${parisDate(Date.now())}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`${count} vente${count > 1 ? "s" : ""} exportée${count > 1 ? "s" : ""} pour NetPoche`);
+  };
 
   $("copy-gmail").onclick = async () => {
     const list = testers.map((t) => t.email).filter(Boolean).join(", ");
