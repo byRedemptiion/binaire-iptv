@@ -748,7 +748,12 @@ module.exports = function createPlayerHost({ app, getMainWin, crashLog, resource
         toMain("player-fs", { on });
         break;
       }
-      case "focus": { const w = mainWin(); if (w && !w.isFocused()) try { w.focus(); } catch (x) {} break; }
+      case "focus": {
+        // Seulement si Windows n'a vraiment pas Binaire au premier plan (évite de réactiver pour rien).
+        const w = mainWin();
+        if (w && !w.isFocused() && !(IS_WIN && W.foreground() === W.hwndOf(w))) try { w.focus(); } catch (x) {}
+        break;
+      }
       case "retry":
         if (H.opts) { H.altIndex = 0; H.liveReloads = []; H.failed = false; if (H.mpv && H.sock) loadfile(currentUrl(), H.opts, H.opts.live ? 0 : H.st.pos, true); else { H.restarts = 0; restart("bouton Réessayer"); } }
         break;

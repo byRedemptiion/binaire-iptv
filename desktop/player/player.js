@@ -526,7 +526,10 @@ document.addEventListener("mousemove", (e) => {
   showUI();
 });
 // Un clic sur le lecteur rend le clavier à la fenêtre Binaire (au cas où une autre fenêtre l'aurait pris).
-document.addEventListener("mousedown", () => api.send("focus"), true);
+// APRÈS le clic seulement : rendre le clavier pendant l'appui (mousedown) faisait changer la fenêtre
+// active au milieu du clic, Windows l'annulait, et plus aucun bouton ne répondait à la souris
+// (seul le clavier marchait) tant que Binaire n'était pas déjà la fenêtre active.
+document.addEventListener("mouseup", () => setTimeout(() => api.send("focus"), 0), true);
 const onControl = (el) => !!(el && el.closest && el.closest(".ctl, #nextCard, #dlg, .pill, .round, .icon"));
 let clickT = 0;
 $("stage").addEventListener("click", (e) => {
