@@ -51,7 +51,7 @@ class ActivateActivity : BaseActivity() {
         manualUrl = findViewById(R.id.manualUrl)
         codeView.setTextColor(accent)
         findViewById<View>(R.id.qrBox).background = BTheme.rounded(this, 16f, Color.WHITE)
-        manualUrl.text = getString(R.string.activate_manual_url, Cloud.WEB_URL.removePrefix("https://"))
+        manualUrl.text = getString(R.string.activate_manual_url, Cloud.ACCOUNT_URL.removePrefix("https://"))
 
         val btnEmail: Button = findViewById(R.id.btnEmail)
         val btnManual: Button = findViewById(R.id.btnManual)
@@ -98,7 +98,7 @@ class ActivateActivity : BaseActivity() {
                 val c = withContext(Dispatchers.IO) { Cloud.startActivation(this@ActivateActivity) }
                 code = c
                 codeView.text = c.substring(0, 3) + "-" + c.substring(3)
-                qr.setImageBitmap(withContext(Dispatchers.Default) { qrBitmap(Cloud.WEB_URL + "?code=" + c, 600) })
+                qr.setImageBitmap(withContext(Dispatchers.Default) { qrBitmap(Cloud.ACCOUNT_URL + "?code=" + c, 600) })
                 qrLoading.visibility = View.GONE
                 status.text = getString(R.string.activate_waiting_phone)
                 startPolling()

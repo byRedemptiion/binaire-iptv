@@ -126,7 +126,7 @@ class HomeActivity : BaseActivity() {
                 append(
                     if (st.kind == "none") ""
                     else if (BuildConfig.FLAVOR == "play") getString(R.string.premium_how_play)
-                    else getString(R.string.premium_how_site, Cloud.WEB_URL)
+                    else getString(R.string.premium_how_site, Cloud.ACCOUNT_URL)
                 )
             }
         }.trim()
@@ -137,7 +137,7 @@ class HomeActivity : BaseActivity() {
             b.setNeutralButton(R.string.billing_subscribe) { _, _ -> choosePlayOffer { setupPremiumChip(Premium.cached(this)) } }
         } else if (!st.active || st.kind == "trial") {
             if (BuildConfig.FLAVOR != "play") b.setNeutralButton(R.string.premium_open_site) { _, _ ->
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Cloud.WEB_URL))) }
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Cloud.ACCOUNT_URL))) }
             }
         }
         b.show()

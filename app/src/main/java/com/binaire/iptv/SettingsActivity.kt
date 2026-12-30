@@ -135,7 +135,7 @@ class SettingsActivity : BaseActivity() {
                         subs?.firstOrNull { it.id == Cloud.subId(this) }?.name ?: if (subs == null) "…" else "—"
                     ) { pickSub() },
                     SettingRow(getString(R.string.set_sync_now), getString(R.string.set_sync_now_sub), "") { syncNow() },
-                    SettingRow(getString(R.string.set_manage_account), getString(R.string.set_manage_account_sub), Cloud.WEB_URL.removePrefix("https://")),
+                    SettingRow(getString(R.string.set_manage_account), getString(R.string.set_manage_account_sub), Cloud.ACCOUNT_URL.removePrefix("https://")),
                     SettingRow(getString(R.string.set_disconnect), getString(R.string.set_disconnect_sub), "") { unlinkDevice() }
                 )
             } else listOf(
@@ -307,8 +307,8 @@ class SettingsActivity : BaseActivity() {
         if (!st.active || st.kind == "trial") {
             if (StoreBilling.AVAILABLE) rows += SettingRow(getString(R.string.set_prem_subscribe), getString(R.string.set_prem_subscribe_sub), "") {
                 choosePlayOffer { refreshPremium() }
-            } else if (BuildConfig.FLAVOR != "play") rows += SettingRow(getString(R.string.set_prem_subscribe), getString(R.string.set_prem_site_sub), Cloud.WEB_URL.removePrefix("https://").trimEnd('/')) {
-                openUrl(Cloud.WEB_URL)
+            } else if (BuildConfig.FLAVOR != "play") rows += SettingRow(getString(R.string.set_prem_subscribe), getString(R.string.set_prem_site_sub), Cloud.ACCOUNT_URL.removePrefix("https://")) {
+                openUrl(Cloud.ACCOUNT_URL)
             }
         }
         if (paying) {
@@ -414,7 +414,7 @@ class SettingsActivity : BaseActivity() {
     private fun pickSub() {
         val subs = cachedSubs ?: return
         if (subs.isEmpty()) {
-            toast(getString(R.string.set_add_sub_phone, Cloud.WEB_URL.removePrefix("https://")))
+            toast(getString(R.string.set_add_sub_phone, Cloud.ACCOUNT_URL.removePrefix("https://")))
             return
         }
         AlertDialog.Builder(this)

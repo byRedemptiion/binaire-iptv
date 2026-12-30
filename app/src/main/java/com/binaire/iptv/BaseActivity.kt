@@ -123,7 +123,7 @@ abstract class BaseActivity : AppCompatActivity() {
             .setNegativeButton(R.string.common_close, null)
         if (StoreBilling.AVAILABLE) b.setPositiveButton(R.string.billing_subscribe) { _, _ -> choosePlayOffer() }
         else b.setPositiveButton(R.string.premium_open_site) { _, _ ->
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Cloud.WEB_URL))) }
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Cloud.ACCOUNT_URL))) }
         }
         b.show()
         return false

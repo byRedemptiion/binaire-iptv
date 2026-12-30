@@ -23,6 +23,8 @@ object Cloud {
     const val API_KEY = "AIzaSyD4AGPutgrGhmttoeeVuHhJQs8rzqJuQac"
     const val PROJECT = "binaire-iptv"
     const val WEB_URL = "https://byredemptiion.github.io/binaire-iptv/"
+    /** Espace compte du site (l'adresse racine est devenue la page d'accueil de Binaire). */
+    const val ACCOUNT_URL = WEB_URL + "compte.html"
 
     private const val FS = "https://firestore.googleapis.com/v1/projects/$PROJECT/databases/(default)/documents"
     private val JSON = "application/json; charset=utf-8".toMediaType()

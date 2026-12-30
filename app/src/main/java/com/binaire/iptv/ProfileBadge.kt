@@ -23,7 +23,7 @@ object ProfileBadge {
         val canvas = Canvas(out)
         val r = size / 2f
 
-        val avatar = if (Avatars.exists(ctx, p.avatar)) decodeAvatar(ctx, p.avatar!!) else null
+        val avatar = if (Avatars.exists(ctx, p.avatar)) decodeAvatar(ctx, p.avatar!!, size) else null
         if (avatar != null) {
             val square = cropSquare(avatar)
             val scaled = Bitmap.createScaledBitmap(square, size, size, true)
@@ -46,8 +46,11 @@ object ProfileBadge {
         return out
     }
 
-    private fun decodeAvatar(ctx: Context, path: String): Bitmap? =
-        runCatching { ctx.assets.open("avatars/$path").use { BitmapFactory.decodeStream(it) } }.getOrNull()
+    /** Avatar (384 px) décodé directement à la taille affichée (sous-échantillonnage). */
+    private fun decodeAvatar(ctx: Context, path: String, sizePx: Int): Bitmap? = runCatching {
+        val opts = BitmapFactory.Options().apply { inSampleSize = BTheme.sampleSize(384, sizePx) }
+        ctx.assets.open("avatars/$path").use { BitmapFactory.decodeStream(it, null, opts) }
+    }.getOrNull()
 
     private fun cropSquare(b: Bitmap): Bitmap {
         val s = minOf(b.width, b.height)

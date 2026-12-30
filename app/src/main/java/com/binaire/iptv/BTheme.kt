@@ -45,6 +45,13 @@ object BTheme {
     const val WHITE18 = 0x2EFFFFFF
 
     fun accent(ctx: Context): Int = accents.getOrElse(Prefs(ctx).accentIndex) { accents[0] }.second
+    /** Plus grande puissance de 2 qui garde l'image au moins aussi large que [target]. */
+    fun sampleSize(width: Int, target: Int): Int {
+        var s = 1
+        while (target > 0 && width / (s * 2) >= target) s *= 2
+        return s
+    }
+
     fun accentName(ctx: Context): String = accentLabel(ctx, Prefs(ctx).accentIndex)
     fun accentLabel(ctx: Context, index: Int): String = ctx.getString(accents.getOrElse(index) { accents[0] }.first)
     fun backgroundName(ctx: Context): String =
@@ -84,7 +91,12 @@ object BTheme {
                 )
             )
             BG_IMAGE -> {
-                val bmp = BitmapFactory.decodeResource(ctx.resources, R.drawable.bg_image)
+                // Image floue : décodée à la taille de l'écran au plus, sans transparence (2 fois moins de mémoire).
+                val opts = BitmapFactory.Options().apply {
+                    inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
+                    inSampleSize = sampleSize(960, ctx.resources.displayMetrics.widthPixels)
+                }
+                val bmp = BitmapFactory.decodeResource(ctx.resources, R.drawable.bg_image, opts)
                 LayerDrawable(arrayOf(BitmapDrawable(ctx.resources, bmp), ColorDrawable(0x7306070A)))
             }
             else -> LayerDrawable(
