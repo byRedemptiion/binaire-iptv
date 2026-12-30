@@ -195,4 +195,7 @@ input.pin.small{font-size:18px;letter-spacing:6px;max-width:180px;align-self:aut
 button.danger{color:var(--warn)}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .mbox.shake{animation:shake .3s}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;max-height:52vh;overflow:auto;padding:4px 2px}
+.cgrid .chk span{color:var(--text)}
+.cgrid .chk small{margin-left:auto;color:var(--muted);font-size:12px}
 .msg.err:empty{display:none}

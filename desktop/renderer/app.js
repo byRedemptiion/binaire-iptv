@@ -5,6 +5,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
 import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { KIND, makeProvider, subTypeLabel } from "./providers.js";
 import { AVATARS } from "./avatars-list.js";
+import { UNKNOWN, detectCountry, countryName, keptCountries, setKeptCountries, countryAllowed } from "./countries.js";
 
 const fb = initializeApp({
   apiKey: "AIzaSyD4AGPutgrGhmttoeeVuHhJQs8rzqJuQac",
@@ -331,7 +332,7 @@ function isPremium(u) {
   if ((p === "monthly" || p === "yearly") && (!u.planUntil || u.planUntil > now)) return true;
   return (u.trialUntil || 0) > now;
 }
-$("lockSubscribe").onclick = () => window.open("https://byredemptiion.github.io/binaire-iptv/", "_blank");
+$("lockSubscribe").onclick = () => window.open("https://byredemptiion.github.io/binaire-iptv/compte.html", "_blank");
 $("lockRetry").onclick = () => { $("lock-msg").className = "msg"; loadAccount(); };
 $("lockLogout").onclick = () => signOut(auth);
 $("setUpdate").onclick = () => checkUpdate(true);
@@ -567,10 +568,57 @@ function openSettings() {
   };
   document.querySelectorAll(".cfgQ").forEach((c) => { c.onchange = saveCfg; });
   $("cfgClean").onchange = saveCfg; $("cfgMerge").onchange = saveCfg; $("cfgAdult").onchange = saveCfg;
+  updateCountriesInfo();
+  $("setCountries").onclick = openCountries;
   $("setInfo").textContent = sub ? `${subTypeLabel(sub)} · profil ${profile?.name || ""}. ` + (uid ? "Favoris, Ma liste et reprises synchronisés avec ton compte (TV, téléphone, PC)." : "Favoris et reprises enregistrés sur ce PC.") : "Aucun abonnement.";
   show("settings");
 }
 $("setFavs").onclick = () => { curKind = "fav"; openBrowse("fav"); };
+
+// ---------- Pays et langues (comme « Quelles chaînes veux-tu voir ? » sur Android) ----------
+function updateCountriesInfo() {
+  const k = keptCountries();
+  $("countriesInfo").textContent = k.size ? [...k].map(countryName).sort((a, b) => a.localeCompare(b)).slice(0, 4).join(", ") + (k.size > 4 ? ` et ${k.size - 4} autre(s)` : "") : "Tous les pays";
+}
+async function openCountries() {
+  if (!prov) return toast("Aucun abonnement");
+  openModal('<div class="mtitle">Quelles chaînes veux-tu voir ?</div><div class="spin">Lecture de tes catégories…</div>');
+  // Catégories des 3 sections, regroupées par pays (nombre de catégories par pays).
+  const counts = new Map();
+  for (const kind of [KIND.LIVE, KIND.MOVIE, KIND.SERIES]) {
+    let cats = [];
+    try { cats = await prov.categories(kind); } catch (e) {}
+    for (const c of cats) { const code = detectCountry(c.name); counts.set(code, (counts.get(code) || 0) + 1); }
+  }
+  if ($("modal").classList.contains("hidden")) return; // fermé entre-temps
+  const kept = keptCountries();
+  const codes = [...counts.keys()].sort((a, b) => (a === UNKNOWN) - (b === UNKNOWN) || (counts.get(b) - counts.get(a)) || countryName(a).localeCompare(countryName(b)));
+  openModal(`<div class="mtitle">Quelles chaînes veux-tu voir ?</div>
+    <div class="lead">Coche les pays et langues à garder dans TV, Films et Séries. Rien de coché : tout est affiché.</div>
+    <div class="cgrid">${codes.map((c) => `<label class="chk"><input type="checkbox" class="cty" value="${esc(c)}"${kept.has(c) ? " checked" : ""}><span>${esc(countryName(c))}</span><small>${counts.get(c)}</small></label>`).join("")}</div>
+    <div class="mrow"><button class="sec" id="ctyAll">Tout garder</button><button class="sec" id="ctyCancel">Annuler</button><button id="ctyOk">Enregistrer</button></div>`);
+  $("ctyAll").onclick = () => document.querySelectorAll(".cty").forEach((x) => { x.checked = false; });
+  $("ctyCancel").onclick = closeModal;
+  $("ctyOk").onclick = () => {
+    const set = new Set([...document.querySelectorAll(".cty")].filter((x) => x.checked).map((x) => x.value));
+    // Tout coché revient à tout garder (les nouvelles catégories du fournisseur restent visibles).
+    setKeptCountries(set.size === codes.length ? new Set() : set);
+    for (const k in allCache) delete allCache[k];
+    closeModal(); updateCountriesInfo(); toast("Pays enregistrés");
+  };
+}
+// Catégories autorisées d'une section (pour filtrer la recherche globale).
+const okCatCache = {};
+async function allowedCatIds(kind) {
+  const kept = keptCountries();
+  if (!kept.size) return null;
+  const key = (sub?.id || "") + ":" + kind + ":" + [...kept].sort().join(",");
+  if (!okCatCache[key]) {
+    let cats = []; try { cats = await prov.categories(kind); } catch (e) {}
+    okCatCache[key] = new Set(cats.filter((c) => countryAllowed(c.name, kept)).map((c) => String(c.id)));
+  }
+  return okCatCache[key];
+}
 
 // ---------- Navigation ----------
 const TITLES = { live: "TV", movie: "FILMS", series: "SÉRIES", fav: "FAVORIS" };
@@ -586,6 +634,8 @@ async function openBrowse(kind) {
     let cats = await prov.categories(kind);
     if (getCfg().adult || profile?.kid) cats = cats.filter((c) => !isAdultName(c.name));
     if (kind === KIND.LIVE) { const cq = getCfg(); cats = cats.filter((c) => qualityAllowed(c.name, cq)); }
+    const kept = keptCountries();
+    if (kept.size) cats = cats.filter((c) => countryAllowed(c.name, kept));
     const head = [{ id: "__fav", name: "★ Favoris" }];
     if (kind === KIND.MOVIE || kind === KIND.SERIES) head.unshift({ id: "__resume", name: "▶ En cours" });
     const rows = [...head, ...cats];
@@ -650,7 +700,9 @@ $("search").oninput = () => {
     let all;
     try { all = await ensureAll(curKind); } catch (e) { all = curItems; }
     if (seq !== searchSeq) return; // une frappe plus récente a pris le relais
-    const res = all.filter((i) => (i.name || "").toLowerCase().includes(q) && !(profile?.kid && isAdultName(i.name)))
+    const okCats = await allowedCatIds(curKind).catch(() => null);
+    if (seq !== searchSeq) return;
+    const res = all.filter((i) => (i.name || "").toLowerCase().includes(q) && !(profile?.kid && isAdultName(i.name)) && (!okCats || !i.catId || okCats.has(String(i.catId))))
       .sort((a, b) => (a.name || "").toLowerCase().startsWith(q) === (b.name || "").toLowerCase().startsWith(q) ? 0 : ((a.name || "").toLowerCase().startsWith(q) ? -1 : 1));
     if (!res.length) { $("content").className = "content"; $("content").innerHTML = `<div class="empty">Rien trouvé pour « ${esc($("search").value.trim())} ».</div>`; return; }
     renderItems(curKind, res.slice(0, 300));
