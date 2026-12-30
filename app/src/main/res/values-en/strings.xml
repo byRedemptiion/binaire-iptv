@@ -718,4 +718,7 @@
     <string name="season_many">%1$d seasons</string>
     <string name="mosaic_all">Whole catalog</string>
     <string name="mosaic_exit">▦ Leave mosaic view</string>
+    <string name="store_update_ready_title">Update ready</string>
+    <string name="store_update_ready_msg">The new version of Binaire IPTV has been downloaded. Restart the app to install it: your settings and favourites are kept.</string>
+    <string name="store_update_restart">Restart</string>
 </resources>

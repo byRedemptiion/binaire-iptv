@@ -55,7 +55,7 @@ object MultiTv {
  * Films / épisodes : la connexion suit les lecteurs (reprend à la bonne position, attend s'ils sont en pause).
  * Direct : la connexion ne s'arrête jamais ; un lecteur trop en retard est décroché.
  */
-class RelayCache(file: File, val url: String, val live: Boolean) {
+class RelayCache(private val file: File, val url: String, val live: Boolean) {
 
     val id: String = java.lang.Long.toString(System.nanoTime() and 0xFFFFFFFL, 36)
     private val capacity: Long = if (live) 160L shl 20 else 256L shl 20
@@ -123,6 +123,7 @@ class RelayCache(file: File, val url: String, val live: Boolean) {
         }
         call?.cancel()
         try { channel.close(); raf.close() } catch (e: IOException) { }
+        file.delete() // jusqu'à 256 Mo : ne pas le laisser dans le cache de l'appli après le partage
     }
 
     private fun restartAt(pos: Long) {

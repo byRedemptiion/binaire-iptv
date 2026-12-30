@@ -718,4 +718,7 @@
     <string name="season_many">%1$d Staffeln</string>
     <string name="mosaic_all">Gesamter Katalog</string>
     <string name="mosaic_exit">▦ Mosaik verlassen</string>
+    <string name="store_update_ready_title">Update bereit</string>
+    <string name="store_update_ready_msg">Die neue Version von Binaire IPTV wurde heruntergeladen. Starte die App neu, um sie zu installieren: Einstellungen und Favoriten bleiben erhalten.</string>
+    <string name="store_update_restart">Neu starten</string>
 </resources>

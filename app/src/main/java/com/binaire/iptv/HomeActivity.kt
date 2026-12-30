@@ -230,6 +230,7 @@ class HomeActivity : BaseActivity() {
             if (!isFinishing) setupPremiumChip(st)
         }
         Cloud.heartbeat(this) // dernière activité (admin), max 1×/heure
+        StoreUpdates.check(this) // version Play Store : mise à jour flexible
         if (!Session.updateChecked && Updater.enabled) {
             Session.updateChecked = true
             lifecycleScope.launch {
