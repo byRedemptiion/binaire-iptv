@@ -27,6 +27,9 @@ class XtreamProvider {
     return getJson(`${this.base}/player_api.php?username=${u}&password=${p}&${params}`);
   }
   async login() { await this.api("action=get_live_categories"); return { ok: true }; }
+  // Nombre d'écrans autorisés par l'abonnement (1 si inconnu).
+  // Sans « action », l'API Xtream renvoie les infos du compte (user_info).
+  async maxConnections() { try { const j = await this.api(""); return +(j && j.user_info && j.user_info.max_connections) || 1; } catch (e) { return 1; } }
 
   async categories(kind) {
     const action = kind === KIND.LIVE ? "get_live_categories" : kind === KIND.MOVIE ? "get_vod_categories" : "get_series_categories";

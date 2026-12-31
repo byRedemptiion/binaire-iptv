@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
   createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { KIND, makeProvider, subTypeLabel } from "./providers.js";
 import { AVATARS } from "./avatars-list.js";
 import { UNKNOWN, detectCountry, countryName, keptCountries, setKeptCountries, countryAllowed } from "./countries.js";
@@ -88,7 +88,45 @@ function saveProgress(c, d) {
   if (!d.ended && !(d.pos > 10)) return;
   saveResumeEntry(Object.assign({}, c, { pos: Math.round((d.ended ? d.dur : d.pos) * 1000), dur: Math.round(d.dur * 1000) }));
 }
+// ---------- Abonnement à 1 écran : le dernier appareil qui lance une lecture prend la main ----------
+// Même jeton que l'appli Android (users/{compte}/live/current) : en lançant une lecture ici, la TV
+// coupe la sienne ; si la TV (ou un téléphone) lance une lecture, le PC coupe la sienne et libère
+// la connexion au fournisseur. Sans ça, la TV se voyait refuser la lecture tant que le PC regardait.
+const PC_DEVICE = (() => {
+  let id = localStorage.getItem("pcDeviceId");
+  if (!id) { id = "pc-" + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem("pcDeviceId", id); }
+  return id;
+})();
+let lockUnsub = null, lockAt = 0;
+const maxConnCache = {};
+async function singleScreen() {
+  if (!sub || !prov || !prov.maxConnections) return true;
+  if (maxConnCache[sub.id] == null) maxConnCache[sub.id] = await prov.maxConnections();
+  return maxConnCache[sub.id] <= 1;
+}
+async function claimPlayback() {
+  if (!uid) return;
+  try {
+    if (!(await singleScreen())) return;
+    lockAt = Date.now();
+    const ref = doc(db, "users", uid, "live", "current");
+    await setDoc(ref, { device: PC_DEVICE, name: "PC Windows", at: lockAt });
+    if (lockUnsub) return; // déjà à l'écoute
+    lockUnsub = onSnapshot(ref, (snap) => {
+      const d = snap.data();
+      if (!d || !d.device || d.device === PC_DEVICE || !(+d.at > lockAt)) return;
+      const who = d.name || "un autre appareil";
+      releasePlayback();
+      if (mpvCtx || inPlayer) window.binaire.mpvStop && window.binaire.mpvStop(); // la reprise est enregistrée à la fermeture
+      if (!$("player").classList.contains("hidden")) { saveResume(); stopPlayback(); $("player").classList.add("hidden"); }
+      toast("Lecture reprise sur " + who + " : le PC libère la connexion");
+    }, () => {});
+  } catch (e) { /* hors ligne : la lecture continue */ }
+}
+function releasePlayback() { if (lockUnsub) { try { lockUnsub(); } catch (e) {} lockUnsub = null; } }
+
 if (window.binaire && window.binaire.onMpvClosed) window.binaire.onMpvClosed((d) => {
+  releasePlayback();
   const c = mpvCtx; mpvCtx = null; playQ = null; inPlayer = false;
   saveProgress(c, d);
   if (d && d.why === "ouverture impossible") toast("Lecture impossible : la vidéo ne s'ouvre pas (hors ligne ou trop de connexions)");
@@ -112,6 +150,7 @@ async function tryMpv(opts, ctx) {
     if (r && r.ok) {
       if (prevCtx && r.prev) saveProgress(prevCtx, r.prev); // vidéo quittée (épisode précédent…)
       mpvCtx = ctx || null; inPlayer = r.mode === "integrated";
+      claimPlayback();
       if (r.mode === "classic") toast("Lecture mpv — Échap pour revenir");
       return true;
     }
@@ -955,8 +994,8 @@ function syncPlayerRows() {
 }
 
 // ---------- Lecteur ----------
-function openPlayer(title) { $("playTitle").textContent = title; $("playHint").classList.add("hidden"); $("player").classList.remove("hidden"); applyAspect(); }
-$("playClose").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); saveResume(); stopPlayback(); $("player").classList.add("hidden"); };
+function openPlayer(title) { claimPlayback(); $("playTitle").textContent = title; $("playHint").classList.add("hidden"); $("player").classList.remove("hidden"); applyAspect(); }
+$("playClose").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); saveResume(); stopPlayback(); releasePlayback(); $("player").classList.add("hidden"); };
 function stopPlayback() { try { if (player) { player.destroy(); player = null; } } catch (e) {} const v = $("video"); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} resumeCtx = null; }
 
 // list/index : chaînes de la catégorie affichée (zapping ↑ ↓, CH+/CH−, ⏮ ⏭ dans le lecteur).
