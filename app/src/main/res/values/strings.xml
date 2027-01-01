@@ -756,4 +756,12 @@
     <string name="store_update_ready_title">Mise à jour prête</string>
     <string name="store_update_ready_msg">La nouvelle version de Binaire IPTV est téléchargée. Redémarre l\'appli pour l\'installer : tes réglages et favoris sont conservés.</string>
     <string name="store_update_restart">Redémarrer</string>
+    <string name="sort_label">⇅ Trier : %1$s</string>
+    <string name="sort_title">Trier les affiches</string>
+    <string name="sort_default">Ordre du fournisseur</string>
+    <string name="sort_added">Ajoutés récemment</string>
+    <string name="sort_az">A → Z</string>
+    <string name="sort_za">Z → A</string>
+    <string name="sort_year">Année (plus récents)</string>
+    <string name="sort_rating">Mieux notés</string>
 </resources>

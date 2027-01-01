@@ -721,4 +721,12 @@
     <string name="store_update_ready_title">Actualización lista</string>
     <string name="store_update_ready_msg">La nueva versión de Binaire IPTV se ha descargado. Reinicia la app para instalarla: tus ajustes y favoritos se conservan.</string>
     <string name="store_update_restart">Reiniciar</string>
+    <string name="sort_label">⇅ Ordenar: %1$s</string>
+    <string name="sort_title">Ordenar los pósteres</string>
+    <string name="sort_default">Orden del proveedor</string>
+    <string name="sort_added">Añadidos recientemente</string>
+    <string name="sort_az">A → Z</string>
+    <string name="sort_za">Z → A</string>
+    <string name="sort_year">Año (más recientes)</string>
+    <string name="sort_rating">Mejor valorados</string>
 </resources>

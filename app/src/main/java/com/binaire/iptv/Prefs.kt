@@ -80,6 +80,11 @@ class Prefs private constructor(context: Context, profileId: String?) {
         get() = sp.getBoolean("mosaic", false)
         set(v) = sp.edit().putBoolean("mosaic", v).apply()
 
+    /** Tri de la mosaïque : default, added, az, za, year, rating. */
+    var mosaicSort: String
+        get() = sp.getString("mosaic_sort", "default") ?: "default"
+        set(v) = sp.edit().putString("mosaic_sort", v).apply()
+
     // --- Apparence ---
     var accentIndex: Int
         get() = sp.getInt("accent", 0)
