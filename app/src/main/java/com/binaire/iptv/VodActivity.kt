@@ -28,6 +28,12 @@ class VodActivity : BaseActivity() {
         private const val MAX_CATEGORY_ROWS = 40
         private const val MOSAIC_ALL = "__all"
         private const val MOSAIC_EXIT = "__exit"
+        private const val MOSAIC_SORT = "__sort"
+        private val YEAR = Regex("""(?<!\d)(19[3-9]\d|20[0-4]\d)(?!\d)""")
+        private val SORTS = listOf(
+            "default" to R.string.sort_default, "added" to R.string.sort_added, "az" to R.string.sort_az,
+            "za" to R.string.sort_za, "year" to R.string.sort_year, "rating" to R.string.sort_rating
+        )
 
         /** Infos détaillées déjà récupérées (partagées avec les fiches). */
         val vodInfoCache = HashMap<String, VodInfo>()
@@ -135,7 +141,7 @@ class VodActivity : BaseActivity() {
         mosaicCatAdapter = CatAdapter(
             accent,
             onFocus = { row ->
-                if (row.id == MOSAIC_EXIT) return@CatAdapter
+                if (row.id == MOSAIC_EXIT || row.id == MOSAIC_SORT) return@CatAdapter
                 mosaicJob?.cancel()
                 mosaicJob = lifecycleScope.launch {
                     delay(350)
@@ -145,6 +151,7 @@ class VodActivity : BaseActivity() {
             onClick = { row ->
                 mosaicJob?.cancel()
                 if (row.id == MOSAIC_EXIT) { setMosaic(false); return@CatAdapter }
+                if (row.id == MOSAIC_SORT) { pickSort(); return@CatAdapter }
                 selectMosaicCat(row.id)
                 rvRows.post { rvRows.getChildAt(0)?.findViewById<View>(R.id.card)?.requestFocus() }
             }
@@ -184,6 +191,7 @@ class VodActivity : BaseActivity() {
         val counts = all.groupingBy { it.categoryId }.eachCount()
         val rows = mutableListOf(
             CatRow(MOSAIC_EXIT, getString(R.string.mosaic_exit), -1),
+            CatRow(MOSAIC_SORT, getString(R.string.sort_label, getString(sortLabel(prefs.mosaicSort))), -1),
             CatRow(MOSAIC_ALL, getString(R.string.mosaic_all), all.size),
             CatRow("__list", getString(R.string.vod_my_list), watch.myListIds(kind).size),
             CatRow("__new", "🆕 " + getString(R.string.vod_recent), all.count { it.added > 0 }.coerceAtMost(300))
@@ -195,6 +203,35 @@ class VodActivity : BaseActivity() {
         if (rows.none { it.id == mosaicCat }) mosaicCat = MOSAIC_ALL
         mosaicCatAdapter.submit(rows, mosaicCat)
     }
+
+    private fun sortLabel(key: String): Int = SORTS.firstOrNull { it.first == key }?.second ?: R.string.sort_default
+
+    private fun pickSort() {
+        val cur = SORTS.indexOfFirst { it.first == prefs.mosaicSort }.coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.sort_title)
+            .setSingleChoiceItems(SORTS.map { getString(it.second) }.toTypedArray(), cur) { d, w ->
+                prefs.mosaicSort = SORTS[w].first
+                d.dismiss()
+                buildMosaicCats()
+                refresh()
+                focusMosaicCat()
+            }
+            .show()
+    }
+
+    /** Applique le tri choisi à la mosaïque. */
+    private fun sorted(list: List<Item>): List<Item> = when (prefs.mosaicSort) {
+        "added" -> list.sortedByDescending { it.added }
+        "az" -> list.sortedWith(compareBy(java.text.Collator.getInstance(Txt.locale()).apply { strength = java.text.Collator.PRIMARY }) { it.name })
+        "za" -> list.sortedWith(compareByDescending(java.text.Collator.getInstance(Txt.locale()).apply { strength = java.text.Collator.PRIMARY }) { it.name })
+        "year" -> list.sortedByDescending { yearOf(it.name) }
+        "rating" -> list.sortedByDescending { it.rating ?: -1.0 }
+        else -> list
+    }
+
+    private fun yearOf(name: String): Int =
+        YEAR.findAll(name).lastOrNull()?.value?.toIntOrNull() ?: 0
 
     private fun selectMosaicCat(id: String) {
         if (id == mosaicCat) return
@@ -242,7 +279,7 @@ class VodActivity : BaseActivity() {
                 chip == "__home" -> all // Mosaïque : tout le catalogue d'un coup
                 else -> all.filter { it.categoryId == chip }
             }
-            showGrid(list.map(::cardFor))
+            showGrid((if (prefs.mosaic) sorted(list) else list).map(::cardFor))
             if (list.isEmpty()) {
                 tvEmpty.visibility = View.VISIBLE
                 tvEmpty.text = if (chip == "__list" && q.isEmpty())
