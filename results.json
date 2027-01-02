@@ -1,0 +1,669 @@
+{
+  "exit": 0,
+  "why": null,
+  "passed": 65,
+  "failed": 0,
+  "warnings": 0,
+  "results": [
+    {
+      "name": "capture d'écran possible",
+      "ok": true,
+      "soft": true,
+      "info": {
+        "width": 1024,
+        "height": 697
+      }
+    },
+    {
+      "name": "lecture lancée (mode intégré)",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "ok": true,
+        "prev": null,
+        "mode": "integrated"
+      }
+    },
+    {
+      "name": "vidéo démarrée",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "pos": 0
+      }
+    },
+    {
+      "name": "fenêtre vidéo mise en place",
+      "ok": true,
+      "soft": false,
+      "info": [
+        "17:39:54.276 lancement mpv (integrated)",
+        "17:39:54.479 IPC connecté",
+        "17:39:54.518 fenêtre vidéo trouvée par titre 197144",
+        "17:39:54.521 fenêtre vidéo en place",
+        "17:39:54.926 fichier chargé",
+        "17:39:55.178 lecture démarrée"
+      ]
+    },
+    {
+      "name": "vidéo rattachée à la fenêtre Binaire",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "owner": 196798,
+        "main": 196798
+      }
+    },
+    {
+      "name": "vidéo exactement sur la zone de l'appli",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mpv": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        },
+        "want": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        }
+      }
+    },
+    {
+      "name": "vidéo juste sous les commandes",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "above": 131610,
+        "overlay": 131610
+      }
+    },
+    {
+      "name": "clavier sur la fenêtre Binaire",
+      "ok": true,
+      "soft": true,
+      "info": {
+        "fg": 196798
+      }
+    },
+    {
+      "name": "commandes affichées",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "audio français choisi automatiquement",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "aid": 2
+      }
+    },
+    {
+      "name": "sous-titres forcés FR activés (audio VF)",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "sid": 1
+      }
+    },
+    {
+      "name": "titre et pastilles",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "barre épisode précédent/suivant",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "commandes masquées après 3 s",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "image vidéo visible dans la fenêtre",
+      "ok": true,
+      "soft": true,
+      "info": {
+        "identiqueAvant": 0
+      }
+    },
+    {
+      "name": "volume au clavier (−5)",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "volume": 95
+      }
+    },
+    {
+      "name": "commandes dessinées par-dessus la vidéo (voile sombre)",
+      "ok": true,
+      "soft": true,
+      "info": {
+        "sans": 124,
+        "avec": 52
+      }
+    },
+    {
+      "name": "menu audio ouvert",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "piste audio anglaise choisie",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "aid": 1
+      }
+    },
+    {
+      "name": "retour à la piste française",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "menu sous-titres ouvert",
+      "ok": true,
+      "soft": false,
+      "info": "Désactivés / Forcés · Français(forcés) / Français / Anglais"
+    },
+    {
+      "name": "sous-titres FR complets choisis",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "sid": 2
+      }
+    },
+    {
+      "name": "Échap masque les commandes sans quitter",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "format « Plein écran » (recadré)",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "panscan": 1
+      }
+    },
+    {
+      "name": "retour au format « Ajusté »",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "style des sous-titres appliqué",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "size": 49
+      }
+    },
+    {
+      "name": "luminosité « Plus claire »",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "gamma": 12
+      }
+    },
+    {
+      "name": "luminosité « Normale »",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "bouton « Épisode suivant dans X s »",
+      "ok": true,
+      "soft": false,
+      "info": "Épisode suivant dans 8 s"
+    },
+    {
+      "name": "épisode suivant demandé à la fin",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "delta": 1,
+        "auto": true
+      }
+    },
+    {
+      "name": "épisode suivant enchaîné dans le même lecteur",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "prev": {
+          "pos": 74.96,
+          "dur": 75.021,
+          "ended": true
+        },
+        "pid1": 5716,
+        "pid2": 5716
+      }
+    },
+    {
+      "name": "épisode précédent noté comme terminé",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "pos": 74.96,
+        "dur": 75.021,
+        "ended": true
+      }
+    },
+    {
+      "name": "épisode 2 démarré",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "épisode 2 en lecture (pas resté en pause)",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "avant": 0,
+        "après": 2.4,
+        "pause": false
+      }
+    },
+    {
+      "name": "pistes rechoisies pour l'épisode 2",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "aid": 2,
+        "sid": 2
+      }
+    },
+    {
+      "name": "plein écran : vidéo à la bonne taille",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mpv": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "want": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        }
+      }
+    },
+    {
+      "name": "sortie du plein écran : vidéo suit la fenêtre",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mpv": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        },
+        "want": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        }
+      }
+    },
+    {
+      "name": "touche M dans la fenêtre Binaire = couper le son",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mute": true
+      }
+    },
+    {
+      "name": "touche M à nouveau = son rétabli",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "le catalogue derrière ne reçoit pas les touches",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "fenêtre réduite : vidéo cachée avec elle",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mpvVisible": false,
+        "commandes": false
+      }
+    },
+    {
+      "name": "fenêtre restaurée : vidéo revenue à sa place",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mpv": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        },
+        "want": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        }
+      }
+    },
+    {
+      "name": "fenêtre déplacée / redimensionnée : vidéo suit",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mpv": {
+          "x": 68,
+          "y": 71,
+          "width": 984,
+          "height": 601
+        },
+        "want": {
+          "x": 68,
+          "y": 71,
+          "width": 984,
+          "height": 601
+        }
+      }
+    },
+    {
+      "name": "fenêtre agrandie : vidéo suit",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "mpv": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        },
+        "want": {
+          "x": 0,
+          "y": 23,
+          "width": 1024,
+          "height": 697
+        }
+      }
+    },
+    {
+      "name": "clic sur « reculer de 10 s »",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "avant": 30.08,
+        "après": 20.16
+      }
+    },
+    {
+      "name": "double-clic = plein écran",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "pas de pause sur un double-clic",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "avant": false,
+        "après": false
+      }
+    },
+    {
+      "name": "clic sur l'image = pause",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "nouveau clic = reprise",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "relance automatique après plantage",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "restarts": 1,
+        "pos": 7
+      }
+    },
+    {
+      "name": "reprise au même endroit après la relance",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "pos": 7
+      }
+    },
+    {
+      "name": "fermeture par « Retour »",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "pos": 7,
+        "dur": 75.021,
+        "ended": false,
+        "why": "bouton Retour"
+      }
+    },
+    {
+      "name": "interface du lecteur masquée",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "mpv arrêté",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "direct lancé",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "direct démarré",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "interface « EN DIRECT »",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "numéro de chaîne affiché",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "zapping ↓ (commandes masquées) = chaîne suivante",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "delta": 1,
+        "auto": false
+      }
+    },
+    {
+      "name": "chaîne suivante enchaînée",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "vidéo introuvable : lecteur ouvert",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "message « Lecture impossible »",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "mode classique lancé",
+      "ok": true,
+      "soft": false,
+      "info": {
+        "ok": true,
+        "prev": null,
+        "mode": "classic"
+      }
+    },
+    {
+      "name": "mode classique : lecture démarrée",
+      "ok": true,
+      "soft": false,
+      "info": null
+    },
+    {
+      "name": "mode classique : interface intégrée cachée",
+      "ok": true,
+      "soft": false,
+      "info": null
+    }
+  ],
+  "debug": {
+    "mode": null,
+    "attached": false,
+    "mpvHwnd": 0,
+    "mainHwnd": 196798,
+    "overlayHwnd": 131610,
+    "mpvOwner": 0,
+    "overlayOwner": 196798,
+    "aboveMpv": 0,
+    "mpvRect": null,
+    "overlayRect": {
+      "x": 0,
+      "y": 23,
+      "width": 1024,
+      "height": 697
+    },
+    "wantRect": {
+      "x": 0,
+      "y": 23,
+      "width": 1024,
+      "height": 697
+    },
+    "mpvVisible": false,
+    "overlayVisible": false,
+    "foreground": 196798,
+    "mainFocused": true,
+    "fullscreen": false,
+    "st": {
+      "pos": 1.04,
+      "dur": 0,
+      "pause": false,
+      "buffering": false,
+      "cache": 0,
+      "seeking": false,
+      "eof": false,
+      "vol": 100,
+      "mute": false,
+      "tracks": 0,
+      "aid": "auto",
+      "sid": "auto",
+      "idle": false,
+      "started": true,
+      "loaded": false,
+      "cacheTime": 0,
+      "vw": 0,
+      "vh": 0
+    },
+    "events": [
+      "17:39:54.276 lancement mpv (integrated)",
+      "17:39:54.479 IPC connecté",
+      "17:39:54.518 fenêtre vidéo trouvée par titre 197144",
+      "17:39:54.521 fenêtre vidéo en place",
+      "17:39:54.926 fichier chargé",
+      "17:39:55.178 lecture démarrée",
+      "17:40:15.631 enchaînement",
+      "17:40:15.727 fin de fichier : stop",
+      "17:40:15.785 fichier chargé",
+      "17:40:15.887 lecture démarrée",
+      "17:40:32.168 mpv terminé code=1",
+      "17:40:32.169 relance 1 : plantage de mpv, code 1",
+      "17:40:32.174 lancement mpv (integrated)",
+      "17:40:32.296 fenêtre vidéo trouvée par titre 196790",
+      "17:40:32.299 fenêtre vidéo en place",
+      "17:40:32.376 IPC connecté",
+      "17:40:32.414 fichier chargé",
+      "17:40:32.434 lecture démarrée",
+      "17:40:32.458 fermeture : bouton Retour",
+      "17:40:33.513 lancement mpv (integrated)",
+      "17:40:33.634 fenêtre vidéo trouvée par titre 197180",
+      "17:40:33.637 fenêtre vidéo en place",
+      "17:40:33.715 IPC connecté",
+      "17:40:33.738 fichier chargé",
+      "17:40:33.999 lecture démarrée",
+      "17:40:37.164 enchaînement",
+      "17:40:37.178 fin de fichier : stop",
+      "17:40:37.237 fichier chargé",
+      "17:40:37.332 lecture démarrée",
+      "17:40:37.365 fermeture : autotest",
+      "17:40:37.369 fin de fichier : quit",
+      "17:40:38.181 lancement mpv (integrated)",
+      "17:40:38.303 fenêtre vidéo trouvée par titre 852556",
+      "17:40:38.306 fenêtre vidéo en place",
+      "17:40:38.383 IPC connecté",
+      "17:40:38.392 fin de fichier : error (loading failed)",
+      "17:40:38.838 fermeture : autotest",
+      "17:40:39.648 lancement mpv (classic)",
+      "17:40:39.849 IPC connecté",
+      "17:40:40.034 fenêtre vidéo 328252",
+      "17:40:40.060 lecture démarrée",
+      "17:40:41.248 fermeture : autotest",
+      "17:40:41.291 fin de fichier : quit"
+    ],
+    "win32": true,
+    "win32Error": null,
+    "restarts": 0,
+    "mpvVersion": "mpv v0.42.0-289-gaf46702b0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects"
+  }
+}

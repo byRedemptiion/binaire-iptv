@@ -1,0 +1,15 @@
+2027-01-02T17:39:54.521Z LECTEUR intégré : fenêtre vidéo en place
+2027-01-02T17:39:54.928Z LECTEUR : pistes : audio Français · sous-titres Forcés · Français (forcés) · 2 audio / 3 ST
+2027-01-02T17:40:15.786Z LECTEUR : pistes : audio Français · sous-titres Français · 2 audio / 3 ST
+2027-01-02T17:40:32.168Z mpv s'est arrêté seul : code=1 signal=null
+2027-01-02T17:40:32.169Z Relance auto n°1 (plantage de mpv, code 1) à 8 s
+2027-01-02T17:40:32.299Z LECTEUR intégré : fenêtre vidéo en place
+2027-01-02T17:40:32.457Z Arrêt de mpv demandé par l'appli (bouton Retour)
+2027-01-02T17:40:33.638Z LECTEUR intégré : fenêtre vidéo en place
+2027-01-02T17:40:33.739Z LECTEUR : pistes : audio Français · sous-titres Forcés · Français (forcés) · 2 audio / 3 ST
+2027-01-02T17:40:37.238Z LECTEUR : pistes : audio Français · sous-titres Forcés · Français (forcés) · 2 audio / 3 ST
+2027-01-02T17:40:37.364Z Arrêt de mpv demandé par l'appli (autotest)
+2027-01-02T17:40:38.306Z LECTEUR intégré : fenêtre vidéo en place
+2027-01-02T17:40:38.392Z Lecture impossible : loading failed
+2027-01-02T17:40:38.838Z Arrêt de mpv demandé par l'appli (autotest)
+2027-01-02T17:40:41.247Z Arrêt de mpv demandé par l'appli (autotest)

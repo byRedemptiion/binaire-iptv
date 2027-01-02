@@ -1,0 +1,79 @@
+0.0s vidéo de test : http://127.0.0.1:53200/test.mkv
+6.0s mpv : D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpv.exe
+9.7s OK   capture d'écran possible — {"width":1024,"height":697}
+9.8s OK   lecture lancée (mode intégré) — {"ok":true,"prev":null,"mode":"integrated"}
+10.7s OK   vidéo démarrée — {"pos":0}
+10.7s OK   fenêtre vidéo mise en place — ["17:39:54.276 lancement mpv (integrated)","17:39:54.479 IPC connecté","17:39:54.518 fenêtre vidéo trouvée par titre 197144","17:39:54.521 fenêtre vidéo en place","17:39:54.926 fichier chargé","17:39:55.178 lecture démarrée"]
+11.5s OK   vidéo rattachée à la fenêtre Binaire — {"owner":196798,"main":196798}
+11.5s OK   vidéo exactement sur la zone de l'appli — {"mpv":{"x":0,"y":23,"width":1024,"height":697},"want":{"x":0,"y":23,"width":1024,"height":697}}
+11.5s OK   vidéo juste sous les commandes — {"above":131610,"overlay":131610}
+11.5s OK   clavier sur la fenêtre Binaire — {"fg":196798}
+11.5s OK   commandes affichées
+13.0s OK   audio français choisi automatiquement — {"aid":2}
+13.0s OK   sous-titres forcés FR activés (audio VF) — {"sid":1}
+13.0s interface : Autotest · S1 É1 — Pilote | Audio  VF | ST  VF | Ajusté
+13.0s OK   titre et pastilles
+13.0s OK   barre épisode précédent/suivant
+13.7s OK   commandes masquées après 3 s
+14.7s OK   image vidéo visible dans la fenêtre — {"identiqueAvant":0}
+14.8s OK   volume au clavier (−5) — {"volume":95}
+15.8s OK   commandes dessinées par-dessus la vidéo (voile sombre) — {"sans":124,"avec":52}
+15.8s OK   menu audio ouvert
+16.9s menu audio : English · Anglais(AAC · Stéréo) / Français(AC3 · 5.1)
+16.9s OK   piste audio anglaise choisie — {"aid":1}
+17.2s OK   retour à la piste française
+17.2s OK   menu sous-titres ouvert — "Désactivés / Forcés · Français(forcés) / Français / Anglais"
+17.2s OK   sous-titres FR complets choisis — {"sid":2}
+17.5s OK   Échap masque les commandes sans quitter
+17.6s OK   format « Plein écran » (recadré) — {"panscan":1}
+18.1s OK   retour au format « Ajusté »
+18.1s OK   style des sous-titres appliqué — {"size":49}
+18.2s OK   luminosité « Plus claire » — {"gamma":12}
+18.2s OK   luminosité « Normale »
+23.0s OK   bouton « Épisode suivant dans X s » — "Épisode suivant dans 8 s"
+31.1s → appli : player-nav {"delta":1,"auto":true}
+31.1s OK   épisode suivant demandé à la fin — {"delta":1,"auto":true}
+31.1s OK   épisode suivant enchaîné dans le même lecteur — {"prev":{"pos":74.96,"dur":75.021,"ended":true},"pid1":5716,"pid2":5716}
+31.1s OK   épisode précédent noté comme terminé — {"pos":74.96,"dur":75.021,"ended":true}
+31.4s OK   épisode 2 démarré
+33.9s OK   épisode 2 en lecture (pas resté en pause) — {"avant":0,"après":2.4,"pause":false}
+33.9s OK   pistes rechoisies pour l'épisode 2 — {"aid":2,"sid":2}
+35.7s OK   plein écran : vidéo à la bonne taille — {"mpv":{"x":0,"y":0,"width":1024,"height":768},"want":{"x":0,"y":0,"width":1024,"height":768}}
+37.9s OK   sortie du plein écran : vidéo suit la fenêtre — {"mpv":{"x":0,"y":23,"width":1024,"height":697},"want":{"x":0,"y":23,"width":1024,"height":697}}
+38.0s OK   touche M dans la fenêtre Binaire = couper le son — {"mute":true}
+38.1s OK   touche M à nouveau = son rétabli
+38.1s OK   le catalogue derrière ne reçoit pas les touches
+38.9s OK   fenêtre réduite : vidéo cachée avec elle — {"mpvVisible":false,"commandes":false}
+40.1s OK   fenêtre restaurée : vidéo revenue à sa place — {"mpv":{"x":0,"y":23,"width":1024,"height":697},"want":{"x":0,"y":23,"width":1024,"height":697}}
+41.5s OK   fenêtre déplacée / redimensionnée : vidéo suit — {"mpv":{"x":68,"y":71,"width":984,"height":601},"want":{"x":68,"y":71,"width":984,"height":601}}
+43.0s OK   fenêtre agrandie : vidéo suit — {"mpv":{"x":0,"y":23,"width":1024,"height":697},"want":{"x":0,"y":23,"width":1024,"height":697}}
+43.0s bouton reculer à {"x":437,"y":349} (zoom 1) — {"w":1024,"h":697,"zoom":"0.75","idle":false,"ici":"svg"} fenêtre {"x":0,"y":23,"width":1024,"height":697}
+43.5s souris : ["mousemove:svg@437,349","mousedown:svg@437,349","click:svg@437,349"]
+43.5s OK   clic sur « reculer de 10 s » — {"avant":30.08,"après":20.16}
+43.5s → appli : player-fs {"on":true}
+43.6s OK   double-clic = plein écran
+44.8s OK   pas de pause sur un double-clic — {"avant":false,"après":false}
+45.1s OK   clic sur l'image = pause
+45.4s OK   nouveau clic = reprise
+47.9s OK   relance automatique après plantage — {"restarts":1,"pos":7}
+47.9s OK   reprise au même endroit après la relance — {"pos":7}
+47.9s → appli : mpv-closed {"pos":7,"dur":75.021,"ended":false,"why":"bouton Retour"}
+47.9s OK   fermeture par « Retour » — {"pos":7,"dur":75.021,"ended":false,"why":"bouton Retour"}
+48.5s OK   interface du lecteur masquée
+48.5s OK   mpv arrêté
+49.0s OK   direct lancé
+49.5s OK   direct démarré
+49.5s OK   interface « EN DIRECT »
+49.5s OK   numéro de chaîne affiché
+52.5s → appli : player-nav {"delta":1,"auto":false}
+52.6s OK   zapping ↓ (commandes masquées) = chaîne suivante — {"delta":1,"auto":false}
+52.8s OK   chaîne suivante enchaînée
+52.8s → appli : mpv-closed {"pos":0,"dur":75.021,"ended":false,"why":"autotest"}
+53.7s OK   vidéo introuvable : lecteur ouvert
+54.0s OK   message « Lecture impossible »
+54.3s → appli : mpv-closed {"pos":0,"dur":0,"ended":false,"why":"autotest"}
+55.1s OK   mode classique lancé — {"ok":true,"prev":null,"mode":"classic"}
+55.6s OK   mode classique : lecture démarrée
+55.6s OK   mode classique : interface intégrée cachée
+56.7s → appli : mpv-closed {"pos":0.72,"dur":75.021,"ended":false,"why":"autotest"}
+57.5s FIN code=0

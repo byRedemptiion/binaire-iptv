@@ -1,0 +1,1989 @@
+[   0.002][v][cplayer] mpv v0.42.0-289-gaf46702b0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Dec 17 2026 12:22:46
+[   0.002][v][cplayer] libplacebo version: v7.420.0 (v7.387.0-363-g56c9a57-dirty)
+[   0.002][v][cplayer] FFmpeg version: N-130109-g56e11dfd4
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      63.31.101
+[   0.002][v][cplayer]    libavdevice     63.6.100
+[   0.002][v][cplayer]    libavfilter     12.13.100
+[   0.002][v][cplayer]    libavformat     63.21.102
+[   0.002][v][cplayer]    libavutil       61.22.100
+[   0.002][v][cplayer]    libswresample   7.7.100
+[   0.002][v][cplayer]    libswscale      10.6.100
+[   0.002][v][cplayer] Configuration: -Dprefix=/__w/mpv-winbuild/mpv-winbuild/mpv-winbuild-cmake/build64/install/x86_64-w64-mingw32 -Dlibdir=/__w/mpv-winbuild/mpv-winbuild/mpv-winbuild-cmake/build64/install/x86_64-w64-mingw32/lib -Ddefault_library=shared -Dprefer_static=true -Ddebug=true -Db_ndebug=true -Doptimization=3 -Db_lto=true -Db_lto_mode=thin -Dlibmpv=true -Dpdf-build=enabled -Dlua=enabled -Djavascript=enabled -Dsdl2-gamepad=enabled -Dlibarchive=enabled -Dlibbluray=enabled -Ddvdnav=enabled -Duchardet=enabled -Drubberband=enabled -Dlcms2=enabled -Dopenal=enabled -Dspirv-cross=enabled -Dvulkan=enabled -Dvapoursynth=enabled -Dsubrandr=enabled -Dsixel=enabled -Dgl=enabled -Degl-angle=enabled -Dlibcurl=enabled -Dc_args=-Wno-error=int-conversion --cross-file=/__w/mpv-winbuild/mpv-winbuild/mpv-winbuild-cmake/build64/meson_cross.txt
+[   0.002][v][cplayer] List of enabled features: amf build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 egl-angle egl-angle-win32 ffmpeg ffnvcodec gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo luajit openal rubberband rubberband-3 sdl2-gamepad shaderc sixel spirv-cross subrandr uchardet vaapi vaapi-win32 vapoursynth vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zimg zimg-st428 zlib
+[   0.002][v][cplayer] Built with NDEBUG.
+[   0.002][v][cplayer] Command line options: '--force-window=immediate' '--idle=no' '--keep-open=no' '--vo=gpu' '--gpu-api=d3d11' '--ao=null' '--cache=yes' '--stream-lavf-o-append=reconnect=1' '--stream-lavf-o-append=reconnect_streamed=1' '--stream-lavf-o-append=reconnect_on_network_error=1' '--stream-lavf-o-append=reconnect_delay_max=30' '--stream-lavf-o-append=rw_timeout=20000000' '--network-timeout=30' '--audio-stream-silence=yes' '--d3d11-output-csp=srgb' '--d3d11-flip=no' '--target-colorspace-hint=no' '--title=Binaire IPTV — ${media-title}' '--geometry=92%x92%+50%+50%' '--alang=fr,fra,fre' '--config-dir=D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf' '--hwdec=auto-copy-safe' '--cache-secs=300' '--demuxer-max-bytes=512MiB' '--demuxer-max-back-bytes=128MiB' '--demuxer-readahead-secs=120' '--cache-pause-initial=yes' '--cache-pause-wait=10' '--input-ipc-server=\\.\pipe\binaire-mpv-2384-1798911639645' '--log-file=C:\Users\runneradmin\AppData\Roaming\binaire-desktop\mpv-last.log' '--' 'ffmpeg://http://127.0.0.1:53200/test.mkv'
+[   0.002][v][cplayer] mpv v0.42.0-289-gaf46702b0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Dec 17 2026 12:22:46
+[   0.002][v][cplayer] libplacebo version: v7.420.0 (v7.387.0-363-g56c9a57-dirty)
+[   0.002][v][cplayer] FFmpeg version: N-130109-g56e11dfd4
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      63.31.101
+[   0.002][v][cplayer]    libavdevice     63.6.100
+[   0.002][v][cplayer]    libavfilter     12.13.100
+[   0.002][v][cplayer]    libavformat     63.21.102
+[   0.002][v][cplayer]    libavutil       61.22.100
+[   0.002][v][cplayer]    libswresample   7.7.100
+[   0.002][v][cplayer]    libswscale      10.6.100
+[   0.002][v][cplayer] Configuration: -Dprefix=/__w/mpv-winbuild/mpv-winbuild/mpv-winbuild-cmake/build64/install/x86_64-w64-mingw32 -Dlibdir=/__w/mpv-winbuild/mpv-winbuild/mpv-winbuild-cmake/build64/install/x86_64-w64-mingw32/lib -Ddefault_library=shared -Dprefer_static=true -Ddebug=true -Db_ndebug=true -Doptimization=3 -Db_lto=true -Db_lto_mode=thin -Dlibmpv=true -Dpdf-build=enabled -Dlua=enabled -Djavascript=enabled -Dsdl2-gamepad=enabled -Dlibarchive=enabled -Dlibbluray=enabled -Ddvdnav=enabled -Duchardet=enabled -Drubberband=enabled -Dlcms2=enabled -Dopenal=enabled -Dspirv-cross=enabled -Dvulkan=enabled -Dvapoursynth=enabled -Dsubrandr=enabled -Dsixel=enabled -Dgl=enabled -Degl-angle=enabled -Dlibcurl=enabled -Dc_args=-Wno-error=int-conversion --cross-file=/__w/mpv-winbuild/mpv-winbuild/mpv-winbuild-cmake/build64/meson_cross.txt
+[   0.002][v][cplayer] List of enabled features: amf build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 egl-angle egl-angle-win32 ffmpeg ffnvcodec gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo luajit openal rubberband rubberband-3 sdl2-gamepad shaderc sixel spirv-cross subrandr uchardet vaapi vaapi-win32 vapoursynth vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zimg zimg-st428 zlib
+[   0.002][v][cplayer] Built with NDEBUG.
+[   0.002][d][global] home path: '' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf'
+[   0.002][d][global] user path: '~~home/' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf'
+[   0.002][d][global] user path: '~~old_home/' -> ''
+[   0.002][d][global] config path: 'encoding-profiles.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/encoding-profiles.conf'
+[   0.002][d][global] config path: 'mpv.conf' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/mpv.conf'
+[   0.002][d][global] config path: 'config' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/config'
+[   0.002][v][cplayer] Reading config file D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/mpv.conf
+[   0.002][v][ifo_dvda] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/mpv.conf
+[   0.002][v][ifo_dvdnav] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/mpv.conf
+[   0.002][v][bdmv/bluray] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/mpv.conf
+[   0.002][v][file] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/mpv.conf
+[   0.002][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.002][d][file] Stream opened successfully.
+[   0.002][v][cplayer] Applying profile 'default'...
+[   0.002][v][cplayer] Setting option 'osc' = 'no' (flags = 4)
+[   0.002][v][cplayer] Setting option 'border' = 'yes' (flags = 4)
+[   0.002][v][cplayer] Setting option 'keep-open' = 'no' (flags = 4)
+[   0.002][v][cplayer] Setting option 'force-window' = 'immediate' (flags = 8)
+[   0.002][v][cplayer] Setting option 'idle' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'keep-open' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'vo' = 'gpu' (flags = 8)
+[   0.002][v][cplayer] Setting option 'gpu-api' = 'd3d11' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao' = 'null' (flags = 8)
+[   0.002][v][cplayer] Setting option 'cache' = 'yes' (flags = 8)
+[   0.002][v][cplayer] Setting option 'stream-lavf-o-append' = 'reconnect=1' (flags = 8)
+[   0.002][v][cplayer] Setting option 'stream-lavf-o-append' = 'reconnect_streamed=1' (flags = 8)
+[   0.002][v][cplayer] Setting option 'stream-lavf-o-append' = 'reconnect_on_network_error=1' (flags = 8)
+[   0.002][v][cplayer] Setting option 'stream-lavf-o-append' = 'reconnect_delay_max=30' (flags = 8)
+[   0.002][v][cplayer] Setting option 'stream-lavf-o-append' = 'rw_timeout=20000000' (flags = 8)
+[   0.002][v][cplayer] Setting option 'network-timeout' = '30' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-stream-silence' = 'yes' (flags = 8)
+[   0.003][v][cplayer] Setting option 'd3d11-output-csp' = 'srgb' (flags = 8)
+[   0.003][v][cplayer] Setting option 'd3d11-flip' = 'no' (flags = 8)
+[   0.003][v][cplayer] Setting option 'target-colorspace-hint' = 'no' (flags = 8)
+[   0.003][v][cplayer] Setting option 'title' = 'Binaire IPTV — ${media-title}' (flags = 8)
+[   0.003][v][cplayer] Setting option 'geometry' = '92%x92%+50%+50%' (flags = 8)
+[   0.003][v][cplayer] Setting option 'alang' = 'fr,fra,fre' (flags = 8)
+[   0.003][v][cplayer] Setting option 'config-dir' = 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf' (flags = 8)
+[   0.003][v][cplayer] Setting option 'hwdec' = 'auto-copy-safe' (flags = 8)
+[   0.003][v][cplayer] Setting option 'cache-secs' = '300' (flags = 8)
+[   0.003][v][cplayer] Setting option 'demuxer-max-bytes' = '512MiB' (flags = 8)
+[   0.003][v][cplayer] Setting option 'demuxer-max-back-bytes' = '128MiB' (flags = 8)
+[   0.003][v][cplayer] Setting option 'demuxer-readahead-secs' = '120' (flags = 8)
+[   0.003][v][cplayer] Setting option 'cache-pause-initial' = 'yes' (flags = 8)
+[   0.003][v][cplayer] Setting option 'cache-pause-wait' = '10' (flags = 8)
+[   0.003][v][cplayer] Setting option 'input-ipc-server' = '\\.\pipe\binaire-mpv-2384-1798911639645' (flags = 8)
+[   0.003][v][cplayer] Setting option 'log-file' = 'C:\Users\runneradmin\AppData\Roaming\binaire-desktop\mpv-last.log' (flags = 8)
+[   0.003][d][global] config path: 'input.conf' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/input.conf'
+[   0.003][v][ifo_dvda] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/input.conf
+[   0.003][v][ifo_dvdnav] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/input.conf
+[   0.004][v][bdmv/bluray] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/input.conf
+[   0.004][v][file] Opening D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/input.conf
+[   0.004][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.004][d][file] Stream opened successfully.
+[   0.004][v][input] Parsing input config file D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/input.conf
+[   0.004][v][input] Input config file D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/input.conf parsed: 2 binds
+[   0.004][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.004][d][stats] Loading lua script @stats.lua...
+[   0.004][d][console] Loading lua script @console.lua...
+[   0.004][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.004][d][select] Loading lua script @select.lua...
+[   0.004][d][positioning] Loading lua script @positioning.lua...
+[   0.004][d][commands] Loading lua script @commands.lua...
+[   0.004][v][clipboard] Initialized win32 clipboard backend.
+[   0.004][d][ytdl_hook] loading mp.defaults
+[   0.004][d][console] loading mp.defaults
+[   0.004][d][auto_profiles] loading mp.defaults
+[   0.005][d][stats] loading mp.defaults
+[   0.005][d][global] config path: 'scripts' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/scripts'
+[   0.005][d][console] loading @console.lua
+[   0.005][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.005][d][stats] loading @stats.lua
+[   0.005][d][uosc] Loading lua script D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/scripts/uosc/main.lua...
+[   0.006][d][ytdl_hook] reading options for ytdl_hook
+[   0.006][d][global] config path: 'script-opts/ytdl_hook.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/script-opts/ytdl_hook.conf'
+[   0.006][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.006][d][positioning] loading mp.defaults
+[   0.006][d][auto_profiles] loading @auto_profiles.lua
+[   0.006][d][commands] loading mp.defaults
+[   0.007][v][ipc] Starting IPC master
+[   0.007][d][positioning] loading @positioning.lua
+[   0.007][d][commands] loading @commands.lua
+[   0.007][d][uosc] loading mp.defaults
+[   0.007][d][stats] reading options for stats
+[   0.007][d][global] config path: 'script-opts/stats.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/script-opts/stats.conf'
+[   0.007][d][stats] script-opts/stats.conf not found.
+[   0.007][d][positioning] reading options for positioning
+[   0.007][d][global] config path: 'script-opts/positioning.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/script-opts/positioning.conf'
+[   0.008][d][positioning] script-opts/positioning.conf not found.
+[   0.008][d][select] loading mp.defaults
+[   0.008][d][uosc] loading file D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/scripts/uosc/main.lua
+[   0.008][v][ipc] Listening to IPC pipe.
+[   0.008][v][vo/gpu] Probing for best GPU context.
+[   0.008][v][vo/gpu/d3d11] Initializing GPU context 'd3d11'
+[   0.008][d][select] loading @select.lua
+[   0.009][d][select] reading options for select
+[   0.009][d][global] config path: 'script-opts/select.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/script-opts/select.conf'
+[   0.009][d][select] script-opts/select.conf not found.
+[   0.016][v][vo/gpu/d3d11] Using Direct3D 11 feature level 12_1
+[   0.016][v][vo/gpu/d3d11] Device Name: Microsoft Basic Render Driver
+[   0.016][v][vo/gpu/d3d11] Device ID: 1414:008c (rev 00)
+[   0.016][v][vo/gpu/d3d11] Subsystem ID: 0000:0000
+[   0.016][v][vo/gpu/d3d11] LUID: 0000000000006959
+[   0.016][w][vo/gpu/d3d11] Using a software adapter
+[   0.016][v][vo/gpu/d3d11] Initializing SPIR-V compiler 'shaderc'
+[   0.016][v][vo/gpu/d3d11] Using Direct3D 11.1 runtime
+[   0.016][v][vo/gpu/d3d11] Maximum Texture2D size: 8388608x8388608
+[   0.018][v][vo/gpu/d3d11] D3DCompiler version: 10.0.26100.34029
+[   0.029][v][vo/gpu/d3d11] Using DXGI 1.2+
+[   0.030][v][vo/gpu/d3d11] Queried output: \\.\DISPLAY1, 1024x768 @ 8 bits, colorspace: RGB_FULL_G22_NONE_P709 (0)
+[   0.030][v][vo/gpu/d3d11] Selected swapchain format R8G8B8A8_UNORM (28), attempting to utilize it.
+[   0.030][v][vo/gpu/d3d11] Selected swapchain color space RGB_FULL_G22_NONE_P709 (0), attempting to utilize it.
+[   0.030][v][vo/gpu/d3d11] Swapchain capabilities for color space RGB_FULL_G22_NONE_P709 (0): normal: yes, overlay: no
+[   0.030][v][vo/gpu/d3d11] Swapchain successfully configured to color space RGB_FULL_G22_NONE_P709 (0)!
+[   0.030][v][vo/gpu/d3d11] Using bitblt-model presentation
+[   0.030][d][vo/gpu/d3d11] Texture formats:
+[   0.030][d][vo/gpu/d3d11]   NAME       COMP*TYPE SIZE           DEPTH PER COMP.
+[   0.030][d][vo/gpu/d3d11]   r8         1*unorm   1B    LF CR ST {8}
+[   0.030][d][vo/gpu/d3d11]   rg8        2*unorm   2B    LF CR ST {8 8}
+[   0.030][d][vo/gpu/d3d11]   rgba8      4*unorm   4B    LF CR ST {8 8 8 8}
+[   0.030][d][vo/gpu/d3d11]   r16        1*unorm   2B    LF CR ST {16}
+[   0.030][d][vo/gpu/d3d11]   rg16       2*unorm   4B    LF CR ST {16 16}
+[   0.030][d][vo/gpu/d3d11]   rgba16     4*unorm   8B    LF CR ST {16 16 16 16}
+[   0.030][d][vo/gpu/d3d11]   r32ui      1*uint    4B          ST {32}
+[   0.030][d][vo/gpu/d3d11]   rg32ui     2*uint    8B          ST {32 32}
+[   0.030][d][vo/gpu/d3d11]   rgb32ui    3*uint   12B             {32 32 32}
+[   0.030][d][vo/gpu/d3d11]   rgba32ui   4*uint   16B          ST {32 32 32 32}
+[   0.030][d][vo/gpu/d3d11]   r16hf      1*float   2B    LF CR ST {16}
+[   0.030][d][vo/gpu/d3d11]   rg16hf     2*float   4B    LF CR ST {16 16}
+[   0.030][d][vo/gpu/d3d11]   rgba16hf   4*float   8B    LF CR ST {16 16 16 16}
+[   0.030][d][vo/gpu/d3d11]   r32f       1*float   4B    LF CR ST {32}
+[   0.030][d][vo/gpu/d3d11]   rg32f      2*float   8B    LF CR ST {32 32}
+[   0.030][d][vo/gpu/d3d11]   rgb32f     3*float  12B    LF CR    {32 32 32}
+[   0.030][d][vo/gpu/d3d11]   rgba32f    4*float  16B    LF CR ST {32 32 32 32}
+[   0.030][d][vo/gpu/d3d11]   rgb10_a2   4*unorm   4B    LF CR ST {10 10 10 2}
+[   0.030][d][vo/gpu/d3d11]   bgra8      4*unorm   4B    LF CR ST {8 8 8 8}
+[   0.030][d][vo/gpu/d3d11]   bgrx8      3*unorm   4B    LF CR    {8 8 8}
+[   0.030][d][vo/gpu/d3d11]  LA = LUMINANCE_ALPHA hack format
+[   0.030][d][vo/gpu/d3d11]  LF = linear filterable
+[   0.030][d][vo/gpu/d3d11]  CR = can be used for render targets
+[   0.030][d][vo/gpu/d3d11]  ST = can be used for storable images
+[   0.030][d][vo/gpu/d3d11] Image formats:
+[   0.030][d][vo/gpu/d3d11]   yuv444p => 3 planes 1x1 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.030][d][vo/gpu/d3d11]   yuv420p => 3 planes 2x2 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.030][d][vo/gpu/d3d11]   gray => 1 planes 1x1 8/0 [r8] (r) [unorm]
+[   0.030][d][vo/gpu/d3d11]   gray16 => 1 planes 1x1 16/0 [r16] (r) [unorm]
+[   0.030][d][vo/gpu/d3d11]   uyvy422
+[   0.030][d][vo/gpu/d3d11]   nv12 => 2 planes 2x2 8/0 [r8/rg8] (r/gb) [unorm]
+[   0.030][d][vo/gpu/d3d11]   p010 => 2 planes 2x2 16/6 [r16/rg16] (r/gb) [unorm]
+[   0.030][d][vo/gpu/d3d11]   argb => 1 planes 1x1 8/0 [rgba8] (argb) [unorm]
+[   0.030][d][vo/gpu/d3d11]   bgra => 1 planes 1x1 8/0 [rgba8] (bgra) [unorm]
+[   0.030][d][vo/gpu/d3d11]   abgr => 1 planes 1x1 8/0 [rgba8] (abgr) [unorm]
+[   0.030][d][vo/gpu/d3d11]   rgba => 1 planes 1x1 8/0 [rgba8] (rgba) [unorm]
+[   0.030][d][vo/gpu/d3d11]   bgr24
+[   0.030][d][vo/gpu/d3d11]   rgb24
+[   0.030][d][vo/gpu/d3d11]   x2rgb10
+[   0.030][d][vo/gpu/d3d11]   x2bgr10 => 1 planes 1x1 10/0 [rgb10_a2] (rgb) [unknown]
+[   0.030][d][vo/gpu/d3d11]   rgbaf16 => 1 planes 1x1 16/0 [rgba16hf] (rgba) [float]
+[   0.030][d][vo/gpu/d3d11]   0rgb => 1 planes 1x1 8/0 [rgba8] (_rgb) [unorm]
+[   0.030][d][vo/gpu/d3d11]   bgr0 => 1 planes 1x1 8/0 [rgba8] (bgr) [unorm]
+[   0.030][d][vo/gpu/d3d11]   0bgr => 1 planes 1x1 8/0 [rgba8] (_bgr) [unorm]
+[   0.030][d][vo/gpu/d3d11]   rgb0 => 1 planes 1x1 8/0 [rgba8] (rgb) [unorm]
+[   0.030][d][vo/gpu/d3d11]   rgba64 => 1 planes 1x1 16/0 [rgba16] (rgba) [unorm]
+[   0.030][d][vo/gpu/d3d11]   rgb565
+[   0.030][d][vo/gpu/d3d11]   pal8
+[   0.030][d][vo/gpu/d3d11]   vdpau
+[   0.030][d][vo/gpu/d3d11]   d3d11
+[   0.030][d][vo/gpu/d3d11]   dxva2_vld
+[   0.030][d][vo/gpu/d3d11]   mmal
+[   0.030][d][vo/gpu/d3d11]   mediacodec
+[   0.030][d][vo/gpu/d3d11]   cuda
+[   0.030][d][vo/gpu/d3d11]   yap8 => 2 planes 1x1 8/0 [r8/r8] (r/a) [unorm]
+[   0.030][d][vo/gpu/d3d11]   yap16 => 2 planes 1x1 16/0 [r16/r16] (r/a) [unorm]
+[   0.030][d][vo/gpu/d3d11]   grayaf32 => 2 planes 1x1 32/0 [r32f/r32f] (r/a) [float]
+[   0.030][d][vo/gpu/d3d11]   yuv444pf => 3 planes 1x1 32/0 [r32f/r32f/r32f] (r/g/b) [float]
+[   0.030][d][vo/gpu/d3d11]   yuva444pf => 4 planes 1x1 32/0 [r32f/r32f/r32f/r32f] (r/g/b/a) [float]
+[   0.030][d][vo/gpu/d3d11]   yuv420pf => 3 planes 2x2 32/0 [r32f/r32f/r32f] (r/g/b) [float]
+[   0.030][d][vo/gpu/d3d11]   yuva420pf => 4 planes 2x2 32/0 [r32f/r32f/r32f/r32f] (r/g/b/a) [float]
+[   0.030][d][vo/gpu/d3d11]   yuv422pf => 3 planes 2x1 32/0 [r32f/r32f/r32f] (r/g/b) [float]
+[   0.030][d][vo/gpu/d3d11]   yuva422pf => 4 planes 2x1 32/0 [r32f/r32f/r32f/r32f] (r/g/b/a) [float]
+[   0.030][d][vo/gpu/d3d11]   yuv440pf => 3 planes 1x2 32/0 [r32f/r32f/r32f] (r/g/b) [float]
+[   0.030][d][vo/gpu/d3d11]   yuva440pf => 4 planes 1x2 32/0 [r32f/r32f/r32f/r32f] (r/g/b/a) [float]
+[   0.030][d][vo/gpu/d3d11]   yuv410pf => 3 planes 4x4 32/0 [r32f/r32f/r32f] (r/g/b) [float]
+[   0.030][d][vo/gpu/d3d11]   yuva410pf => 4 planes 4x4 32/0 [r32f/r32f/r32f/r32f] (r/g/b/a) [float]
+[   0.030][d][vo/gpu/d3d11]   yuv411pf => 3 planes 4x1 32/0 [r32f/r32f/r32f] (r/g/b) [float]
+[   0.030][d][vo/gpu/d3d11]   yuva411pf => 4 planes 4x1 32/0 [r32f/r32f/r32f/r32f] (r/g/b/a) [float]
+[   0.030][d][vo/gpu/d3d11]   y1 => 1 planes 1x1 8/-7 [r8] (r) [unorm]
+[   0.030][d][vo/gpu/d3d11]   gbrp1 => 3 planes 1x1 8/-7 [r8/r8/r8] (g/b/r) [unorm]
+[   0.030][d][vo/gpu/d3d11]   gbrp2 => 3 planes 1x1 8/-6 [r8/r8/r8] (g/b/r) [unorm]
+[   0.030][d][vo/gpu/d3d11]   gbrp3 => 3 planes 1x1 8/-5 [r8/r8/r8] (g/b/r) [unorm]
+[   0.030][d][vo/gpu/d3d11]   gbrp4 => 3 planes 1x1 8/-4 [r8/r8/r8] (g/b/r) [unorm]
+[   0.030][d][vo/gpu/d3d11]   gbrp5 => 3 planes 1x1 8/-3 [r8/r8/r8] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp6 => 3 planes 1x1 8/-2 [r8/r8/r8] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   vdpau_output
+[   0.031][d][vo/gpu/d3d11]   vaapi
+[   0.031][d][vo/gpu/d3d11]   videotoolbox
+[   0.031][d][vo/gpu/d3d11]   vulkan
+[   0.031][d][vo/gpu/d3d11]   drm_prime
+[   0.031][d][vo/gpu/d3d11]   yuyv422
+[   0.031][d][vo/gpu/d3d11]   yuv422p => 3 planes 2x1 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv410p => 3 planes 4x4 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv411p => 3 planes 4x1 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   monow
+[   0.031][d][vo/gpu/d3d11]   monob
+[   0.031][d][vo/gpu/d3d11]   yuvj422p => 3 planes 2x1 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   uyyvyy411
+[   0.031][d][vo/gpu/d3d11]   bgr8
+[   0.031][d][vo/gpu/d3d11]   bgr4
+[   0.031][d][vo/gpu/d3d11]   bgr4_byte
+[   0.031][d][vo/gpu/d3d11]   rgb8
+[   0.031][d][vo/gpu/d3d11]   rgb4
+[   0.031][d][vo/gpu/d3d11]   rgb4_byte
+[   0.031][d][vo/gpu/d3d11]   nv21 => 2 planes 2x2 8/0 [r8/rg8] (r/bg) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gray16be
+[   0.031][d][vo/gpu/d3d11]   yuv440p => 3 planes 1x2 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuvj440p => 3 planes 1x2 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva420p => 4 planes 2x2 8/0 [r8/r8/r8/r8] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   rgb48be
+[   0.031][d][vo/gpu/d3d11]   rgb48
+[   0.031][d][vo/gpu/d3d11]   rgb565be
+[   0.031][d][vo/gpu/d3d11]   rgb555be
+[   0.031][d][vo/gpu/d3d11]   rgb555
+[   0.031][d][vo/gpu/d3d11]   bgr565be
+[   0.031][d][vo/gpu/d3d11]   bgr565
+[   0.031][d][vo/gpu/d3d11]   bgr555be
+[   0.031][d][vo/gpu/d3d11]   bgr555
+[   0.031][d][vo/gpu/d3d11]   yuv420p16 => 3 planes 2x2 16/0 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv420p16be
+[   0.031][d][vo/gpu/d3d11]   yuv422p16 => 3 planes 2x1 16/0 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv422p16be
+[   0.031][d][vo/gpu/d3d11]   yuv444p16 => 3 planes 1x1 16/0 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv444p16be
+[   0.031][d][vo/gpu/d3d11]   rgb444
+[   0.031][d][vo/gpu/d3d11]   rgb444be
+[   0.031][d][vo/gpu/d3d11]   bgr444
+[   0.031][d][vo/gpu/d3d11]   bgr444be
+[   0.031][d][vo/gpu/d3d11]   ya8 => 1 planes 1x1 8/0 [rg8] (ra) [unorm]
+[   0.031][d][vo/gpu/d3d11]   bgr48be
+[   0.031][d][vo/gpu/d3d11]   bgr48
+[   0.031][d][vo/gpu/d3d11]   yuv420p9be
+[   0.031][d][vo/gpu/d3d11]   yuv420p9 => 3 planes 2x2 16/-7 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv420p10be
+[   0.031][d][vo/gpu/d3d11]   yuv420p10 => 3 planes 2x2 16/-6 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv422p10be
+[   0.031][d][vo/gpu/d3d11]   yuv422p10 => 3 planes 2x1 16/-6 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv444p9be
+[   0.031][d][vo/gpu/d3d11]   yuv444p9 => 3 planes 1x1 16/-7 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv444p10be
+[   0.031][d][vo/gpu/d3d11]   yuv444p10 => 3 planes 1x1 16/-6 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv422p9be
+[   0.031][d][vo/gpu/d3d11]   yuv422p9 => 3 planes 2x1 16/-7 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp => 3 planes 1x1 8/0 [r8/r8/r8] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp9be
+[   0.031][d][vo/gpu/d3d11]   gbrp9 => 3 planes 1x1 16/-7 [r16/r16/r16] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp10be
+[   0.031][d][vo/gpu/d3d11]   gbrp10 => 3 planes 1x1 16/-6 [r16/r16/r16] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp16be
+[   0.031][d][vo/gpu/d3d11]   gbrp16 => 3 planes 1x1 16/0 [r16/r16/r16] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva422p => 4 planes 2x1 8/0 [r8/r8/r8/r8] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva444p => 4 planes 1x1 8/0 [r8/r8/r8/r8] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva420p9be
+[   0.031][d][vo/gpu/d3d11]   yuva420p9 => 4 planes 2x2 16/-7 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva422p9be
+[   0.031][d][vo/gpu/d3d11]   yuva422p9 => 4 planes 2x1 16/-7 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva444p9be
+[   0.031][d][vo/gpu/d3d11]   yuva444p9 => 4 planes 1x1 16/-7 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva420p10be
+[   0.031][d][vo/gpu/d3d11]   yuva420p10 => 4 planes 2x2 16/-6 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva422p10be
+[   0.031][d][vo/gpu/d3d11]   yuva422p10 => 4 planes 2x1 16/-6 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva444p10be
+[   0.031][d][vo/gpu/d3d11]   yuva444p10 => 4 planes 1x1 16/-6 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva420p16be
+[   0.031][d][vo/gpu/d3d11]   yuva420p16 => 4 planes 2x2 16/0 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva422p16be
+[   0.031][d][vo/gpu/d3d11]   yuva422p16 => 4 planes 2x1 16/0 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva444p16be
+[   0.031][d][vo/gpu/d3d11]   yuva444p16 => 4 planes 1x1 16/0 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   xyz12
+[   0.031][d][vo/gpu/d3d11]   xyz12be
+[   0.031][d][vo/gpu/d3d11]   nv16 => 2 planes 2x1 8/0 [r8/rg8] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   nv20 => 2 planes 2x1 16/-6 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   nv20be
+[   0.031][d][vo/gpu/d3d11]   rgba64be
+[   0.031][d][vo/gpu/d3d11]   bgra64be
+[   0.031][d][vo/gpu/d3d11]   bgra64 => 1 planes 1x1 16/0 [rgba16] (bgra) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yvyu422
+[   0.031][d][vo/gpu/d3d11]   ya16be
+[   0.031][d][vo/gpu/d3d11]   ya16 => 1 planes 1x1 16/0 [rg16] (ra) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrap => 4 planes 1x1 8/0 [r8/r8/r8/r8] (g/b/r/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrap16be
+[   0.031][d][vo/gpu/d3d11]   gbrap16 => 4 planes 1x1 16/0 [r16/r16/r16/r16] (g/b/r/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   qsv
+[   0.031][d][vo/gpu/d3d11]   d3d11va_vld
+[   0.031][d][vo/gpu/d3d11]   yuv420p12be
+[   0.031][d][vo/gpu/d3d11]   yuv420p12 => 3 planes 2x2 16/-4 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv420p14be
+[   0.031][d][vo/gpu/d3d11]   yuv420p14 => 3 planes 2x2 16/-2 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv422p12be
+[   0.031][d][vo/gpu/d3d11]   yuv422p12 => 3 planes 2x1 16/-4 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv422p14be
+[   0.031][d][vo/gpu/d3d11]   yuv422p14 => 3 planes 2x1 16/-2 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv444p12be
+[   0.031][d][vo/gpu/d3d11]   yuv444p12 => 3 planes 1x1 16/-4 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv444p14be
+[   0.031][d][vo/gpu/d3d11]   yuv444p14 => 3 planes 1x1 16/-2 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp12be
+[   0.031][d][vo/gpu/d3d11]   gbrp12 => 3 planes 1x1 16/-4 [r16/r16/r16] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp14be
+[   0.031][d][vo/gpu/d3d11]   gbrp14 => 3 planes 1x1 16/-2 [r16/r16/r16] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuvj411p => 3 planes 4x1 8/0 [r8/r8/r8] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   bayer_bggr8
+[   0.031][d][vo/gpu/d3d11]   bayer_rggb8
+[   0.031][d][vo/gpu/d3d11]   bayer_gbrg8
+[   0.031][d][vo/gpu/d3d11]   bayer_grbg8
+[   0.031][d][vo/gpu/d3d11]   bayer_bggr16
+[   0.031][d][vo/gpu/d3d11]   bayer_bggr16be
+[   0.031][d][vo/gpu/d3d11]   bayer_rggb16
+[   0.031][d][vo/gpu/d3d11]   bayer_rggb16be
+[   0.031][d][vo/gpu/d3d11]   bayer_gbrg16
+[   0.031][d][vo/gpu/d3d11]   bayer_gbrg16be
+[   0.031][d][vo/gpu/d3d11]   bayer_grbg16
+[   0.031][d][vo/gpu/d3d11]   bayer_grbg16be
+[   0.031][d][vo/gpu/d3d11]   yuv440p10 => 3 planes 1x2 16/-6 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv440p10be
+[   0.031][d][vo/gpu/d3d11]   yuv440p12 => 3 planes 1x2 16/-4 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv440p12be
+[   0.031][d][vo/gpu/d3d11]   ayuv64 => 1 planes 1x1 16/0 [rgba16] (argb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   ayuv64be
+[   0.031][d][vo/gpu/d3d11]   p010be
+[   0.031][d][vo/gpu/d3d11]   gbrap12be
+[   0.031][d][vo/gpu/d3d11]   gbrap12 => 4 planes 1x1 16/-4 [r16/r16/r16/r16] (g/b/r/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrap10be
+[   0.031][d][vo/gpu/d3d11]   gbrap10 => 4 planes 1x1 16/-6 [r16/r16/r16/r16] (g/b/r/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gray12be
+[   0.031][d][vo/gpu/d3d11]   gray12 => 1 planes 1x1 16/-4 [r16] (r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gray10be
+[   0.031][d][vo/gpu/d3d11]   gray10 => 1 planes 1x1 16/-6 [r16] (r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p016 => 2 planes 2x2 16/0 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p016be
+[   0.031][d][vo/gpu/d3d11]   gray9be
+[   0.031][d][vo/gpu/d3d11]   gray9 => 1 planes 1x1 16/-7 [r16] (r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrpf32be
+[   0.031][d][vo/gpu/d3d11]   gbrpf32 => 3 planes 1x1 32/0 [r32f/r32f/r32f] (g/b/r) [float]
+[   0.031][d][vo/gpu/d3d11]   gbrapf32be
+[   0.031][d][vo/gpu/d3d11]   gbrapf32 => 4 planes 1x1 32/0 [r32f/r32f/r32f/r32f] (g/b/r/a) [float]
+[   0.031][d][vo/gpu/d3d11]   opencl
+[   0.031][d][vo/gpu/d3d11]   gray14be
+[   0.031][d][vo/gpu/d3d11]   gray14 => 1 planes 1x1 16/-2 [r16] (r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   grayf32be
+[   0.031][d][vo/gpu/d3d11]   grayf32 => 1 planes 1x1 32/0 [r32f] (r) [float]
+[   0.031][d][vo/gpu/d3d11]   yuva422p12be
+[   0.031][d][vo/gpu/d3d11]   yuva422p12 => 4 planes 2x1 16/-4 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuva444p12be
+[   0.031][d][vo/gpu/d3d11]   yuva444p12 => 4 planes 1x1 16/-4 [r16/r16/r16/r16] (r/g/b/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   nv24 => 2 planes 1x1 8/0 [r8/rg8] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   nv42 => 2 planes 1x1 8/0 [r8/rg8] (r/bg) [unorm]
+[   0.031][d][vo/gpu/d3d11]   y210be
+[   0.031][d][vo/gpu/d3d11]   y210
+[   0.031][d][vo/gpu/d3d11]   x2rgb10be
+[   0.031][d][vo/gpu/d3d11]   x2bgr10be
+[   0.031][d][vo/gpu/d3d11]   p210be
+[   0.031][d][vo/gpu/d3d11]   p210 => 2 planes 2x1 16/6 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p410be
+[   0.031][d][vo/gpu/d3d11]   p410 => 2 planes 1x1 16/6 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p216be
+[   0.031][d][vo/gpu/d3d11]   p216 => 2 planes 2x1 16/0 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p416be
+[   0.031][d][vo/gpu/d3d11]   p416 => 2 planes 1x1 16/0 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   vuya => 1 planes 1x1 8/0 [rgba8] (bgra) [unorm]
+[   0.031][d][vo/gpu/d3d11]   rgbaf16be
+[   0.031][d][vo/gpu/d3d11]   vuyx => 1 planes 1x1 8/0 [rgba8] (bgr) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p012 => 2 planes 2x2 16/4 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p012be
+[   0.031][d][vo/gpu/d3d11]   y212be
+[   0.031][d][vo/gpu/d3d11]   y212
+[   0.031][d][vo/gpu/d3d11]   xv30be
+[   0.031][d][vo/gpu/d3d11]   xv30
+[   0.031][d][vo/gpu/d3d11]   xv36be
+[   0.031][d][vo/gpu/d3d11]   xv36 => 1 planes 1x1 16/4 [rgba16] (grb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   rgbf32be
+[   0.031][d][vo/gpu/d3d11]   rgbf32
+[   0.031][d][vo/gpu/d3d11]   rgbaf32be
+[   0.031][d][vo/gpu/d3d11]   rgbaf32
+[   0.031][d][vo/gpu/d3d11]   p212be
+[   0.031][d][vo/gpu/d3d11]   p212 => 2 planes 2x1 16/4 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   p412be
+[   0.031][d][vo/gpu/d3d11]   p412 => 2 planes 1x1 16/4 [r16/rg16] (r/gb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrap14be
+[   0.031][d][vo/gpu/d3d11]   gbrap14 => 4 planes 1x1 16/-2 [r16/r16/r16/r16] (g/b/r/a) [unorm]
+[   0.031][d][vo/gpu/d3d11]   d3d12
+[   0.031][d][vo/gpu/d3d11]   ayuv => 1 planes 1x1 8/0 [rgba8] (argb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   uyva => 1 planes 1x1 8/0 [rgba8] (grba) [unorm]
+[   0.031][d][vo/gpu/d3d11]   vyu444
+[   0.031][d][vo/gpu/d3d11]   v30xbe
+[   0.031][d][vo/gpu/d3d11]   v30x
+[   0.031][d][vo/gpu/d3d11]   rgbf16be
+[   0.031][d][vo/gpu/d3d11]   rgbf16
+[   0.031][d][vo/gpu/d3d11]   rgba128be
+[   0.031][d][vo/gpu/d3d11]   rgba128
+[   0.031][d][vo/gpu/d3d11]   rgb96be
+[   0.031][d][vo/gpu/d3d11]   rgb96
+[   0.031][d][vo/gpu/d3d11]   y216be
+[   0.031][d][vo/gpu/d3d11]   y216
+[   0.031][d][vo/gpu/d3d11]   xv48be
+[   0.031][d][vo/gpu/d3d11]   xv48 => 1 planes 1x1 16/0 [rgba16] (grb) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrpf16be
+[   0.031][d][vo/gpu/d3d11]   gbrpf16 => 3 planes 1x1 16/0 [r16hf/r16hf/r16hf] (g/b/r) [float]
+[   0.031][d][vo/gpu/d3d11]   gbrapf16be
+[   0.031][d][vo/gpu/d3d11]   gbrapf16 => 4 planes 1x1 16/0 [r16hf/r16hf/r16hf/r16hf] (g/b/r/a) [float]
+[   0.031][d][vo/gpu/d3d11]   grayf16be
+[   0.031][d][vo/gpu/d3d11]   grayf16 => 1 planes 1x1 16/0 [r16hf] (r) [float]
+[   0.031][d][vo/gpu/d3d11]   amf
+[   0.031][d][vo/gpu/d3d11]   gray32be
+[   0.031][d][vo/gpu/d3d11]   gray32 => 1 planes 1x1 32/0 [r32ui] (r) [uint ]
+[   0.031][d][vo/gpu/d3d11]   yaf32be
+[   0.031][d][vo/gpu/d3d11]   yaf32 => 1 planes 1x1 32/0 [rg32f] (ra) [float]
+[   0.031][d][vo/gpu/d3d11]   yaf16be
+[   0.031][d][vo/gpu/d3d11]   yaf16 => 1 planes 1x1 16/0 [rg16hf] (ra) [float]
+[   0.031][d][vo/gpu/d3d11]   gbrap32be
+[   0.031][d][vo/gpu/d3d11]   gbrap32 => 4 planes 1x1 32/0 [r32ui/r32ui/r32ui/r32ui] (g/b/r/a) [uint ]
+[   0.031][d][vo/gpu/d3d11]   yuv444p10msbbe
+[   0.031][d][vo/gpu/d3d11]   yuv444p10msb => 3 planes 1x1 16/6 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   yuv444p12msbbe
+[   0.031][d][vo/gpu/d3d11]   yuv444p12msb => 3 planes 1x1 16/4 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp10msbbe
+[   0.031][d][vo/gpu/d3d11]   gbrp10msb => 3 planes 1x1 16/6 [r16/r16/r16] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   gbrp12msbbe
+[   0.031][d][vo/gpu/d3d11]   gbrp12msb => 3 planes 1x1 16/4 [r16/r16/r16] (g/b/r) [unorm]
+[   0.031][d][vo/gpu/d3d11]   ohcodec
+[   0.031][d][vo/gpu/d3d11]   cuarray
+[   0.031][d][vo/gpu/d3d11]   xyzp12 => 3 planes 1x1 16/4 [r16/r16/r16] (r/g/b) [unorm]
+[   0.031][d][vo/gpu/d3d11]   xyzp12be
+[   0.031][v][vo/gpu] Testing FBO format rgba16hf
+[   0.031][d][vo/gpu] Resizing texture: 16x16
+[   0.031][v][vo/gpu] Using FBO format rgba16hf.
+[   0.033][d][global] cache path: '' -> 'C:\Users\runneradmin\AppData\Local/mpv/cache'
+[   0.033][v][vo/gpu/win32] DPI detected from the new API: 96
+[   0.034][v][vo/gpu/win32] display-fps: 64.000000
+[   0.035][v][vo/gpu/win32] color-profile: C:\Windows\system32\spool\drivers\color\sRGB Color Space Profile.icm
+[   0.035][v][vo/gpu] Assuming 64.000000 FPS for display sync.
+[   0.035][v][vo/gpu] reconfig to 960x540 rgba rgb/bt.709/srgb/full/display CL=mpeg1/jpeg
+[   0.035][d][vo/gpu] max content size: 1022x688
+[   0.035][d][vo/gpu] monitor size: 1024x768
+[   0.035][v][vo/gpu/win32] Window size changed to: 34:28:956:671
+[   0.057][d][vo/gpu] max content size: 1022x688
+[   0.057][d][vo/gpu] monitor size: 1024x768
+[   0.059][v][vo/gpu/win32] Window size changed to: 34:28:956:671
+[   0.059][v][vo/gpu] Resize: 940x632
+[   0.059][v][vo/gpu] Window size: 940x632 (Borders: l=0 t=0 r=0 b=0)
+[   0.059][v][vo/gpu] Video source: 960x540 (1:1)
+[   0.059][v][vo/gpu] Video display: (0, 0) 960x540 -> (0, 52) 940x528
+[   0.059][v][vo/gpu] Video scale: 0.979167/0.977778
+[   0.059][v][vo/gpu] OSD borders: l=0 t=52 r=0 b=52
+[   0.059][v][vo/gpu] Video borders: l=0 t=52 r=0 b=52
+[   0.060][v][vo/gpu] Reported display depth: 8
+[   0.060][v][vo/gpu] Texture for plane 0: 960x540
+[   0.060][v][vo/gpu] Testing FBO format rgba16hf
+[   0.060][d][vo/gpu] Resizing texture: 16x16
+[   0.060][v][vo/gpu] Using FBO format rgba16hf.
+[   0.060][v][vo/gpu] Resize: 940x632
+[   0.060][v][vo/gpu] Window size: 940x632 (Borders: l=0 t=0 r=0 b=0)
+[   0.060][v][vo/gpu] Video source: 960x540 (1:1)
+[   0.060][v][vo/gpu] Video display: (0, 0) 960x540 -> (0, 52) 940x528
+[   0.060][v][vo/gpu] Video scale: 0.979167/0.977778
+[   0.060][v][vo/gpu] OSD borders: l=0 t=52 r=0 b=52
+[   0.060][v][vo/gpu] Video borders: l=0 t=52 r=0 b=52
+[   0.060][v][vo/gpu] Reported display depth: 8
+[   0.060][v][cplayer] Waiting for scripts...
+[   0.061][d][cplayer] Run command: script-message, flags=64, args=[args="uosc-version", args="5.13.0"]
+[   0.063][v][cplayer] Set property: osc="no" -> 1
+[   0.063][d][commands] reading options for commands
+[   0.063][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.063][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.063][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.063][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.064][d][console] reading options for console
+[   0.064][d][global] config path: 'script-opts/console.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/script-opts/console.conf'
+[   0.064][d][console] script-opts/console.conf not found.
+[   0.064][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.064][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.064][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.064][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.064][d][global] config path: 'script-opts/commands.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/script-opts/commands.conf'
+[   0.064][d][commands] script-opts/commands.conf not found.
+[   0.064][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.064][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.064][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.064][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.064][d][uosc] reading options for uosc
+[   0.064][d][global] config path: 'script-opts/uosc.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/script-opts/uosc.conf'
+[   0.064][d][uosc] script-opts/uosc.conf not found.
+[   0.065][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.065][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.065][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.065][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.068][d][auto_profiles] Destroying client handle...
+[   0.068][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.068][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.068][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.068][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.068][d][global] config path: 'fonts' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts'
+[   0.068][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.068][v][osd/libass] libass API version: 0x1705000
+[   0.068][v][osd/libass] libass source: meson, commit: 0.17.5-35-ge8d515ae1b7021fa2c888daec730b7a90bd6f276
+[   0.068][v][osd/libass] Shaper: FriBidi 1.0.18 (SIMPLE) HarfBuzz-ng 15.2.0 (COMPLEX)
+[   0.068][d][global] config path: 'subfont.ttf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/subfont.ttf'
+[   0.068][d][global] config path: 'fonts.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts.conf'
+[   0.068][v][osd/libass] Setting up fonts...
+[   0.069][v][osd/libass] Loading font file 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts\uosc_icons.otf'
+[   0.069][v][osd/libass] Loading font file 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts\uosc_textures.ttf'
+[   0.069][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.069][v][osd/libass] Done.
+[   0.069][d][global] config path: 'menu.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/menu.conf'
+[   0.069][d][global] user path: '~~/menu.conf' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/menu.conf'
+[   0.073][d][cplayer] Run command: define-section, flags=64, args=[name="mbtn_left", contents="mbtn_left script-binding uosc/__keybinding1\nalt+mbtn_left script-binding uosc/__keybinding2\nalt+ctrl+mbtn_left script-binding uosc/__keybinding3\nalt+shift+mbtn_left script-binding uosc/__keybinding4\nalt+ctrl+shift+mbtn_left script-binding uosc/__keybinding5\nctrl+mbtn_left script-binding uosc/__keybinding6\nctrl+shift+mbtn_left script-binding uosc/__keybinding7\nshift+mbtn_left script-binding uosc/__keybinding8\n", flags="force"]
+[   0.073][d][cplayer] Run command: define-section, flags=64, args=[name="mbtn_left_dbl", contents="mbtn_left_dbl ignore\n", flags="force"]
+[   0.073][d][cplayer] Run command: define-section, flags=64, args=[name="mbtn_right", contents="mbtn_right script-binding uosc/__keybinding9\n", flags="force"]
+[   0.073][d][cplayer] Run command: define-section, flags=64, args=[name="wheel", contents="wheel_up script-binding uosc/__keybinding10\nwheel_down script-binding uosc/__keybinding11\n", flags="force"]
+[   0.076][d][ao/wasapi] Hotplug init
+[   0.077][d][ao/wasapi] Monitoring for hotplug events
+[   0.085][v][cplayer] Done loading scripts.
+[   0.085][d][global] state path: 'watch_later' -> 'C:\Users\runneradmin\AppData\Local/mpv/watch_later'
+[   0.085][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.085][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.086][d][global] state path: 'watch_later' -> 'C:\Users\runneradmin\AppData\Local/mpv/watch_later'
+[   0.086][v][cplayer] Running hook: auto_profiles/on_load
+[   0.086][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.086][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.087][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.087][v][ytdl_hook] playlist hook
+[   0.087][v][stream_callback] Opening ffmpeg://http://127.0.0.1:53200/test.mkv
+[   0.088][v][ffmpeg] Opening ffmpeg://http://127.0.0.1:53200/test.mkv
+[   0.088][d][ffmpeg] tcp: Starting connection attempt to 127.0.0.1 port 53200
+[   0.088][d][ffmpeg] tcp: Successfully connected to 127.0.0.1 port 53200
+[   0.089][v][ffmpeg] Could not set AVOption tls_verify='1'
+[   0.089][d][ffmpeg] resize stream to 131072 bytes, drop 0 bytes
+[   0.089][v][ffmpeg] Mime-type: 'video/x-matroska'
+[   0.089][d][ffmpeg] Stream opened successfully.
+[   0.089][v][demux] Trying demuxers for level=normal.
+[   0.090][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.090][d][cplayer] Run command: script-message-to, flags=64, args=[target="thumbfast", args="clear"]
+[   0.090][v][cplayer] Can't find script 'thumbfast' to send message to.
+[   0.090][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.090][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.090][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.090][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.090][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.090][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.090][d][mkv] Found the head...
+[   0.090][d][mkv] + a segment...
+[   0.090][d][mkv] Parsing seek head...
+[   0.090][d][mkv] |+ segment information...
+[   0.090][d][mkv] float 75021.000000
+[   0.090][d][mkv] | + muxing app: Lavf60.16.100
+[   0.090][d][mkv] | + writing app: Lavf60.16.100
+[   0.090][d][mkv] | + timecode scale: 1000000
+[   0.090][d][mkv] | + duration: 75.021s
+[   0.090][d][mkv] | + segment uid ba a6 c2 d1 97 37 2d f3 bc 2f 44 d2 7b 47 77 ef
+[   0.090][d][mkv] |+ segment tracks...
+[   0.090][d][mkv] float 48000.000000
+[   0.090][d][mkv] float 48000.000000
+[   0.090][d][mkv] | + a track...
+[   0.090][d][mkv] |  + Track number: 1
+[   0.090][d][mkv] |  + Track type: Video
+[   0.090][d][mkv] |  + Video track
+[   0.090][d][mkv] |   + Pixel width: 640
+[   0.090][d][mkv] |   + Pixel height: 360
+[   0.091][d][mkv] |    + Levels: limited
+[   0.091][d][mkv] |  + Codec ID: V_MPEG4/ISO/AVC
+[   0.091][d][mkv] |  + CodecPrivate, length 45
+[   0.091][d][mkv] |  + Language: und
+[   0.091][d][mkv] |  + Default flag: 0
+[   0.091][d][mkv] |  + Default duration: 40.000ms ( = 25.000 fps)
+[   0.091][d][mkv] | + a track...
+[   0.091][d][mkv] |  + Track number: 2
+[   0.091][d][mkv] |  + Name: English
+[   0.091][d][mkv] |  + Track type: Audio
+[   0.091][d][mkv] |  + Audio track
+[   0.091][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.091][d][mkv] |   + Bit depth: 32
+[   0.091][d][mkv] |   + Channels: 2
+[   0.091][d][mkv] |  + Codec ID: A_AAC
+[   0.091][d][mkv] |  + CodecPrivate, length 5
+[   0.091][d][mkv] |  + Language: eng
+[   0.091][d][mkv] | + a track...
+[   0.091][d][mkv] |  + Track number: 3
+[   0.091][d][mkv] |  + Name: Français
+[   0.091][d][mkv] |  + Track type: Audio
+[   0.091][d][mkv] |  + Audio track
+[   0.091][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.091][d][mkv] |   + Bit depth: 32
+[   0.091][d][mkv] |   + Channels: 6
+[   0.091][d][mkv] |  + Codec ID: A_AC3
+[   0.091][d][mkv] |  + Language: fre
+[   0.091][d][mkv] |  + Default flag: 0
+[   0.091][d][mkv] |  + Default duration: 32.000ms ( = 31.250 fps)
+[   0.091][d][mkv] | + a track...
+[   0.091][d][mkv] |  + Track number: 4
+[   0.091][d][mkv] |  + Name: Forcés
+[   0.091][d][mkv] |  + Track type: Subtitle
+[   0.091][d][mkv] |  + Codec ID: S_TEXT/UTF8
+[   0.091][d][mkv] |  + Language: fre
+[   0.091][d][mkv] |  + Default flag: 0
+[   0.091][d][mkv] |  + Forced flag: 1
+[   0.091][d][mkv] | + a track...
+[   0.091][d][mkv] |  + Track number: 5
+[   0.091][d][mkv] |  + Track type: Subtitle
+[   0.091][d][mkv] |  + Codec ID: S_TEXT/UTF8
+[   0.091][d][mkv] |  + Language: fre
+[   0.091][d][mkv] |  + Default flag: 0
+[   0.091][d][mkv] | + a track...
+[   0.091][d][mkv] |  + Track number: 6
+[   0.091][d][mkv] |  + Track type: Subtitle
+[   0.091][d][mkv] |  + Codec ID: S_TEXT/UTF8
+[   0.091][d][mkv] |  + Language: eng
+[   0.091][d][mkv] |  + Default flag: 0
+[   0.091][d][mkv] |+ found cluster
+[   0.091][v][mkv] Deferring reading cues.
+[   0.091][v][mkv] All headers are parsed!
+[   0.091][v][demux] Detected file format: Matroska
+[   0.091][v][cplayer] Opening done: ffmpeg://http://127.0.0.1:53200/test.mkv
+[   0.091][d][global] config path: 'sub' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/sub'
+[   0.091][d][global] config path: 'fonts' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts'
+[   0.091][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.092][v][osd/libass] libass API version: 0x1705000
+[   0.092][v][osd/libass] libass source: meson, commit: 0.17.5-35-ge8d515ae1b7021fa2c888daec730b7a90bd6f276
+[   0.092][v][osd/libass] Shaper: FriBidi 1.0.18 (SIMPLE) HarfBuzz-ng 15.2.0 (COMPLEX)
+[   0.092][d][global] config path: 'subfont.ttf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/subfont.ttf'
+[   0.092][d][global] config path: 'fonts.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts.conf'
+[   0.092][v][osd/libass] Setting up fonts...
+[   0.092][v][osd/libass] Loading font file 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts\uosc_icons.otf'
+[   0.093][v][osd/libass] Loading font file 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts\uosc_textures.ttf'
+[   0.093][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.093][v][osd/libass] Done.
+[   0.094][d][cplayer] Run command: define-section, flags=64, args=[name="input_uosc", contents="", flags="default"]
+[   0.094][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.094][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.094][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.094][d][cplayer] Run command: enable-section, flags=64, args=[name="input_uosc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.094][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_uosc", contents="", flags="force"]
+[   0.094][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_uosc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.094][v][cplayer] Running hook: auto_profiles/on_loaded
+[   0.094][v][cplayer] Failed sending hook command auto_profiles/on_loaded. Removing hook.
+[   0.094][v][mkv] select track 0
+[   0.094][v][mkv] select track 2
+[   0.094][v][mkv] select track 3
+[   0.094][i][cplayer] ● Video  --vid=1               (h264 640x360 25 fps)
+[   0.094][i][cplayer] ○ Audio  --aid=1  --alang=eng  'English' (aac 2ch 48000 Hz) [default]
+[   0.094][i][cplayer] ● Audio  --aid=2  --alang=fre  'Français' (ac3 6ch 48000 Hz)
+[   0.094][i][cplayer] ● Subs   --sid=1  --slang=fre  'Forcés' (subrip) [forced]
+[   0.094][i][cplayer] ○ Subs   --sid=2  --slang=fre  (subrip)
+[   0.094][i][cplayer] ○ Subs   --sid=3  --slang=eng  (subrip)
+[   0.094][v][vd] Container reported FPS: 25.000000
+[   0.095][v][vd] Codec list:
+[   0.095][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.095][v][vd]     h264_qsv (h264) - H264 video (Intel Quick Sync Video acceleration)
+[   0.095][v][vd]     h264_amf (h264) - H264 AMD AMF video decoder
+[   0.095][v][vd]     h264_cuvid (h264) - Nvidia CUVID H264 decoder
+[   0.095][v][vd] Opening decoder h264
+[   0.095][v][vd] Looking at hwdec h264-d3d11va...
+[   0.095][v][vd] Not using this for auto-copy.
+[   0.095][v][vd] Looking at hwdec h264-nvdec...
+[   0.095][v][vd] Not using this for auto-copy.
+[   0.095][d][vd] Skipping previously attempted hwdec: h264-nvdec
+[   0.095][v][vd] Looking at hwdec h264-vaapi...
+[   0.095][v][vd] Not using this for auto-copy.
+[   0.095][v][vd] Looking at hwdec h264-d3d11va-copy...
+[   0.098][e][vd] Failed to allocate AVHWDeviceContext.
+[   0.098][v][vd] Could not create device.
+[   0.098][v][vd] Looking at hwdec h264-dxva2-copy...
+[   0.102][v][vd] Trying hardware decoding via h264-dxva2-copy.
+[   0.102][v][vd] Requesting 4 threads for decoding.
+[   0.103][v][vd] Pixel formats supported by decoder: vulkan cuda cuarray dxva2_vld d3d11va_vld d3d11 d3d12 vaapi yuv420p
+[   0.103][v][vd] Codec profile: High (0x64)
+[   0.103][v][vd] Requesting pixfmt 'dxva2_vld' from decoder.
+[   0.103][e][ffmpeg] AVHWFramesContext: Could not create the surfaces
+[   0.103][e][ffmpeg] AVHWFramesContext: Error creating an internal frame pool
+[   0.103][e][ffmpeg/video] h264: Failed setup for format dxva2_vld: hwaccel initialisation returned error.
+[   0.103][v][vd] Pixel formats supported by decoder: vulkan cuda cuarray d3d11va_vld d3d11 d3d12 vaapi yuv420p yuv420p
+[   0.103][v][vd] Codec profile: High (0x64)
+[   0.103][v][vd] Requesting pixfmt '-' from decoder.
+[   0.103][e][ffmpeg/video] h264: no frame!
+[   0.103][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.103][v][vf] User filter list:
+[   0.103][v][vf]   (empty)
+[   0.104][v][ad] Codec list:
+[   0.104][v][ad]     ac3 - ATSC A/52A (AC-3)
+[   0.104][v][ad]     ac3_fixed (ac3) - ATSC A/52A (AC-3)
+[   0.104][v][ad] Opening decoder ac3
+[   0.104][v][ad] Requesting 1 threads for decoding.
+[   0.104][v][ad] Selected decoder: ac3 - ATSC A/52A (AC-3)
+[   0.104][v][af] User filter list:
+[   0.104][v][af]   (empty)
+[   0.104][v][sub/ass] Using subtitle decoder srt
+[   0.104][d][global] config path: 'fonts' -> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts'
+[   0.104][d][sub/ass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.104][v][sub/ass] libass API version: 0x1705000
+[   0.104][v][sub/ass] libass source: meson, commit: 0.17.5-35-ge8d515ae1b7021fa2c888daec730b7a90bd6f276
+[   0.104][v][sub/ass] Shaper: FriBidi 1.0.18 (SIMPLE) HarfBuzz-ng 15.2.0 (COMPLEX)
+[   0.104][d][global] config path: 'subfont.ttf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/subfont.ttf'
+[   0.104][d][global] config path: 'fonts.conf' -/-> 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts.conf'
+[   0.104][v][sub/ass] Setting up fonts...
+[   0.105][v][sub/ass] Loading font file 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts\uosc_icons.otf'
+[   0.105][v][sub/ass] Loading font file 'D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf/fonts\uosc_textures.ttf'
+[   0.105][v][sub/ass] Using font provider directwrite (with GDI)
+[   0.105][v][sub/ass] Done.
+[   0.105][v][cplayer] Starting playback...
+[   0.106][d][mkv] stream 2: resize index to 128
+[   0.106][d][mkv] stream 3: resize index to 128
+[   0.106][d][mkv] stream 0: resize index to 128
+[   0.107][v][vd] Attempting next decoding method after failure of h264-dxva2-copy.
+[   0.107][d][vd] Skipping previously attempted hwdec: h264-d3d11va
+[   0.107][d][vd] Skipping previously attempted hwdec: h264-nvdec
+[   0.107][d][vd] Skipping previously attempted hwdec: h264-nvdec
+[   0.107][d][vd] Skipping previously attempted hwdec: h264-vaapi
+[   0.107][d][vd] Skipping previously attempted hwdec: h264-d3d11va-copy
+[   0.107][d][vd] Skipping previously attempted hwdec: h264-dxva2-copy
+[   0.107][v][vd] Looking at hwdec h264-nvdec-copy...
+[   0.107][e][ffmpeg] CUDA: Cannot load nvcuda.dll
+[   0.107][e][ffmpeg] CUDA: Could not dynamically load CUDA
+[   0.107][v][vd] Could not create device.
+[   0.107][d][vd] Skipping previously attempted hwdec: h264-nvdec-copy
+[   0.107][v][vd] Looking at hwdec h264-vaapi-copy...
+[   0.107][v][vaapi] libva: VA-API version 1.25.0
+[   0.107][v][vaapi] libva: Trying to open /__w/mpv-winbuild/mpv-winbuild/mpv-winbuild-cmake/build64/install/x86_64-w64-mingw32/bin\vaon12_drv_video.dll
+[   0.107][v][vaapi] libva: va_openDriver() returns -1
+[   0.107][v][vd] Could not create device.
+[   0.107][v][vd] Using software decoding.
+[   0.108][v][vd] Detected 4 logical cores.
+[   0.108][v][vd] Requesting 5 threads for decoding.
+[   0.108][d][ffmpeg/video] h264: Reinit context to 640x368, pix_fmt: yuv420p
+[   0.108][d][vd] DR parameter change to 640x386 yuv420p align=64
+[   0.108][d][vd] Allocating new (host-cached) DR image...
+[   0.108][d][vd] ...failed..
+[   0.108][v][vd] DR failed - disabling.
+[   0.109][d][ffmpeg/video] h264: Reinit context to 640x368, pix_fmt: yuv420p
+[   0.113][v][vd] Using software decoding.
+[   0.113][v][vd] Decoder format: 640x360 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.113][v][vd] Using container aspect ratio.
+[   0.113][v][vf] [in] 640x360 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.113][v][vf] [userdeint] 640x360 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.113][v][vf] [userdeint] (disabled)
+[   0.113][v][vf] [autovflip] 640x360 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.113][v][vf] [autovflip] (disabled)
+[   0.113][v][vf] [autorotate] 640x360 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.113][v][vf] [autorotate] (disabled)
+[   0.113][v][vf] [convert] 640x360 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.113][v][vf] [convert] (disabled)
+[   0.113][v][vf] [out] 640x360 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.113][v][af] [in] 48000Hz 5.1(side) 6ch floatp
+[   0.113][v][af] [userspeed] 48000Hz 5.1(side) 6ch floatp
+[   0.113][v][af] [userspeed] (disabled)
+[   0.113][v][af] [convert] 48000Hz 5.1(side) 6ch floatp
+[   0.116][v][ao] Trying audio driver 'null'
+[   0.117][v][ao/null] requested format: 48000 Hz, 5.1(side) channels, floatp
+[   0.117][v][ao/null] Channel layouts:
+[   0.117][v][ao/null]  - anything
+[   0.117][v][ao/null] result: 5.1(side)
+[   0.117][v][ao/null] device buffer: 9472 samples.
+[   0.117][v][ao/null] using soft-buffer of 9600 samples.
+[   0.117][w][ao/null] The --audio-stream-silence option is set. This will break certain player behavior.
+[   0.117][i][cplayer] AO: [null] 48000Hz 5.1(side) 6ch floatp
+[   0.117][v][cplayer] AO: Description: Null audio output
+[   0.117][v][mkv] EOF reached.
+[   0.117][v][ao/null] starting AO
+[   0.117][v][af] [convert] (disabled)
+[   0.117][v][af] [out] 48000Hz 5.1(side) 6ch floatp
+[   0.117][i][cplayer] VO: [gpu] 640x360 yuv420p
+[   0.117][v][cplayer] VO: Description: Shader-based GPU Renderer
+[   0.117][v][vo/gpu] reconfig to 640x360 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=640x360+0+0 A=none
+[   0.117][d][vo/gpu] max content size: 1022x688
+[   0.117][d][vo/gpu] monitor size: 1024x768
+[   0.117][v][vo/gpu/win32] Window size changed to: 34:28:956:671
+[   0.118][v][vo/gpu] Resize: 940x632
+[   0.118][v][vo/gpu] Window size: 940x632 (Borders: l=0 t=0 r=0 b=0)
+[   0.118][v][vo/gpu] Video source: 640x360 (1:1)
+[   0.118][v][vo/gpu] Video display: (0, 0) 640x360 -> (0, 52) 940x528
+[   0.118][v][vo/gpu] Video scale: 1.468750/1.466667
+[   0.118][v][vo/gpu] OSD borders: l=0 t=52 r=0 b=52
+[   0.118][v][vo/gpu] Video borders: l=0 t=52 r=0 b=52
+[   0.118][v][vo/gpu] Reported display depth: 8
+[   0.118][v][vo/gpu] Texture for plane 0: 640x360
+[   0.118][v][vo/gpu] Texture for plane 1: 320x180
+[   0.118][v][vo/gpu] Texture for plane 2: 320x180
+[   0.118][v][vo/gpu] Testing FBO format rgba16hf
+[   0.118][d][vo/gpu] Resizing texture: 16x16
+[   0.118][v][vo/gpu] Using FBO format rgba16hf.
+[   0.118][v][vo/gpu] Resize: 940x632
+[   0.118][v][vo/gpu] Window size: 940x632 (Borders: l=0 t=0 r=0 b=0)
+[   0.118][v][vo/gpu] Video source: 640x360 (1:1)
+[   0.118][v][vo/gpu] Video display: (0, 0) 640x360 -> (0, 52) 940x528
+[   0.118][v][vo/gpu] Video scale: 1.468750/1.466667
+[   0.118][v][vo/gpu] OSD borders: l=0 t=52 r=0 b=52
+[   0.118][v][vo/gpu] Video borders: l=0 t=52 r=0 b=52
+[   0.118][v][vo/gpu] Reported display depth: 8
+[   0.118][d][vo/gpu] Resizing texture: 320x180
+[   0.185][v][ipc_0] Client connected
+[   0.235][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.235][v][vo/gpu/d3d11] Compiled a vertex shader in 87314200ns
+[   0.235][v][vo/gpu/d3d11] shaderc: 85437200ns, SPIRV-Cross: 368500ns, D3DCompile: 1508500ns
+[   0.235][d][vo/gpu/d3d11] GLSL source:
+[   0.235][d][vo/gpu/d3d11] [  1] #version 450
+[   0.235][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.235][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.235][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.235][d][vo/gpu/d3d11] [  5] layout(location=0) in vec2 vertex_position;
+[   0.235][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 vertex_texcoord0;
+[   0.235][d][vo/gpu/d3d11] [  7] layout(location=1) out vec2 texcoord0;
+[   0.235][d][vo/gpu/d3d11] [  8] layout(location=2) in vec2 vertex_texcoord1;
+[   0.235][d][vo/gpu/d3d11] [  9] layout(location=2) out vec2 texcoord1;
+[   0.235][d][vo/gpu/d3d11] [ 10] void main() {
+[   0.235][d][vo/gpu/d3d11] [ 11] gl_Position = vec4(vertex_position, 1.0, 1.0);
+[   0.235][d][vo/gpu/d3d11] [ 12] texcoord0 = vertex_texcoord0;
+[   0.235][d][vo/gpu/d3d11] [ 13] texcoord1 = vertex_texcoord1;
+[   0.235][d][vo/gpu/d3d11] [ 14] }
+[   0.235][d][vo/gpu/d3d11] HLSL source:
+[   0.235][d][vo/gpu/d3d11] [  1] static float4 gl_Position;
+[   0.235][d][vo/gpu/d3d11] [  2] static float2 _18;
+[   0.235][d][vo/gpu/d3d11] [  3] static float2 _27;
+[   0.235][d][vo/gpu/d3d11] [  4] static float2 _28;
+[   0.235][d][vo/gpu/d3d11] [  5] static float2 _30;
+[   0.235][d][vo/gpu/d3d11] [  6] static float2 _31;
+[   0.235][d][vo/gpu/d3d11] [  7] 
+[   0.235][d][vo/gpu/d3d11] [  8] struct SPIRV_Cross_Input
+[   0.235][d][vo/gpu/d3d11] [  9] {
+[   0.235][d][vo/gpu/d3d11] [ 10]     float2 _18 : TEXCOORD0;
+[   0.235][d][vo/gpu/d3d11] [ 11]     float2 _28 : TEXCOORD1;
+[   0.235][d][vo/gpu/d3d11] [ 12]     float2 _31 : TEXCOORD2;
+[   0.235][d][vo/gpu/d3d11] [ 13] };
+[   0.235][d][vo/gpu/d3d11] [ 14] 
+[   0.235][d][vo/gpu/d3d11] [ 15] struct SPIRV_Cross_Output
+[   0.235][d][vo/gpu/d3d11] [ 16] {
+[   0.235][d][vo/gpu/d3d11] [ 17]     float2 _27 : TEXCOORD1;
+[   0.235][d][vo/gpu/d3d11] [ 18]     float2 _30 : TEXCOORD2;
+[   0.235][d][vo/gpu/d3d11] [ 19]     float4 gl_Position : SV_Position;
+[   0.235][d][vo/gpu/d3d11] [ 20] };
+[   0.235][d][vo/gpu/d3d11] [ 21] 
+[   0.235][d][vo/gpu/d3d11] [ 22] void vert_main()
+[   0.235][d][vo/gpu/d3d11] [ 23] {
+[   0.235][d][vo/gpu/d3d11] [ 24]     gl_Position = float4(_18, 1.0f, 1.0f);
+[   0.235][d][vo/gpu/d3d11] [ 25]     _27 = _28;
+[   0.235][d][vo/gpu/d3d11] [ 26]     _30 = _31;
+[   0.235][d][vo/gpu/d3d11] [ 27]     gl_Position.y = -gl_Position.y;
+[   0.235][d][vo/gpu/d3d11] [ 28] }
+[   0.235][d][vo/gpu/d3d11] [ 29] 
+[   0.235][d][vo/gpu/d3d11] [ 30] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.235][d][vo/gpu/d3d11] [ 31] {
+[   0.235][d][vo/gpu/d3d11] [ 32]     _18 = stage_input._18;
+[   0.235][d][vo/gpu/d3d11] [ 33]     _28 = stage_input._28;
+[   0.235][d][vo/gpu/d3d11] [ 34]     _31 = stage_input._31;
+[   0.235][d][vo/gpu/d3d11] [ 35]     vert_main();
+[   0.235][d][vo/gpu/d3d11] [ 36]     SPIRV_Cross_Output stage_output;
+[   0.235][d][vo/gpu/d3d11] [ 37]     stage_output.gl_Position = gl_Position;
+[   0.235][d][vo/gpu/d3d11] [ 38]     stage_output._27 = _27;
+[   0.235][d][vo/gpu/d3d11] [ 39]     stage_output._30 = _30;
+[   0.235][d][vo/gpu/d3d11] [ 40]     return stage_output;
+[   0.235][d][vo/gpu/d3d11] [ 41] }
+[   0.235][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.235][v][vo/gpu/d3d11] Compiled a fragment shader in 3083000ns
+[   0.235][v][vo/gpu/d3d11] shaderc: 1696000ns, SPIRV-Cross: 98300ns, D3DCompile: 1288700ns
+[   0.235][d][vo/gpu/d3d11] GLSL source:
+[   0.235][d][vo/gpu/d3d11] [  1] #version 450
+[   0.235][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.235][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.235][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.235][d][vo/gpu/d3d11] [  5] layout(location=0) out vec4 out_color;
+[   0.235][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 texcoord0;
+[   0.235][d][vo/gpu/d3d11] [  7] layout(location=2) in vec2 texcoord1;
+[   0.235][d][vo/gpu/d3d11] [  8] layout(std140, binding=0) uniform UBO {
+[   0.235][d][vo/gpu/d3d11] [  9] layout(offset=0) vec2 texture_size0;
+[   0.235][d][vo/gpu/d3d11] [ 10] layout(offset=16) mat2 texture_rot0;
+[   0.235][d][vo/gpu/d3d11] [ 11] layout(offset=48) vec2 texture_off0;
+[   0.235][d][vo/gpu/d3d11] [ 12] layout(offset=56) vec2 pixel_size0;
+[   0.235][d][vo/gpu/d3d11] [ 13] layout(offset=64) vec2 texture_size1;
+[   0.235][d][vo/gpu/d3d11] [ 14] layout(offset=80) mat2 texture_rot1;
+[   0.235][d][vo/gpu/d3d11] [ 15] layout(offset=112) vec2 texture_off1;
+[   0.235][d][vo/gpu/d3d11] [ 16] layout(offset=120) vec2 pixel_size1;
+[   0.235][d][vo/gpu/d3d11] [ 17] };
+[   0.235][d][vo/gpu/d3d11] [ 18] layout(binding=0) uniform sampler2D texture0;
+[   0.235][d][vo/gpu/d3d11] [ 19] layout(binding=1) uniform sampler2D texture1;
+[   0.235][d][vo/gpu/d3d11] [ 20] void main() {
+[   0.235][d][vo/gpu/d3d11] [ 21] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.235][d][vo/gpu/d3d11] [ 22] // merging plane 1 ...
+[   0.235][d][vo/gpu/d3d11] [ 23] color.r = 1.000000 * vec4(texture(texture0, texcoord0)).r;
+[   0.235][d][vo/gpu/d3d11] [ 24] // merging plane 2 ... into 1
+[   0.235][d][vo/gpu/d3d11] [ 25] color.g = 1.000000 * vec4(texture(texture1, texcoord1)).r;
+[   0.235][d][vo/gpu/d3d11] [ 26] out_color = color;
+[   0.235][d][vo/gpu/d3d11] [ 27] }
+[   0.235][d][vo/gpu/d3d11] HLSL source:
+[   0.235][d][vo/gpu/d3d11] [  1] Texture2D<float4> _16 : register(t0);
+[   0.235][d][vo/gpu/d3d11] [  2] SamplerState __16_sampler : register(s0);
+[   0.235][d][vo/gpu/d3d11] [  3] Texture2D<float4> _29 : register(t1);
+[   0.235][d][vo/gpu/d3d11] [  4] SamplerState __29_sampler : register(s1);
+[   0.235][d][vo/gpu/d3d11] [  5] 
+[   0.235][d][vo/gpu/d3d11] [  6] static float2 _20;
+[   0.235][d][vo/gpu/d3d11] [  7] static float2 _31;
+[   0.235][d][vo/gpu/d3d11] [  8] static float4 _39;
+[   0.235][d][vo/gpu/d3d11] [  9] 
+[   0.235][d][vo/gpu/d3d11] [ 10] struct SPIRV_Cross_Input
+[   0.235][d][vo/gpu/d3d11] [ 11] {
+[   0.235][d][vo/gpu/d3d11] [ 12]     float2 _20 : TEXCOORD1;
+[   0.235][d][vo/gpu/d3d11] [ 13]     float2 _31 : TEXCOORD2;
+[   0.235][d][vo/gpu/d3d11] [ 14] };
+[   0.235][d][vo/gpu/d3d11] [ 15] 
+[   0.235][d][vo/gpu/d3d11] [ 16] struct SPIRV_Cross_Output
+[   0.235][d][vo/gpu/d3d11] [ 17] {
+[   0.235][d][vo/gpu/d3d11] [ 18]     float4 _39 : SV_Target0;
+[   0.235][d][vo/gpu/d3d11] [ 19] };
+[   0.235][d][vo/gpu/d3d11] [ 20] 
+[   0.235][d][vo/gpu/d3d11] [ 21] void frag_main()
+[   0.235][d][vo/gpu/d3d11] [ 22] {
+[   0.235][d][vo/gpu/d3d11] [ 23]     float4 _46 = float4(0.0f, 0.0f, 0.0f, 1.0f);
+[   0.235][d][vo/gpu/d3d11] [ 24]     _46.x = _16.Sample(__16_sampler, _20).x;
+[   0.235][d][vo/gpu/d3d11] [ 25]     _46.y = _29.Sample(__29_sampler, _31).x;
+[   0.235][d][vo/gpu/d3d11] [ 26]     _39 = _46;
+[   0.235][d][vo/gpu/d3d11] [ 27] }
+[   0.235][d][vo/gpu/d3d11] [ 28] 
+[   0.235][d][vo/gpu/d3d11] [ 29] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.235][d][vo/gpu/d3d11] [ 30] {
+[   0.235][d][vo/gpu/d3d11] [ 31]     _20 = stage_input._20;
+[   0.235][d][vo/gpu/d3d11] [ 32]     _31 = stage_input._31;
+[   0.235][d][vo/gpu/d3d11] [ 33]     frag_main();
+[   0.235][d][vo/gpu/d3d11] [ 34]     SPIRV_Cross_Output stage_output;
+[   0.235][d][vo/gpu/d3d11] [ 35]     stage_output._39 = _39;
+[   0.235][d][vo/gpu/d3d11] [ 36]     return stage_output;
+[   0.235][d][vo/gpu/d3d11] [ 37] }
+[   0.236][d][vo/gpu] Writing shader cache file: C:\Users\runneradmin\AppData\Local/mpv/cache/53AC15BEDF874646C58996DA9366D62ECCA2E0C5820139AF267BB47EE5096B1F
+[   0.237][d][vo/gpu] Resizing texture: 320x360
+[   0.239][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.241][v][vo/gpu/d3d11] Compiled a vertex shader in 3327800ns
+[   0.241][v][vo/gpu/d3d11] shaderc: 1817800ns, SPIRV-Cross: 115900ns, D3DCompile: 1394100ns
+[   0.241][d][vo/gpu/d3d11] GLSL source:
+[   0.241][d][vo/gpu/d3d11] [  1] #version 450
+[   0.241][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.241][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.241][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.241][d][vo/gpu/d3d11] [  5] layout(location=0) in vec2 vertex_position;
+[   0.241][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 vertex_texcoord0;
+[   0.241][d][vo/gpu/d3d11] [  7] layout(location=1) out vec2 texcoord0;
+[   0.241][d][vo/gpu/d3d11] [  8] void main() {
+[   0.241][d][vo/gpu/d3d11] [  9] gl_Position = vec4(vertex_position, 1.0, 1.0);
+[   0.241][d][vo/gpu/d3d11] [ 10] texcoord0 = vertex_texcoord0;
+[   0.241][d][vo/gpu/d3d11] [ 11] }
+[   0.241][d][vo/gpu/d3d11] HLSL source:
+[   0.241][d][vo/gpu/d3d11] [  1] static float4 gl_Position;
+[   0.241][d][vo/gpu/d3d11] [  2] static float2 _18;
+[   0.241][d][vo/gpu/d3d11] [  3] static float2 _27;
+[   0.241][d][vo/gpu/d3d11] [  4] static float2 _28;
+[   0.241][d][vo/gpu/d3d11] [  5] 
+[   0.241][d][vo/gpu/d3d11] [  6] struct SPIRV_Cross_Input
+[   0.241][d][vo/gpu/d3d11] [  7] {
+[   0.241][d][vo/gpu/d3d11] [  8]     float2 _18 : TEXCOORD0;
+[   0.241][d][vo/gpu/d3d11] [  9]     float2 _28 : TEXCOORD1;
+[   0.241][d][vo/gpu/d3d11] [ 10] };
+[   0.241][d][vo/gpu/d3d11] [ 11] 
+[   0.241][d][vo/gpu/d3d11] [ 12] struct SPIRV_Cross_Output
+[   0.241][d][vo/gpu/d3d11] [ 13] {
+[   0.241][d][vo/gpu/d3d11] [ 14]     float2 _27 : TEXCOORD1;
+[   0.241][d][vo/gpu/d3d11] [ 15]     float4 gl_Position : SV_Position;
+[   0.241][d][vo/gpu/d3d11] [ 16] };
+[   0.241][d][vo/gpu/d3d11] [ 17] 
+[   0.241][d][vo/gpu/d3d11] [ 18] void vert_main()
+[   0.241][d][vo/gpu/d3d11] [ 19] {
+[   0.241][d][vo/gpu/d3d11] [ 20]     gl_Position = float4(_18, 1.0f, 1.0f);
+[   0.241][d][vo/gpu/d3d11] [ 21]     _27 = _28;
+[   0.241][d][vo/gpu/d3d11] [ 22]     gl_Position.y = -gl_Position.y;
+[   0.241][d][vo/gpu/d3d11] [ 23] }
+[   0.241][d][vo/gpu/d3d11] [ 24] 
+[   0.241][d][vo/gpu/d3d11] [ 25] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.241][d][vo/gpu/d3d11] [ 26] {
+[   0.241][d][vo/gpu/d3d11] [ 27]     _18 = stage_input._18;
+[   0.241][d][vo/gpu/d3d11] [ 28]     _28 = stage_input._28;
+[   0.241][d][vo/gpu/d3d11] [ 29]     vert_main();
+[   0.241][d][vo/gpu/d3d11] [ 30]     SPIRV_Cross_Output stage_output;
+[   0.241][d][vo/gpu/d3d11] [ 31]     stage_output.gl_Position = gl_Position;
+[   0.241][d][vo/gpu/d3d11] [ 32]     stage_output._27 = _27;
+[   0.241][d][vo/gpu/d3d11] [ 33]     return stage_output;
+[   0.241][d][vo/gpu/d3d11] [ 34] }
+[   0.244][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.250][v][vo/gpu/d3d11] Compiled a fragment shader in 9325500ns
+[   0.250][v][vo/gpu/d3d11] shaderc: 3232700ns, SPIRV-Cross: 323800ns, D3DCompile: 5769000ns
+[   0.250][d][vo/gpu/d3d11] GLSL source:
+[   0.250][d][vo/gpu/d3d11] [  1] #version 450
+[   0.250][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.250][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.250][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.250][d][vo/gpu/d3d11] [  5] layout(location=0) out vec4 out_color;
+[   0.250][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 texcoord0;
+[   0.250][d][vo/gpu/d3d11] [  7] layout(std140, binding=0) uniform UBO {
+[   0.250][d][vo/gpu/d3d11] [  8] layout(offset=0) vec2 texture_size0;
+[   0.250][d][vo/gpu/d3d11] [  9] layout(offset=16) mat2 texture_rot0;
+[   0.250][d][vo/gpu/d3d11] [ 10] layout(offset=48) vec2 texture_off0;
+[   0.250][d][vo/gpu/d3d11] [ 11] layout(offset=56) vec2 pixel_size0;
+[   0.250][d][vo/gpu/d3d11] [ 12] };
+[   0.250][d][vo/gpu/d3d11] [ 13] layout(binding=0) uniform sampler2D lut;
+[   0.250][d][vo/gpu/d3d11] [ 14] layout(binding=1) uniform sampler2D texture0;
+[   0.250][d][vo/gpu/d3d11] [ 15] void main() {
+[   0.250][d][vo/gpu/d3d11] [ 16] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.250][d][vo/gpu/d3d11] [ 17] // upscaling plane 1
+[   0.250][d][vo/gpu/d3d11] [ 18] #undef tex
+[   0.250][d][vo/gpu/d3d11] [ 19] #undef texmap
+[   0.250][d][vo/gpu/d3d11] [ 20] #define tex texture0
+[   0.250][d][vo/gpu/d3d11] [ 21] #define texmap texmap0
+[   0.250][d][vo/gpu/d3d11] [ 22] vec2 pos = texcoord0;
+[   0.250][d][vo/gpu/d3d11] [ 23] vec2 size = texture_size0;
+[   0.250][d][vo/gpu/d3d11] [ 24] vec2 pt = pixel_size0;
+[   0.250][d][vo/gpu/d3d11] [ 25] // first pass
+[   0.250][d][vo/gpu/d3d11] [ 26] color = vec4(0.0);
+[   0.250][d][vo/gpu/d3d11] [ 27] {
+[   0.250][d][vo/gpu/d3d11] [ 28] vec2 dir = vec2(0.0, 1.0);
+[   0.250][d][vo/gpu/d3d11] [ 29] pt *= dir;
+[   0.250][d][vo/gpu/d3d11] [ 30] float fcoord = dot(fract(pos * size - vec2(0.5)), dir);
+[   0.250][d][vo/gpu/d3d11] [ 31] vec2 base = pos - fcoord * pt - pt * vec2(2.0);
+[   0.250][d][vo/gpu/d3d11] [ 32] vec4 c;
+[   0.250][d][vo/gpu/d3d11] [ 33] float ypos = LUT_POS(fcoord, 256.0);
+[   0.250][d][vo/gpu/d3d11] [ 34] float weights[6];
+[   0.250][d][vo/gpu/d3d11] [ 35] c = texture(lut, vec2(0.250000, ypos));
+[   0.250][d][vo/gpu/d3d11] [ 36] weights[0] = c[0];
+[   0.250][d][vo/gpu/d3d11] [ 37] weights[1] = c[1];
+[   0.250][d][vo/gpu/d3d11] [ 38] weights[2] = c[2];
+[   0.250][d][vo/gpu/d3d11] [ 39] weights[3] = c[3];
+[   0.250][d][vo/gpu/d3d11] [ 40] c = texture(lut, vec2(0.750000, ypos));
+[   0.250][d][vo/gpu/d3d11] [ 41] weights[4] = c[0];
+[   0.250][d][vo/gpu/d3d11] [ 42] weights[5] = c[1];
+[   0.250][d][vo/gpu/d3d11] [ 43] // scaler samples
+[   0.250][d][vo/gpu/d3d11] [ 44] c = texture(tex, base + pt * vec2(0.0));
+[   0.250][d][vo/gpu/d3d11] [ 45] color += vec4(weights[0]) * c;
+[   0.250][d][vo/gpu/d3d11] [ 46] c = texture(tex, base + pt * vec2(1.0));
+[   0.250][d][vo/gpu/d3d11] [ 47] color += vec4(weights[1]) * c;
+[   0.250][d][vo/gpu/d3d11] [ 48] c = texture(tex, base + pt * vec2(2.0));
+[   0.250][d][vo/gpu/d3d11] [ 49] color += vec4(weights[2]) * c;
+[   0.250][d][vo/gpu/d3d11] [ 50] c = texture(tex, base + pt * vec2(3.0));
+[   0.250][d][vo/gpu/d3d11] [ 51] color += vec4(weights[3]) * c;
+[   0.250][d][vo/gpu/d3d11] [ 52] c = texture(tex, base + pt * vec2(4.0));
+[   0.250][d][vo/gpu/d3d11] [ 53] color += vec4(weights[4]) * c;
+[   0.250][d][vo/gpu/d3d11] [ 54] c = texture(tex, base + pt * vec2(5.0));
+[   0.250][d][vo/gpu/d3d11] [ 55] color += vec4(weights[5]) * c;
+[   0.250][d][vo/gpu/d3d11] [ 56] }
+[   0.250][d][vo/gpu/d3d11] [ 57] color *= 1.000000;
+[   0.250][d][vo/gpu/d3d11] [ 58] out_color = color;
+[   0.250][d][vo/gpu/d3d11] [ 59] }
+[   0.250][d][vo/gpu/d3d11] HLSL source:
+[   0.250][d][vo/gpu/d3d11] [  1] cbuffer _21_23 : register(b0)
+[   0.250][d][vo/gpu/d3d11] [  2] {
+[   0.250][d][vo/gpu/d3d11] [  3]     float2 _23_m0 : packoffset(c0);
+[   0.250][d][vo/gpu/d3d11] [  4]     row_major float2x2 _23_m1 : packoffset(c1);
+[   0.250][d][vo/gpu/d3d11] [  5]     float2 _23_m2 : packoffset(c3);
+[   0.250][d][vo/gpu/d3d11] [  6]     float2 _23_m3 : packoffset(c3.z);
+[   0.250][d][vo/gpu/d3d11] [  7] };
+[   0.250][d][vo/gpu/d3d11] [  8] 
+[   0.250][d][vo/gpu/d3d11] [  9] Texture2D<float4> _70 : register(t0);
+[   0.250][d][vo/gpu/d3d11] [ 10] SamplerState __70_sampler : register(s0);
+[   0.250][d][vo/gpu/d3d11] [ 11] Texture2D<float4> _112 : register(t1);
+[   0.250][d][vo/gpu/d3d11] [ 12] SamplerState __112_sampler : register(s1);
+[   0.250][d][vo/gpu/d3d11] [ 13] 
+[   0.250][d][vo/gpu/d3d11] [ 14] static float2 _17;
+[   0.250][d][vo/gpu/d3d11] [ 15] static float4 _202;
+[   0.250][d][vo/gpu/d3d11] [ 16] 
+[   0.250][d][vo/gpu/d3d11] [ 17] struct SPIRV_Cross_Input
+[   0.250][d][vo/gpu/d3d11] [ 18] {
+[   0.250][d][vo/gpu/d3d11] [ 19]     float2 _17 : TEXCOORD1;
+[   0.250][d][vo/gpu/d3d11] [ 20] };
+[   0.250][d][vo/gpu/d3d11] [ 21] 
+[   0.250][d][vo/gpu/d3d11] [ 22] struct SPIRV_Cross_Output
+[   0.250][d][vo/gpu/d3d11] [ 23] {
+[   0.250][d][vo/gpu/d3d11] [ 24]     float4 _202 : SV_Target0;
+[   0.250][d][vo/gpu/d3d11] [ 25] };
+[   0.250][d][vo/gpu/d3d11] [ 26] 
+[   0.250][d][vo/gpu/d3d11] [ 27] void frag_main()
+[   0.250][d][vo/gpu/d3d11] [ 28] {
+[   0.250][d][vo/gpu/d3d11] [ 29]     float2 _38 = _23_m3 * float2(0.0f, 1.0f);
+[   0.250][d][vo/gpu/d3d11] [ 30]     float2 _47 = frac((_17 * _23_m0) - 0.5f.xx);
+[   0.250][d][vo/gpu/d3d11] [ 31]     float _49 = _47.y;
+[   0.250][d][vo/gpu/d3d11] [ 32]     float2 _55 = _17 - (_38 * _49);
+[   0.250][d][vo/gpu/d3d11] [ 33]     float2 _60 = _55 - (_23_m3 * float2(0.0f, 2.0f));
+[   0.250][d][vo/gpu/d3d11] [ 34]     float _65 = lerp(0.001953125f, 0.998046875f, _49);
+[   0.250][d][vo/gpu/d3d11] [ 35]     float4 _75 = _70.Sample(__70_sampler, float2(0.25f, _65));
+[   0.250][d][vo/gpu/d3d11] [ 36]     float4 _103 = _70.Sample(__70_sampler, float2(0.75f, _65));
+[   0.250][d][vo/gpu/d3d11] [ 37]     _202 = ((((((_75.x.xxxx * _112.Sample(__112_sampler, _60)) + (_75.y.xxxx * _112.Sample(__112_sampler, _60 + _38))) + (_75.z.xxxx * _112.Sample(__112_sampler, _55))) + (_75.w.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(0.0f, 3.0f))))) + (_103.x.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(0.0f, 4.0f))))) + (_103.y.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(0.0f, 5.0f))))) * 1.0f;
+[   0.250][d][vo/gpu/d3d11] [ 38] }
+[   0.250][d][vo/gpu/d3d11] [ 39] 
+[   0.250][d][vo/gpu/d3d11] [ 40] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.250][d][vo/gpu/d3d11] [ 41] {
+[   0.250][d][vo/gpu/d3d11] [ 42]     _17 = stage_input._17;
+[   0.250][d][vo/gpu/d3d11] [ 43]     frag_main();
+[   0.250][d][vo/gpu/d3d11] [ 44]     SPIRV_Cross_Output stage_output;
+[   0.250][d][vo/gpu/d3d11] [ 45]     stage_output._202 = _202;
+[   0.250][d][vo/gpu/d3d11] [ 46]     return stage_output;
+[   0.250][d][vo/gpu/d3d11] [ 47] }
+[   0.250][d][vo/gpu] Writing shader cache file: C:\Users\runneradmin\AppData\Local/mpv/cache/BCE080EF1CCFECE9F54E77CD16D9C94CE3008BA5C37059A04DED3A43ACF8BC9D
+[   0.252][d][vo/gpu] Resizing texture: 640x360
+[   0.254][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.255][v][vo/gpu/d3d11] Compiled a vertex shader in 2940000ns
+[   0.255][v][vo/gpu/d3d11] shaderc: 1554700ns, SPIRV-Cross: 108100ns, D3DCompile: 1277200ns
+[   0.255][d][vo/gpu/d3d11] GLSL source:
+[   0.255][d][vo/gpu/d3d11] [  1] #version 450
+[   0.255][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.255][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.255][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.255][d][vo/gpu/d3d11] [  5] layout(location=0) in vec2 vertex_position;
+[   0.255][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 vertex_texcoord0;
+[   0.255][d][vo/gpu/d3d11] [  7] layout(location=1) out vec2 texcoord0;
+[   0.255][d][vo/gpu/d3d11] [  8] void main() {
+[   0.255][d][vo/gpu/d3d11] [  9] gl_Position = vec4(vertex_position, 1.0, 1.0);
+[   0.255][d][vo/gpu/d3d11] [ 10] texcoord0 = vertex_texcoord0;
+[   0.255][d][vo/gpu/d3d11] [ 11] }
+[   0.255][d][vo/gpu/d3d11] HLSL source:
+[   0.255][d][vo/gpu/d3d11] [  1] static float4 gl_Position;
+[   0.255][d][vo/gpu/d3d11] [  2] static float2 _18;
+[   0.255][d][vo/gpu/d3d11] [  3] static float2 _27;
+[   0.255][d][vo/gpu/d3d11] [  4] static float2 _28;
+[   0.255][d][vo/gpu/d3d11] [  5] 
+[   0.255][d][vo/gpu/d3d11] [  6] struct SPIRV_Cross_Input
+[   0.255][d][vo/gpu/d3d11] [  7] {
+[   0.255][d][vo/gpu/d3d11] [  8]     float2 _18 : TEXCOORD0;
+[   0.255][d][vo/gpu/d3d11] [  9]     float2 _28 : TEXCOORD1;
+[   0.255][d][vo/gpu/d3d11] [ 10] };
+[   0.255][d][vo/gpu/d3d11] [ 11] 
+[   0.255][d][vo/gpu/d3d11] [ 12] struct SPIRV_Cross_Output
+[   0.255][d][vo/gpu/d3d11] [ 13] {
+[   0.255][d][vo/gpu/d3d11] [ 14]     float2 _27 : TEXCOORD1;
+[   0.255][d][vo/gpu/d3d11] [ 15]     float4 gl_Position : SV_Position;
+[   0.255][d][vo/gpu/d3d11] [ 16] };
+[   0.255][d][vo/gpu/d3d11] [ 17] 
+[   0.255][d][vo/gpu/d3d11] [ 18] void vert_main()
+[   0.255][d][vo/gpu/d3d11] [ 19] {
+[   0.255][d][vo/gpu/d3d11] [ 20]     gl_Position = float4(_18, 1.0f, 1.0f);
+[   0.255][d][vo/gpu/d3d11] [ 21]     _27 = _28;
+[   0.255][d][vo/gpu/d3d11] [ 22]     gl_Position.y = -gl_Position.y;
+[   0.255][d][vo/gpu/d3d11] [ 23] }
+[   0.255][d][vo/gpu/d3d11] [ 24] 
+[   0.255][d][vo/gpu/d3d11] [ 25] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.255][d][vo/gpu/d3d11] [ 26] {
+[   0.255][d][vo/gpu/d3d11] [ 27]     _18 = stage_input._18;
+[   0.255][d][vo/gpu/d3d11] [ 28]     _28 = stage_input._28;
+[   0.255][d][vo/gpu/d3d11] [ 29]     vert_main();
+[   0.255][d][vo/gpu/d3d11] [ 30]     SPIRV_Cross_Output stage_output;
+[   0.255][d][vo/gpu/d3d11] [ 31]     stage_output.gl_Position = gl_Position;
+[   0.255][d][vo/gpu/d3d11] [ 32]     stage_output._27 = _27;
+[   0.255][d][vo/gpu/d3d11] [ 33]     return stage_output;
+[   0.255][d][vo/gpu/d3d11] [ 34] }
+[   0.258][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.263][v][vo/gpu/d3d11] Compiled a fragment shader in 7579700ns
+[   0.263][v][vo/gpu/d3d11] shaderc: 3059300ns, SPIRV-Cross: 316700ns, D3DCompile: 4203700ns
+[   0.263][d][vo/gpu/d3d11] GLSL source:
+[   0.263][d][vo/gpu/d3d11] [  1] #version 450
+[   0.263][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.263][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.263][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.263][d][vo/gpu/d3d11] [  5] layout(location=0) out vec4 out_color;
+[   0.263][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 texcoord0;
+[   0.263][d][vo/gpu/d3d11] [  7] layout(std140, binding=0) uniform UBO {
+[   0.263][d][vo/gpu/d3d11] [  8] layout(offset=0) vec2 texture_size0;
+[   0.263][d][vo/gpu/d3d11] [  9] layout(offset=16) mat2 texture_rot0;
+[   0.263][d][vo/gpu/d3d11] [ 10] layout(offset=48) vec2 texture_off0;
+[   0.263][d][vo/gpu/d3d11] [ 11] layout(offset=56) vec2 pixel_size0;
+[   0.263][d][vo/gpu/d3d11] [ 12] };
+[   0.263][d][vo/gpu/d3d11] [ 13] layout(binding=0) uniform sampler2D lut;
+[   0.263][d][vo/gpu/d3d11] [ 14] layout(binding=1) uniform sampler2D texture0;
+[   0.263][d][vo/gpu/d3d11] [ 15] void main() {
+[   0.263][d][vo/gpu/d3d11] [ 16] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.263][d][vo/gpu/d3d11] [ 17] #undef tex
+[   0.263][d][vo/gpu/d3d11] [ 18] #undef texmap
+[   0.263][d][vo/gpu/d3d11] [ 19] #define tex texture0
+[   0.263][d][vo/gpu/d3d11] [ 20] #define texmap texmap0
+[   0.263][d][vo/gpu/d3d11] [ 21] vec2 pos = texcoord0;
+[   0.263][d][vo/gpu/d3d11] [ 22] vec2 size = texture_size0;
+[   0.263][d][vo/gpu/d3d11] [ 23] vec2 pt = pixel_size0;
+[   0.263][d][vo/gpu/d3d11] [ 24] color = vec4(0.0);
+[   0.263][d][vo/gpu/d3d11] [ 25] {
+[   0.263][d][vo/gpu/d3d11] [ 26] vec2 dir = vec2(1.0, 0.0);
+[   0.263][d][vo/gpu/d3d11] [ 27] pt *= dir;
+[   0.263][d][vo/gpu/d3d11] [ 28] float fcoord = dot(fract(pos * size - vec2(0.5)), dir);
+[   0.263][d][vo/gpu/d3d11] [ 29] vec2 base = pos - fcoord * pt - pt * vec2(2.0);
+[   0.263][d][vo/gpu/d3d11] [ 30] vec4 c;
+[   0.263][d][vo/gpu/d3d11] [ 31] float ypos = LUT_POS(fcoord, 256.0);
+[   0.263][d][vo/gpu/d3d11] [ 32] float weights[6];
+[   0.263][d][vo/gpu/d3d11] [ 33] c = texture(lut, vec2(0.250000, ypos));
+[   0.263][d][vo/gpu/d3d11] [ 34] weights[0] = c[0];
+[   0.263][d][vo/gpu/d3d11] [ 35] weights[1] = c[1];
+[   0.263][d][vo/gpu/d3d11] [ 36] weights[2] = c[2];
+[   0.263][d][vo/gpu/d3d11] [ 37] weights[3] = c[3];
+[   0.263][d][vo/gpu/d3d11] [ 38] c = texture(lut, vec2(0.750000, ypos));
+[   0.263][d][vo/gpu/d3d11] [ 39] weights[4] = c[0];
+[   0.263][d][vo/gpu/d3d11] [ 40] weights[5] = c[1];
+[   0.263][d][vo/gpu/d3d11] [ 41] // scaler samples
+[   0.263][d][vo/gpu/d3d11] [ 42] c = texture(tex, base + pt * vec2(0.0));
+[   0.263][d][vo/gpu/d3d11] [ 43] color += vec4(weights[0]) * c;
+[   0.263][d][vo/gpu/d3d11] [ 44] c = texture(tex, base + pt * vec2(1.0));
+[   0.263][d][vo/gpu/d3d11] [ 45] color += vec4(weights[1]) * c;
+[   0.263][d][vo/gpu/d3d11] [ 46] c = texture(tex, base + pt * vec2(2.0));
+[   0.263][d][vo/gpu/d3d11] [ 47] color += vec4(weights[2]) * c;
+[   0.263][d][vo/gpu/d3d11] [ 48] c = texture(tex, base + pt * vec2(3.0));
+[   0.263][d][vo/gpu/d3d11] [ 49] color += vec4(weights[3]) * c;
+[   0.263][d][vo/gpu/d3d11] [ 50] c = texture(tex, base + pt * vec2(4.0));
+[   0.263][d][vo/gpu/d3d11] [ 51] color += vec4(weights[4]) * c;
+[   0.263][d][vo/gpu/d3d11] [ 52] c = texture(tex, base + pt * vec2(5.0));
+[   0.263][d][vo/gpu/d3d11] [ 53] color += vec4(weights[5]) * c;
+[   0.263][d][vo/gpu/d3d11] [ 54] }
+[   0.263][d][vo/gpu/d3d11] [ 55] color.b = 0.000000;
+[   0.263][d][vo/gpu/d3d11] [ 56] color.a = 1.000000;
+[   0.263][d][vo/gpu/d3d11] [ 57] out_color = color;
+[   0.263][d][vo/gpu/d3d11] [ 58] }
+[   0.263][d][vo/gpu/d3d11] HLSL source:
+[   0.263][d][vo/gpu/d3d11] [  1] cbuffer _21_23 : register(b0)
+[   0.263][d][vo/gpu/d3d11] [  2] {
+[   0.263][d][vo/gpu/d3d11] [  3]     float2 _23_m0 : packoffset(c0);
+[   0.263][d][vo/gpu/d3d11] [  4]     row_major float2x2 _23_m1 : packoffset(c1);
+[   0.263][d][vo/gpu/d3d11] [  5]     float2 _23_m2 : packoffset(c3);
+[   0.263][d][vo/gpu/d3d11] [  6]     float2 _23_m3 : packoffset(c3.z);
+[   0.263][d][vo/gpu/d3d11] [  7] };
+[   0.263][d][vo/gpu/d3d11] [  8] 
+[   0.263][d][vo/gpu/d3d11] [  9] Texture2D<float4> _70 : register(t0);
+[   0.263][d][vo/gpu/d3d11] [ 10] SamplerState __70_sampler : register(s0);
+[   0.263][d][vo/gpu/d3d11] [ 11] Texture2D<float4> _112 : register(t1);
+[   0.263][d][vo/gpu/d3d11] [ 12] SamplerState __112_sampler : register(s1);
+[   0.263][d][vo/gpu/d3d11] [ 13] 
+[   0.263][d][vo/gpu/d3d11] [ 14] static float2 _17;
+[   0.263][d][vo/gpu/d3d11] [ 15] static float4 _202;
+[   0.263][d][vo/gpu/d3d11] [ 16] 
+[   0.263][d][vo/gpu/d3d11] [ 17] struct SPIRV_Cross_Input
+[   0.263][d][vo/gpu/d3d11] [ 18] {
+[   0.263][d][vo/gpu/d3d11] [ 19]     float2 _17 : TEXCOORD1;
+[   0.263][d][vo/gpu/d3d11] [ 20] };
+[   0.263][d][vo/gpu/d3d11] [ 21] 
+[   0.263][d][vo/gpu/d3d11] [ 22] struct SPIRV_Cross_Output
+[   0.263][d][vo/gpu/d3d11] [ 23] {
+[   0.263][d][vo/gpu/d3d11] [ 24]     float4 _202 : SV_Target0;
+[   0.263][d][vo/gpu/d3d11] [ 25] };
+[   0.263][d][vo/gpu/d3d11] [ 26] 
+[   0.263][d][vo/gpu/d3d11] [ 27] void frag_main()
+[   0.263][d][vo/gpu/d3d11] [ 28] {
+[   0.263][d][vo/gpu/d3d11] [ 29]     float2 _38 = _23_m3 * float2(1.0f, 0.0f);
+[   0.263][d][vo/gpu/d3d11] [ 30]     float2 _47 = frac((_17 * _23_m0) - 0.5f.xx);
+[   0.263][d][vo/gpu/d3d11] [ 31]     float _49 = _47.x;
+[   0.263][d][vo/gpu/d3d11] [ 32]     float2 _55 = _17 - (_38 * _49);
+[   0.263][d][vo/gpu/d3d11] [ 33]     float2 _60 = _55 - (_23_m3 * float2(2.0f, 0.0f));
+[   0.263][d][vo/gpu/d3d11] [ 34]     float _65 = lerp(0.001953125f, 0.998046875f, _49);
+[   0.263][d][vo/gpu/d3d11] [ 35]     float4 _75 = _70.Sample(__70_sampler, float2(0.25f, _65));
+[   0.263][d][vo/gpu/d3d11] [ 36]     float4 _103 = _70.Sample(__70_sampler, float2(0.75f, _65));
+[   0.263][d][vo/gpu/d3d11] [ 37]     float4 _198 = (((((_75.x.xxxx * _112.Sample(__112_sampler, _60)) + (_75.y.xxxx * _112.Sample(__112_sampler, _60 + _38))) + (_75.z.xxxx * _112.Sample(__112_sampler, _55))) + (_75.w.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(3.0f, 0.0f))))) + (_103.x.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(4.0f, 0.0f))))) + (_103.y.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(5.0f, 0.0f))));
+[   0.263][d][vo/gpu/d3d11] [ 38]     _198.z = 0.0f;
+[   0.263][d][vo/gpu/d3d11] [ 39]     _198.w = 1.0f;
+[   0.263][d][vo/gpu/d3d11] [ 40]     _202 = _198;
+[   0.263][d][vo/gpu/d3d11] [ 41] }
+[   0.263][d][vo/gpu/d3d11] [ 42] 
+[   0.263][d][vo/gpu/d3d11] [ 43] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.263][d][vo/gpu/d3d11] [ 44] {
+[   0.263][d][vo/gpu/d3d11] [ 45]     _17 = stage_input._17;
+[   0.263][d][vo/gpu/d3d11] [ 46]     frag_main();
+[   0.263][d][vo/gpu/d3d11] [ 47]     SPIRV_Cross_Output stage_output;
+[   0.263][d][vo/gpu/d3d11] [ 48]     stage_output._202 = _202;
+[   0.263][d][vo/gpu/d3d11] [ 49]     return stage_output;
+[   0.263][d][vo/gpu/d3d11] [ 50] }
+[   0.263][d][vo/gpu] Writing shader cache file: C:\Users\runneradmin\AppData\Local/mpv/cache/23D28B8941CBB178303798AE9F118130B836E60DB68417D16845A79F9823FFC2
+[   0.268][d][vo/gpu] Resizing texture: 640x360
+[   0.270][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.271][v][vo/gpu/d3d11] Compiled a vertex shader in 3205400ns
+[   0.271][v][vo/gpu/d3d11] shaderc: 1689400ns, SPIRV-Cross: 141700ns, D3DCompile: 1374300ns
+[   0.271][d][vo/gpu/d3d11] GLSL source:
+[   0.271][d][vo/gpu/d3d11] [  1] #version 450
+[   0.271][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.271][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.271][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.271][d][vo/gpu/d3d11] [  5] layout(location=0) in vec2 vertex_position;
+[   0.271][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 vertex_texcoord0;
+[   0.271][d][vo/gpu/d3d11] [  7] layout(location=1) out vec2 texcoord0;
+[   0.271][d][vo/gpu/d3d11] [  8] layout(location=2) in vec2 vertex_texcoord1;
+[   0.271][d][vo/gpu/d3d11] [  9] layout(location=2) out vec2 texcoord1;
+[   0.271][d][vo/gpu/d3d11] [ 10] void main() {
+[   0.271][d][vo/gpu/d3d11] [ 11] gl_Position = vec4(vertex_position, 1.0, 1.0);
+[   0.272][d][vo/gpu/d3d11] [ 12] texcoord0 = vertex_texcoord0;
+[   0.272][d][vo/gpu/d3d11] [ 13] texcoord1 = vertex_texcoord1;
+[   0.272][d][vo/gpu/d3d11] [ 14] }
+[   0.272][d][vo/gpu/d3d11] HLSL source:
+[   0.272][d][vo/gpu/d3d11] [  1] static float4 gl_Position;
+[   0.272][d][vo/gpu/d3d11] [  2] static float2 _18;
+[   0.272][d][vo/gpu/d3d11] [  3] static float2 _27;
+[   0.272][d][vo/gpu/d3d11] [  4] static float2 _28;
+[   0.272][d][vo/gpu/d3d11] [  5] static float2 _30;
+[   0.272][d][vo/gpu/d3d11] [  6] static float2 _31;
+[   0.272][d][vo/gpu/d3d11] [  7] 
+[   0.272][d][vo/gpu/d3d11] [  8] struct SPIRV_Cross_Input
+[   0.272][d][vo/gpu/d3d11] [  9] {
+[   0.272][d][vo/gpu/d3d11] [ 10]     float2 _18 : TEXCOORD0;
+[   0.272][d][vo/gpu/d3d11] [ 11]     float2 _28 : TEXCOORD1;
+[   0.272][d][vo/gpu/d3d11] [ 12]     float2 _31 : TEXCOORD2;
+[   0.272][d][vo/gpu/d3d11] [ 13] };
+[   0.272][d][vo/gpu/d3d11] [ 14] 
+[   0.272][d][vo/gpu/d3d11] [ 15] struct SPIRV_Cross_Output
+[   0.272][d][vo/gpu/d3d11] [ 16] {
+[   0.272][d][vo/gpu/d3d11] [ 17]     float2 _27 : TEXCOORD1;
+[   0.272][d][vo/gpu/d3d11] [ 18]     float2 _30 : TEXCOORD2;
+[   0.272][d][vo/gpu/d3d11] [ 19]     float4 gl_Position : SV_Position;
+[   0.272][d][vo/gpu/d3d11] [ 20] };
+[   0.272][d][vo/gpu/d3d11] [ 21] 
+[   0.272][d][vo/gpu/d3d11] [ 22] void vert_main()
+[   0.272][d][vo/gpu/d3d11] [ 23] {
+[   0.272][d][vo/gpu/d3d11] [ 24]     gl_Position = float4(_18, 1.0f, 1.0f);
+[   0.272][d][vo/gpu/d3d11] [ 25]     _27 = _28;
+[   0.272][d][vo/gpu/d3d11] [ 26]     _30 = _31;
+[   0.272][d][vo/gpu/d3d11] [ 27]     gl_Position.y = -gl_Position.y;
+[   0.272][d][vo/gpu/d3d11] [ 28] }
+[   0.272][d][vo/gpu/d3d11] [ 29] 
+[   0.272][d][vo/gpu/d3d11] [ 30] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.272][d][vo/gpu/d3d11] [ 31] {
+[   0.272][d][vo/gpu/d3d11] [ 32]     _18 = stage_input._18;
+[   0.272][d][vo/gpu/d3d11] [ 33]     _28 = stage_input._28;
+[   0.272][d][vo/gpu/d3d11] [ 34]     _31 = stage_input._31;
+[   0.272][d][vo/gpu/d3d11] [ 35]     vert_main();
+[   0.272][d][vo/gpu/d3d11] [ 36]     SPIRV_Cross_Output stage_output;
+[   0.272][d][vo/gpu/d3d11] [ 37]     stage_output.gl_Position = gl_Position;
+[   0.272][d][vo/gpu/d3d11] [ 38]     stage_output._27 = _27;
+[   0.272][d][vo/gpu/d3d11] [ 39]     stage_output._30 = _30;
+[   0.272][d][vo/gpu/d3d11] [ 40]     return stage_output;
+[   0.272][d][vo/gpu/d3d11] [ 41] }
+[   0.275][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.280][v][vo/gpu/d3d11] Compiled a fragment shader in 8836500ns
+[   0.280][v][vo/gpu/d3d11] shaderc: 2962400ns, SPIRV-Cross: 301000ns, D3DCompile: 5573100ns
+[   0.280][d][vo/gpu/d3d11] GLSL source:
+[   0.280][d][vo/gpu/d3d11] [  1] #version 450
+[   0.280][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.280][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.280][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.280][d][vo/gpu/d3d11] [  5] layout(location=0) out vec4 out_color;
+[   0.280][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 texcoord0;
+[   0.280][d][vo/gpu/d3d11] [  7] layout(location=2) in vec2 texcoord1;
+[   0.280][d][vo/gpu/d3d11] [  8] layout(std140, binding=0) uniform UBO {
+[   0.280][d][vo/gpu/d3d11] [  9] layout(offset=0) mat3 colormatrix;
+[   0.280][d][vo/gpu/d3d11] [ 10] layout(offset=48) vec3 colormatrix_c;
+[   0.280][d][vo/gpu/d3d11] [ 11] layout(offset=64) vec2 texture_size0;
+[   0.280][d][vo/gpu/d3d11] [ 12] layout(offset=80) mat2 texture_rot0;
+[   0.280][d][vo/gpu/d3d11] [ 13] layout(offset=112) vec2 texture_off0;
+[   0.280][d][vo/gpu/d3d11] [ 14] layout(offset=120) vec2 pixel_size0;
+[   0.281][d][vo/gpu/d3d11] [ 15] layout(offset=128) vec2 texture_size1;
+[   0.281][d][vo/gpu/d3d11] [ 16] layout(offset=144) mat2 texture_rot1;
+[   0.281][d][vo/gpu/d3d11] [ 17] layout(offset=176) vec2 texture_off1;
+[   0.281][d][vo/gpu/d3d11] [ 18] layout(offset=184) vec2 pixel_size1;
+[   0.281][d][vo/gpu/d3d11] [ 19] };
+[   0.281][d][vo/gpu/d3d11] [ 20] layout(binding=0) uniform sampler2D texture0;
+[   0.281][d][vo/gpu/d3d11] [ 21] layout(binding=1) uniform sampler2D texture1;
+[   0.281][d][vo/gpu/d3d11] [ 22] void main() {
+[   0.281][d][vo/gpu/d3d11] [ 23] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.281][d][vo/gpu/d3d11] [ 24] color.r = 1.000000 * vec4(texture(texture0, texcoord0)).r;
+[   0.281][d][vo/gpu/d3d11] [ 25] color.gb = 1.000000 * vec4(texture(texture1, texcoord1)).rg;
+[   0.281][d][vo/gpu/d3d11] [ 26] color = color.rgbr;
+[   0.281][d][vo/gpu/d3d11] [ 27] color.rgb = mat3(colormatrix) * color.rgb + colormatrix_c;
+[   0.281][d][vo/gpu/d3d11] [ 28] color.a = 1.0;
+[   0.281][d][vo/gpu/d3d11] [ 29] // scaler pre-conversion
+[   0.281][d][vo/gpu/d3d11] [ 30] // linearize
+[   0.281][d][vo/gpu/d3d11] [ 31] color.rgb = clamp(color.rgb, 0.0, 1.0);
+[   0.281][d][vo/gpu/d3d11] [ 32] color.rgb = pow(color.rgb, vec3(2.4));
+[   0.281][d][vo/gpu/d3d11] [ 33] color.rgb *= vec3(1.0/1.000000);
+[   0.281][d][vo/gpu/d3d11] [ 34] color.rgb = clamp(color.rgb, 0.0, 1.0);
+[   0.281][d][vo/gpu/d3d11] [ 35] color.rgb = 0.750000 - log(1.0/(color.rgb * 0.827906 + 0.007577) - 1.0) * 1.0/6.500000;
+[   0.281][d][vo/gpu/d3d11] [ 36] // main scaling
+[   0.281][d][vo/gpu/d3d11] [ 37] out_color = color;
+[   0.281][d][vo/gpu/d3d11] [ 38] }
+[   0.281][d][vo/gpu/d3d11] HLSL source:
+[   0.281][d][vo/gpu/d3d11] [  1] static float4 _198;
+[   0.281][d][vo/gpu/d3d11] [  2] 
+[   0.281][d][vo/gpu/d3d11] [  3] cbuffer _47_49 : register(b0)
+[   0.281][d][vo/gpu/d3d11] [  4] {
+[   0.281][d][vo/gpu/d3d11] [  5]     row_major float3x3 _49_m0 : packoffset(c0);
+[   0.281][d][vo/gpu/d3d11] [  6]     float3 _49_m1 : packoffset(c3);
+[   0.281][d][vo/gpu/d3d11] [  7]     float2 _49_m2 : packoffset(c4);
+[   0.281][d][vo/gpu/d3d11] [  8]     row_major float2x2 _49_m3 : packoffset(c5);
+[   0.281][d][vo/gpu/d3d11] [  9]     float2 _49_m4 : packoffset(c7);
+[   0.281][d][vo/gpu/d3d11] [ 10]     float2 _49_m5 : packoffset(c7.z);
+[   0.281][d][vo/gpu/d3d11] [ 11]     float2 _49_m6 : packoffset(c8);
+[   0.281][d][vo/gpu/d3d11] [ 12]     row_major float2x2 _49_m7 : packoffset(c9);
+[   0.281][d][vo/gpu/d3d11] [ 13]     float2 _49_m8 : packoffset(c11);
+[   0.281][d][vo/gpu/d3d11] [ 14]     float2 _49_m9 : packoffset(c11.z);
+[   0.281][d][vo/gpu/d3d11] [ 15] };
+[   0.281][d][vo/gpu/d3d11] [ 16] 
+[   0.281][d][vo/gpu/d3d11] [ 17] Texture2D<float4> _16 : register(t0);
+[   0.281][d][vo/gpu/d3d11] [ 18] SamplerState __16_sampler : register(s0);
+[   0.281][d][vo/gpu/d3d11] [ 19] Texture2D<float4> _29 : register(t1);
+[   0.281][d][vo/gpu/d3d11] [ 20] SamplerState __29_sampler : register(s1);
+[   0.281][d][vo/gpu/d3d11] [ 21] 
+[   0.281][d][vo/gpu/d3d11] [ 22] static float2 _20;
+[   0.281][d][vo/gpu/d3d11] [ 23] static float2 _31;
+[   0.281][d][vo/gpu/d3d11] [ 24] static float4 _144;
+[   0.281][d][vo/gpu/d3d11] [ 25] 
+[   0.281][d][vo/gpu/d3d11] [ 26] struct SPIRV_Cross_Input
+[   0.281][d][vo/gpu/d3d11] [ 27] {
+[   0.281][d][vo/gpu/d3d11] [ 28]     float2 _20 : TEXCOORD1;
+[   0.281][d][vo/gpu/d3d11] [ 29]     float2 _31 : TEXCOORD2;
+[   0.281][d][vo/gpu/d3d11] [ 30] };
+[   0.281][d][vo/gpu/d3d11] [ 31] 
+[   0.281][d][vo/gpu/d3d11] [ 32] struct SPIRV_Cross_Output
+[   0.281][d][vo/gpu/d3d11] [ 33] {
+[   0.281][d][vo/gpu/d3d11] [ 34]     float4 _144 : SV_Target0;
+[   0.281][d][vo/gpu/d3d11] [ 35] };
+[   0.281][d][vo/gpu/d3d11] [ 36] 
+[   0.281][d][vo/gpu/d3d11] [ 37] void frag_main()
+[   0.281][d][vo/gpu/d3d11] [ 38] {
+[   0.281][d][vo/gpu/d3d11] [ 39]     float4 _147;
+[   0.281][d][vo/gpu/d3d11] [ 40]     _147.x = _16.Sample(__16_sampler, _20).x;
+[   0.281][d][vo/gpu/d3d11] [ 41]     float2 _35 = _29.Sample(__29_sampler, _31).xy * 1.0f;
+[   0.281][d][vo/gpu/d3d11] [ 42]     _147.y = _35.x;
+[   0.281][d][vo/gpu/d3d11] [ 43]     _147.z = _35.y;
+[   0.281][d][vo/gpu/d3d11] [ 44]     float4 _195 = float4(mul(_147.xyz, _49_m0) + _49_m1, 1.0f);
+[   0.281][d][vo/gpu/d3d11] [ 45]     float3 _79 = clamp(_195.xyz, 0.0f.xxx, 1.0f.xxx);
+[   0.281][d][vo/gpu/d3d11] [ 46]     float4 _161 = _195;
+[   0.281][d][vo/gpu/d3d11] [ 47]     _161.x = _79.x;
+[   0.281][d][vo/gpu/d3d11] [ 48]     _161.y = _79.y;
+[   0.281][d][vo/gpu/d3d11] [ 49]     _161.z = _79.z;
+[   0.281][d][vo/gpu/d3d11] [ 50]     float3 _90 = pow(_161.xyz, 2.400000095367431640625f.xxx);
+[   0.281][d][vo/gpu/d3d11] [ 51]     float4 _173 = _161;
+[   0.281][d][vo/gpu/d3d11] [ 52]     _173.x = _90.x;
+[   0.281][d][vo/gpu/d3d11] [ 53]     _173.y = _90.y;
+[   0.281][d][vo/gpu/d3d11] [ 54]     _173.z = _90.z;
+[   0.281][d][vo/gpu/d3d11] [ 55]     float3 _111 = clamp(_173.xyz, 0.0f.xxx, 1.0f.xxx);
+[   0.281][d][vo/gpu/d3d11] [ 56]     float4 _179 = _173;
+[   0.281][d][vo/gpu/d3d11] [ 57]     _179.x = _111.x;
+[   0.281][d][vo/gpu/d3d11] [ 58]     _179.y = _111.y;
+[   0.281][d][vo/gpu/d3d11] [ 59]     _179.z = _111.z;
+[   0.281][d][vo/gpu/d3d11] [ 60]     float3 _136 = 0.75f.xxx - ((log((1.0f.xxx / ((_179.xyz * 0.82790601253509521484375f) + 0.00757700018584728240966796875f.xxx)) - 1.0f.xxx) * 1.0f) * 0.15384615957736968994140625f.xxx);
+[   0.281][d][vo/gpu/d3d11] [ 61]     float4 _185 = _179;
+[   0.281][d][vo/gpu/d3d11] [ 62]     _185.x = _136.x;
+[   0.281][d][vo/gpu/d3d11] [ 63]     _185.y = _136.y;
+[   0.281][d][vo/gpu/d3d11] [ 64]     _185.z = _136.z;
+[   0.281][d][vo/gpu/d3d11] [ 65]     _144 = _185;
+[   0.281][d][vo/gpu/d3d11] [ 66] }
+[   0.281][d][vo/gpu/d3d11] [ 67] 
+[   0.281][d][vo/gpu/d3d11] [ 68] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.281][d][vo/gpu/d3d11] [ 69] {
+[   0.281][d][vo/gpu/d3d11] [ 70]     _20 = stage_input._20;
+[   0.281][d][vo/gpu/d3d11] [ 71]     _31 = stage_input._31;
+[   0.281][d][vo/gpu/d3d11] [ 72]     frag_main();
+[   0.281][d][vo/gpu/d3d11] [ 73]     SPIRV_Cross_Output stage_output;
+[   0.281][d][vo/gpu/d3d11] [ 74]     stage_output._144 = _144;
+[   0.281][d][vo/gpu/d3d11] [ 75]     return stage_output;
+[   0.281][d][vo/gpu/d3d11] [ 76] }
+[   0.281][d][vo/gpu] Writing shader cache file: C:\Users\runneradmin\AppData\Local/mpv/cache/2F5D7B0C4CC5E06A8CB8F1ECE1CFB83B1F0652929D44035818D20ABED1D4E835
+[   0.282][d][vo/gpu] Resizing texture: 640x528
+[   0.284][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.286][v][vo/gpu/d3d11] Compiled a vertex shader in 3150300ns
+[   0.286][v][vo/gpu/d3d11] shaderc: 1789000ns, SPIRV-Cross: 138000ns, D3DCompile: 1223300ns
+[   0.286][d][vo/gpu/d3d11] GLSL source:
+[   0.286][d][vo/gpu/d3d11] [  1] #version 450
+[   0.286][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.286][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.286][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.286][d][vo/gpu/d3d11] [  5] layout(location=0) in vec2 vertex_position;
+[   0.286][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 vertex_texcoord0;
+[   0.286][d][vo/gpu/d3d11] [  7] layout(location=1) out vec2 texcoord0;
+[   0.286][d][vo/gpu/d3d11] [  8] void main() {
+[   0.286][d][vo/gpu/d3d11] [  9] gl_Position = vec4(vertex_position, 1.0, 1.0);
+[   0.286][d][vo/gpu/d3d11] [ 10] texcoord0 = vertex_texcoord0;
+[   0.286][d][vo/gpu/d3d11] [ 11] }
+[   0.286][d][vo/gpu/d3d11] HLSL source:
+[   0.286][d][vo/gpu/d3d11] [  1] static float4 gl_Position;
+[   0.286][d][vo/gpu/d3d11] [  2] static float2 _18;
+[   0.286][d][vo/gpu/d3d11] [  3] static float2 _27;
+[   0.286][d][vo/gpu/d3d11] [  4] static float2 _28;
+[   0.286][d][vo/gpu/d3d11] [  5] 
+[   0.286][d][vo/gpu/d3d11] [  6] struct SPIRV_Cross_Input
+[   0.286][d][vo/gpu/d3d11] [  7] {
+[   0.286][d][vo/gpu/d3d11] [  8]     float2 _18 : TEXCOORD0;
+[   0.286][d][vo/gpu/d3d11] [  9]     float2 _28 : TEXCOORD1;
+[   0.286][d][vo/gpu/d3d11] [ 10] };
+[   0.286][d][vo/gpu/d3d11] [ 11] 
+[   0.286][d][vo/gpu/d3d11] [ 12] struct SPIRV_Cross_Output
+[   0.286][d][vo/gpu/d3d11] [ 13] {
+[   0.286][d][vo/gpu/d3d11] [ 14]     float2 _27 : TEXCOORD1;
+[   0.286][d][vo/gpu/d3d11] [ 15]     float4 gl_Position : SV_Position;
+[   0.286][d][vo/gpu/d3d11] [ 16] };
+[   0.286][d][vo/gpu/d3d11] [ 17] 
+[   0.286][d][vo/gpu/d3d11] [ 18] void vert_main()
+[   0.286][d][vo/gpu/d3d11] [ 19] {
+[   0.286][d][vo/gpu/d3d11] [ 20]     gl_Position = float4(_18, 1.0f, 1.0f);
+[   0.286][d][vo/gpu/d3d11] [ 21]     _27 = _28;
+[   0.286][d][vo/gpu/d3d11] [ 22]     gl_Position.y = -gl_Position.y;
+[   0.286][d][vo/gpu/d3d11] [ 23] }
+[   0.286][d][vo/gpu/d3d11] [ 24] 
+[   0.286][d][vo/gpu/d3d11] [ 25] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.286][d][vo/gpu/d3d11] [ 26] {
+[   0.286][d][vo/gpu/d3d11] [ 27]     _18 = stage_input._18;
+[   0.286][d][vo/gpu/d3d11] [ 28]     _28 = stage_input._28;
+[   0.286][d][vo/gpu/d3d11] [ 29]     vert_main();
+[   0.286][d][vo/gpu/d3d11] [ 30]     SPIRV_Cross_Output stage_output;
+[   0.286][d][vo/gpu/d3d11] [ 31]     stage_output.gl_Position = gl_Position;
+[   0.286][d][vo/gpu/d3d11] [ 32]     stage_output._27 = _27;
+[   0.286][d][vo/gpu/d3d11] [ 33]     return stage_output;
+[   0.286][d][vo/gpu/d3d11] [ 34] }
+[   0.289][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.295][v][vo/gpu/d3d11] Compiled a fragment shader in 8848000ns
+[   0.295][v][vo/gpu/d3d11] shaderc: 2871900ns, SPIRV-Cross: 295200ns, D3DCompile: 5680900ns
+[   0.295][d][vo/gpu/d3d11] GLSL source:
+[   0.295][d][vo/gpu/d3d11] [  1] #version 450
+[   0.295][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.295][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.295][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.295][d][vo/gpu/d3d11] [  5] layout(location=0) out vec4 out_color;
+[   0.295][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 texcoord0;
+[   0.295][d][vo/gpu/d3d11] [  7] layout(std140, binding=0) uniform UBO {
+[   0.295][d][vo/gpu/d3d11] [  8] layout(offset=0) vec2 texture_size0;
+[   0.295][d][vo/gpu/d3d11] [  9] layout(offset=16) mat2 texture_rot0;
+[   0.295][d][vo/gpu/d3d11] [ 10] layout(offset=48) vec2 texture_off0;
+[   0.295][d][vo/gpu/d3d11] [ 11] layout(offset=56) vec2 pixel_size0;
+[   0.295][d][vo/gpu/d3d11] [ 12] };
+[   0.295][d][vo/gpu/d3d11] [ 13] layout(binding=0) uniform sampler2D lut;
+[   0.295][d][vo/gpu/d3d11] [ 14] layout(binding=1) uniform sampler2D texture0;
+[   0.295][d][vo/gpu/d3d11] [ 15] void main() {
+[   0.295][d][vo/gpu/d3d11] [ 16] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.295][d][vo/gpu/d3d11] [ 17] #undef tex
+[   0.295][d][vo/gpu/d3d11] [ 18] #undef texmap
+[   0.295][d][vo/gpu/d3d11] [ 19] #define tex texture0
+[   0.295][d][vo/gpu/d3d11] [ 20] #define texmap texmap0
+[   0.295][d][vo/gpu/d3d11] [ 21] vec2 pos = texcoord0;
+[   0.295][d][vo/gpu/d3d11] [ 22] vec2 size = texture_size0;
+[   0.295][d][vo/gpu/d3d11] [ 23] vec2 pt = pixel_size0;
+[   0.295][d][vo/gpu/d3d11] [ 24] // first pass
+[   0.295][d][vo/gpu/d3d11] [ 25] color = vec4(0.0);
+[   0.295][d][vo/gpu/d3d11] [ 26] {
+[   0.295][d][vo/gpu/d3d11] [ 27] vec2 dir = vec2(0.0, 1.0);
+[   0.295][d][vo/gpu/d3d11] [ 28] pt *= dir;
+[   0.295][d][vo/gpu/d3d11] [ 29] float fcoord = dot(fract(pos * size - vec2(0.5)), dir);
+[   0.295][d][vo/gpu/d3d11] [ 30] vec2 base = pos - fcoord * pt - pt * vec2(2.0);
+[   0.295][d][vo/gpu/d3d11] [ 31] vec4 c;
+[   0.295][d][vo/gpu/d3d11] [ 32] float ypos = LUT_POS(fcoord, 256.0);
+[   0.295][d][vo/gpu/d3d11] [ 33] float weights[6];
+[   0.295][d][vo/gpu/d3d11] [ 34] c = texture(lut, vec2(0.250000, ypos));
+[   0.295][d][vo/gpu/d3d11] [ 35] weights[0] = c[0];
+[   0.295][d][vo/gpu/d3d11] [ 36] weights[1] = c[1];
+[   0.295][d][vo/gpu/d3d11] [ 37] weights[2] = c[2];
+[   0.295][d][vo/gpu/d3d11] [ 38] weights[3] = c[3];
+[   0.295][d][vo/gpu/d3d11] [ 39] c = texture(lut, vec2(0.750000, ypos));
+[   0.295][d][vo/gpu/d3d11] [ 40] weights[4] = c[0];
+[   0.295][d][vo/gpu/d3d11] [ 41] weights[5] = c[1];
+[   0.295][d][vo/gpu/d3d11] [ 42] // scaler samples
+[   0.295][d][vo/gpu/d3d11] [ 43] c = texture(tex, base + pt * vec2(0.0));
+[   0.295][d][vo/gpu/d3d11] [ 44] color += vec4(weights[0]) * c;
+[   0.295][d][vo/gpu/d3d11] [ 45] c = texture(tex, base + pt * vec2(1.0));
+[   0.295][d][vo/gpu/d3d11] [ 46] color += vec4(weights[1]) * c;
+[   0.295][d][vo/gpu/d3d11] [ 47] c = texture(tex, base + pt * vec2(2.0));
+[   0.295][d][vo/gpu/d3d11] [ 48] color += vec4(weights[2]) * c;
+[   0.295][d][vo/gpu/d3d11] [ 49] c = texture(tex, base + pt * vec2(3.0));
+[   0.295][d][vo/gpu/d3d11] [ 50] color += vec4(weights[3]) * c;
+[   0.295][d][vo/gpu/d3d11] [ 51] c = texture(tex, base + pt * vec2(4.0));
+[   0.295][d][vo/gpu/d3d11] [ 52] color += vec4(weights[4]) * c;
+[   0.295][d][vo/gpu/d3d11] [ 53] c = texture(tex, base + pt * vec2(5.0));
+[   0.295][d][vo/gpu/d3d11] [ 54] color += vec4(weights[5]) * c;
+[   0.295][d][vo/gpu/d3d11] [ 55] }
+[   0.295][d][vo/gpu/d3d11] [ 56] color *= 1.000000;
+[   0.295][d][vo/gpu/d3d11] [ 57] out_color = color;
+[   0.295][d][vo/gpu/d3d11] [ 58] }
+[   0.295][d][vo/gpu/d3d11] HLSL source:
+[   0.295][d][vo/gpu/d3d11] [  1] cbuffer _21_23 : register(b0)
+[   0.295][d][vo/gpu/d3d11] [  2] {
+[   0.295][d][vo/gpu/d3d11] [  3]     float2 _23_m0 : packoffset(c0);
+[   0.295][d][vo/gpu/d3d11] [  4]     row_major float2x2 _23_m1 : packoffset(c1);
+[   0.295][d][vo/gpu/d3d11] [  5]     float2 _23_m2 : packoffset(c3);
+[   0.295][d][vo/gpu/d3d11] [  6]     float2 _23_m3 : packoffset(c3.z);
+[   0.295][d][vo/gpu/d3d11] [  7] };
+[   0.295][d][vo/gpu/d3d11] [  8] 
+[   0.295][d][vo/gpu/d3d11] [  9] Texture2D<float4> _70 : register(t0);
+[   0.295][d][vo/gpu/d3d11] [ 10] SamplerState __70_sampler : register(s0);
+[   0.295][d][vo/gpu/d3d11] [ 11] Texture2D<float4> _112 : register(t1);
+[   0.295][d][vo/gpu/d3d11] [ 12] SamplerState __112_sampler : register(s1);
+[   0.295][d][vo/gpu/d3d11] [ 13] 
+[   0.295][d][vo/gpu/d3d11] [ 14] static float2 _17;
+[   0.295][d][vo/gpu/d3d11] [ 15] static float4 _202;
+[   0.295][d][vo/gpu/d3d11] [ 16] 
+[   0.295][d][vo/gpu/d3d11] [ 17] struct SPIRV_Cross_Input
+[   0.295][d][vo/gpu/d3d11] [ 18] {
+[   0.295][d][vo/gpu/d3d11] [ 19]     float2 _17 : TEXCOORD1;
+[   0.295][d][vo/gpu/d3d11] [ 20] };
+[   0.295][d][vo/gpu/d3d11] [ 21] 
+[   0.295][d][vo/gpu/d3d11] [ 22] struct SPIRV_Cross_Output
+[   0.295][d][vo/gpu/d3d11] [ 23] {
+[   0.295][d][vo/gpu/d3d11] [ 24]     float4 _202 : SV_Target0;
+[   0.295][d][vo/gpu/d3d11] [ 25] };
+[   0.295][d][vo/gpu/d3d11] [ 26] 
+[   0.295][d][vo/gpu/d3d11] [ 27] void frag_main()
+[   0.295][d][vo/gpu/d3d11] [ 28] {
+[   0.295][d][vo/gpu/d3d11] [ 29]     float2 _38 = _23_m3 * float2(0.0f, 1.0f);
+[   0.295][d][vo/gpu/d3d11] [ 30]     float2 _47 = frac((_17 * _23_m0) - 0.5f.xx);
+[   0.295][d][vo/gpu/d3d11] [ 31]     float _49 = _47.y;
+[   0.295][d][vo/gpu/d3d11] [ 32]     float2 _55 = _17 - (_38 * _49);
+[   0.295][d][vo/gpu/d3d11] [ 33]     float2 _60 = _55 - (_23_m3 * float2(0.0f, 2.0f));
+[   0.295][d][vo/gpu/d3d11] [ 34]     float _65 = lerp(0.001953125f, 0.998046875f, _49);
+[   0.295][d][vo/gpu/d3d11] [ 35]     float4 _75 = _70.Sample(__70_sampler, float2(0.25f, _65));
+[   0.295][d][vo/gpu/d3d11] [ 36]     float4 _103 = _70.Sample(__70_sampler, float2(0.75f, _65));
+[   0.295][d][vo/gpu/d3d11] [ 37]     _202 = ((((((_75.x.xxxx * _112.Sample(__112_sampler, _60)) + (_75.y.xxxx * _112.Sample(__112_sampler, _60 + _38))) + (_75.z.xxxx * _112.Sample(__112_sampler, _55))) + (_75.w.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(0.0f, 3.0f))))) + (_103.x.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(0.0f, 4.0f))))) + (_103.y.xxxx * _112.Sample(__112_sampler, _60 + (_23_m3 * float2(0.0f, 5.0f))))) * 1.0f;
+[   0.295][d][vo/gpu/d3d11] [ 38] }
+[   0.295][d][vo/gpu/d3d11] [ 39] 
+[   0.295][d][vo/gpu/d3d11] [ 40] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.295][d][vo/gpu/d3d11] [ 41] {
+[   0.295][d][vo/gpu/d3d11] [ 42]     _17 = stage_input._17;
+[   0.295][d][vo/gpu/d3d11] [ 43]     frag_main();
+[   0.295][d][vo/gpu/d3d11] [ 44]     SPIRV_Cross_Output stage_output;
+[   0.295][d][vo/gpu/d3d11] [ 45]     stage_output._202 = _202;
+[   0.295][d][vo/gpu/d3d11] [ 46]     return stage_output;
+[   0.295][d][vo/gpu/d3d11] [ 47] }
+[   0.295][d][vo/gpu] Writing shader cache file: C:\Users\runneradmin\AppData\Local/mpv/cache/A4E3F60992B8C80B88ED2B7196AAA929B9CE1141CC190C42D173B53358294375
+[   0.297][v][vo/gpu] Dither to 8.
+[   0.313][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.314][v][vo/gpu/d3d11] Compiled a vertex shader in 3125800ns
+[   0.314][v][vo/gpu/d3d11] shaderc: 1589200ns, SPIRV-Cross: 125100ns, D3DCompile: 1411500ns
+[   0.314][d][vo/gpu/d3d11] GLSL source:
+[   0.314][d][vo/gpu/d3d11] [  1] #version 450
+[   0.314][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.314][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.314][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.314][d][vo/gpu/d3d11] [  5] layout(location=0) in vec2 vertex_position;
+[   0.314][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 vertex_texcoord0;
+[   0.314][d][vo/gpu/d3d11] [  7] layout(location=1) out vec2 texcoord0;
+[   0.314][d][vo/gpu/d3d11] [  8] void main() {
+[   0.314][d][vo/gpu/d3d11] [  9] gl_Position = vec4(vertex_position, 1.0, 1.0);
+[   0.314][d][vo/gpu/d3d11] [ 10] texcoord0 = vertex_texcoord0;
+[   0.314][d][vo/gpu/d3d11] [ 11] }
+[   0.314][d][vo/gpu/d3d11] HLSL source:
+[   0.314][d][vo/gpu/d3d11] [  1] static float4 gl_Position;
+[   0.314][d][vo/gpu/d3d11] [  2] static float2 _18;
+[   0.314][d][vo/gpu/d3d11] [  3] static float2 _27;
+[   0.314][d][vo/gpu/d3d11] [  4] static float2 _28;
+[   0.314][d][vo/gpu/d3d11] [  5] 
+[   0.314][d][vo/gpu/d3d11] [  6] struct SPIRV_Cross_Input
+[   0.314][d][vo/gpu/d3d11] [  7] {
+[   0.314][d][vo/gpu/d3d11] [  8]     float2 _18 : TEXCOORD0;
+[   0.314][d][vo/gpu/d3d11] [  9]     float2 _28 : TEXCOORD1;
+[   0.314][d][vo/gpu/d3d11] [ 10] };
+[   0.314][d][vo/gpu/d3d11] [ 11] 
+[   0.314][d][vo/gpu/d3d11] [ 12] struct SPIRV_Cross_Output
+[   0.314][d][vo/gpu/d3d11] [ 13] {
+[   0.314][d][vo/gpu/d3d11] [ 14]     float2 _27 : TEXCOORD1;
+[   0.314][d][vo/gpu/d3d11] [ 15]     float4 gl_Position : SV_Position;
+[   0.314][d][vo/gpu/d3d11] [ 16] };
+[   0.314][d][vo/gpu/d3d11] [ 17] 
+[   0.314][d][vo/gpu/d3d11] [ 18] void vert_main()
+[   0.314][d][vo/gpu/d3d11] [ 19] {
+[   0.314][d][vo/gpu/d3d11] [ 20]     gl_Position = float4(_18, 1.0f, 1.0f);
+[   0.314][d][vo/gpu/d3d11] [ 21]     _27 = _28;
+[   0.314][d][vo/gpu/d3d11] [ 22]     gl_Position.y = -gl_Position.y;
+[   0.314][d][vo/gpu/d3d11] [ 23] }
+[   0.314][d][vo/gpu/d3d11] [ 24] 
+[   0.314][d][vo/gpu/d3d11] [ 25] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.314][d][vo/gpu/d3d11] [ 26] {
+[   0.314][d][vo/gpu/d3d11] [ 27]     _18 = stage_input._18;
+[   0.314][d][vo/gpu/d3d11] [ 28]     _28 = stage_input._28;
+[   0.314][d][vo/gpu/d3d11] [ 29]     vert_main();
+[   0.314][d][vo/gpu/d3d11] [ 30]     SPIRV_Cross_Output stage_output;
+[   0.314][d][vo/gpu/d3d11] [ 31]     stage_output.gl_Position = gl_Position;
+[   0.314][d][vo/gpu/d3d11] [ 32]     stage_output._27 = _27;
+[   0.314][d][vo/gpu/d3d11] [ 33]     return stage_output;
+[   0.314][d][vo/gpu/d3d11] [ 34] }
+[   0.319][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.332][v][vo/gpu/d3d11] Compiled a fragment shader in 17609000ns
+[   0.332][v][vo/gpu/d3d11] shaderc: 4569700ns, SPIRV-Cross: 508100ns, D3DCompile: 12531200ns
+[   0.332][d][vo/gpu/d3d11] GLSL source:
+[   0.332][d][vo/gpu/d3d11] [  1] #version 450
+[   0.332][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.332][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.332][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.332][d][vo/gpu/d3d11] [  5] layout(location=0) out vec4 out_color;
+[   0.332][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 texcoord0;
+[   0.332][d][vo/gpu/d3d11] [  7] layout(std140, binding=0) uniform UBO {
+[   0.332][d][vo/gpu/d3d11] [  8] layout(offset=0) vec3 src_luma;
+[   0.332][d][vo/gpu/d3d11] [  9] layout(offset=16) vec3 dst_luma;
+[   0.332][d][vo/gpu/d3d11] [ 10] layout(offset=32) vec2 texture_size0;
+[   0.332][d][vo/gpu/d3d11] [ 11] layout(offset=48) mat2 texture_rot0;
+[   0.332][d][vo/gpu/d3d11] [ 12] layout(offset=80) vec2 texture_off0;
+[   0.332][d][vo/gpu/d3d11] [ 13] layout(offset=88) vec2 pixel_size0;
+[   0.332][d][vo/gpu/d3d11] [ 14] };
+[   0.332][d][vo/gpu/d3d11] [ 15] layout(binding=0) uniform sampler2D lut;
+[   0.332][d][vo/gpu/d3d11] [ 16] layout(binding=1) uniform sampler2D dither;
+[   0.332][d][vo/gpu/d3d11] [ 17] layout(binding=2) uniform sampler2D texture0;
+[   0.332][d][vo/gpu/d3d11] [ 18] void main() {
+[   0.332][d][vo/gpu/d3d11] [ 19] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.332][d][vo/gpu/d3d11] [ 20] #undef tex
+[   0.332][d][vo/gpu/d3d11] [ 21] #undef texmap
+[   0.332][d][vo/gpu/d3d11] [ 22] #define tex texture0
+[   0.332][d][vo/gpu/d3d11] [ 23] #define texmap texmap0
+[   0.332][d][vo/gpu/d3d11] [ 24] vec2 pos = texcoord0;
+[   0.332][d][vo/gpu/d3d11] [ 25] vec2 size = texture_size0;
+[   0.332][d][vo/gpu/d3d11] [ 26] vec2 pt = pixel_size0;
+[   0.332][d][vo/gpu/d3d11] [ 27] color = vec4(0.0);
+[   0.332][d][vo/gpu/d3d11] [ 28] {
+[   0.332][d][vo/gpu/d3d11] [ 29] vec2 dir = vec2(1.0, 0.0);
+[   0.332][d][vo/gpu/d3d11] [ 30] pt *= dir;
+[   0.332][d][vo/gpu/d3d11] [ 31] float fcoord = dot(fract(pos * size - vec2(0.5)), dir);
+[   0.332][d][vo/gpu/d3d11] [ 32] vec2 base = pos - fcoord * pt - pt * vec2(2.0);
+[   0.332][d][vo/gpu/d3d11] [ 33] vec4 c;
+[   0.332][d][vo/gpu/d3d11] [ 34] float ypos = LUT_POS(fcoord, 256.0);
+[   0.332][d][vo/gpu/d3d11] [ 35] float weights[6];
+[   0.332][d][vo/gpu/d3d11] [ 36] c = texture(lut, vec2(0.250000, ypos));
+[   0.332][d][vo/gpu/d3d11] [ 37] weights[0] = c[0];
+[   0.332][d][vo/gpu/d3d11] [ 38] weights[1] = c[1];
+[   0.332][d][vo/gpu/d3d11] [ 39] weights[2] = c[2];
+[   0.332][d][vo/gpu/d3d11] [ 40] weights[3] = c[3];
+[   0.332][d][vo/gpu/d3d11] [ 41] c = texture(lut, vec2(0.750000, ypos));
+[   0.332][d][vo/gpu/d3d11] [ 42] weights[4] = c[0];
+[   0.332][d][vo/gpu/d3d11] [ 43] weights[5] = c[1];
+[   0.332][d][vo/gpu/d3d11] [ 44] // scaler samples
+[   0.332][d][vo/gpu/d3d11] [ 45] c = texture(tex, base + pt * vec2(0.0));
+[   0.332][d][vo/gpu/d3d11] [ 46] color += vec4(weights[0]) * c;
+[   0.332][d][vo/gpu/d3d11] [ 47] c = texture(tex, base + pt * vec2(1.0));
+[   0.332][d][vo/gpu/d3d11] [ 48] color += vec4(weights[1]) * c;
+[   0.332][d][vo/gpu/d3d11] [ 49] c = texture(tex, base + pt * vec2(2.0));
+[   0.332][d][vo/gpu/d3d11] [ 50] color += vec4(weights[2]) * c;
+[   0.332][d][vo/gpu/d3d11] [ 51] c = texture(tex, base + pt * vec2(3.0));
+[   0.332][d][vo/gpu/d3d11] [ 52] color += vec4(weights[3]) * c;
+[   0.332][d][vo/gpu/d3d11] [ 53] c = texture(tex, base + pt * vec2(4.0));
+[   0.332][d][vo/gpu/d3d11] [ 54] color += vec4(weights[4]) * c;
+[   0.332][d][vo/gpu/d3d11] [ 55] c = texture(tex, base + pt * vec2(5.0));
+[   0.332][d][vo/gpu/d3d11] [ 56] color += vec4(weights[5]) * c;
+[   0.332][d][vo/gpu/d3d11] [ 57] }
+[   0.332][d][vo/gpu/d3d11] [ 58] color.a = 1.000000;
+[   0.332][d][vo/gpu/d3d11] [ 59] // scaler post-conversion
+[   0.332][d][vo/gpu/d3d11] [ 60] color.rgb = clamp(color.rgb, 0.0, 1.0);
+[   0.332][d][vo/gpu/d3d11] [ 61] color.rgb = (1.0/(1.0 + exp(6.500000 * (0.750000 - color.rgb))) - 0.007577) * 1.0/0.827906;
+[   0.332][d][vo/gpu/d3d11] [ 62] // color mapping
+[   0.332][d][vo/gpu/d3d11] [ 63] color.rgb *= vec3(1.000000);
+[   0.332][d][vo/gpu/d3d11] [ 64] color.rgb *= vec3(1.000000);
+[   0.332][d][vo/gpu/d3d11] [ 65] // delinearize
+[   0.332][d][vo/gpu/d3d11] [ 66] color.rgb = clamp(color.rgb, 0.0, 1.0);
+[   0.332][d][vo/gpu/d3d11] [ 67] color.rgb *= vec3(1.000000);
+[   0.332][d][vo/gpu/d3d11] [ 68] color.rgb = pow(color.rgb, vec3(1.0/2.4));
+[   0.332][d][vo/gpu/d3d11] [ 69] // dithering
+[   0.332][d][vo/gpu/d3d11] [ 70] vec2 dither_coord = vec2(gl_FragCoord.x, 0.0 + 1.000000 * gl_FragCoord.y);vec2 dither_pos = dither_coord * 1.0/64.0;
+[   0.332][d][vo/gpu/d3d11] [ 71] float dither_value = texture(dither, dither_pos).r;
+[   0.332][d][vo/gpu/d3d11] [ 72] color = floor(color * 255.0 + dither_value + 0.5 / 4096.0) * 1.0/255.0;
+[   0.332][d][vo/gpu/d3d11] [ 73] out_color = color;
+[   0.332][d][vo/gpu/d3d11] [ 74] }
+[   0.332][d][vo/gpu/d3d11] HLSL source:
+[   0.332][d][vo/gpu/d3d11] [  1] cbuffer _22_24 : register(b0)
+[   0.332][d][vo/gpu/d3d11] [  2] {
+[   0.332][d][vo/gpu/d3d11] [  3]     float3 _24_m0 : packoffset(c0);
+[   0.332][d][vo/gpu/d3d11] [  4]     float3 _24_m1 : packoffset(c1);
+[   0.332][d][vo/gpu/d3d11] [  5]     float2 _24_m2 : packoffset(c2);
+[   0.332][d][vo/gpu/d3d11] [  6]     row_major float2x2 _24_m3 : packoffset(c3);
+[   0.332][d][vo/gpu/d3d11] [  7]     float2 _24_m4 : packoffset(c5);
+[   0.332][d][vo/gpu/d3d11] [  8]     float2 _24_m5 : packoffset(c5.z);
+[   0.332][d][vo/gpu/d3d11] [  9] };
+[   0.332][d][vo/gpu/d3d11] [ 10] 
+[   0.332][d][vo/gpu/d3d11] [ 11] Texture2D<float4> _71 : register(t0);
+[   0.332][d][vo/gpu/d3d11] [ 12] SamplerState __71_sampler : register(s0);
+[   0.332][d][vo/gpu/d3d11] [ 13] Texture2D<float4> _113 : register(t2);
+[   0.332][d][vo/gpu/d3d11] [ 14] SamplerState __113_sampler : register(s2);
+[   0.332][d][vo/gpu/d3d11] [ 15] Texture2D<float4> _304 : register(t1);
+[   0.332][d][vo/gpu/d3d11] [ 16] SamplerState __304_sampler : register(s1);
+[   0.332][d][vo/gpu/d3d11] [ 17] 
+[   0.332][d][vo/gpu/d3d11] [ 18] static float4 gl_FragCoord;
+[   0.332][d][vo/gpu/d3d11] [ 19] static float2 _17;
+[   0.332][d][vo/gpu/d3d11] [ 20] static float4 _323;
+[   0.332][d][vo/gpu/d3d11] [ 21] 
+[   0.332][d][vo/gpu/d3d11] [ 22] struct SPIRV_Cross_Input
+[   0.332][d][vo/gpu/d3d11] [ 23] {
+[   0.332][d][vo/gpu/d3d11] [ 24]     float2 _17 : TEXCOORD1;
+[   0.332][d][vo/gpu/d3d11] [ 25]     float4 gl_FragCoord : SV_Position;
+[   0.332][d][vo/gpu/d3d11] [ 26] };
+[   0.332][d][vo/gpu/d3d11] [ 27] 
+[   0.332][d][vo/gpu/d3d11] [ 28] struct SPIRV_Cross_Output
+[   0.332][d][vo/gpu/d3d11] [ 29] {
+[   0.332][d][vo/gpu/d3d11] [ 30]     float4 _323 : SV_Target0;
+[   0.332][d][vo/gpu/d3d11] [ 31] };
+[   0.332][d][vo/gpu/d3d11] [ 32] 
+[   0.332][d][vo/gpu/d3d11] [ 33] void frag_main()
+[   0.332][d][vo/gpu/d3d11] [ 34] {
+[   0.332][d][vo/gpu/d3d11] [ 35]     float2 _39 = _24_m5 * float2(1.0f, 0.0f);
+[   0.332][d][vo/gpu/d3d11] [ 36]     float2 _48 = frac((_17 * _24_m2) - 0.5f.xx);
+[   0.332][d][vo/gpu/d3d11] [ 37]     float _50 = _48.x;
+[   0.332][d][vo/gpu/d3d11] [ 38]     float2 _56 = _17 - (_39 * _50);
+[   0.332][d][vo/gpu/d3d11] [ 39]     float2 _61 = _56 - (_24_m5 * float2(2.0f, 0.0f));
+[   0.332][d][vo/gpu/d3d11] [ 40]     float _66 = lerp(0.001953125f, 0.998046875f, _50);
+[   0.332][d][vo/gpu/d3d11] [ 41]     float4 _76 = _71.Sample(__71_sampler, float2(0.25f, _66));
+[   0.332][d][vo/gpu/d3d11] [ 42]     float4 _105 = _71.Sample(__71_sampler, float2(0.75f, _66));
+[   0.332][d][vo/gpu/d3d11] [ 43]     float4 _392 = float4(clamp(((((((_76.x.xxxx * _113.Sample(__113_sampler, _61)) + (_76.y.xxxx * _113.Sample(__113_sampler, _61 + _39))) + (_76.z.xxxx * _113.Sample(__113_sampler, _56))) + (_76.w.xxxx * _113.Sample(__113_sampler, _61 + (_24_m5 * float2(3.0f, 0.0f))))) + (_105.x.xxxx * _113.Sample(__113_sampler, _61 + (_24_m5 * float2(4.0f, 0.0f))))) + (_105.y.xxxx * _113.Sample(__113_sampler, _61 + (_24_m5 * float2(5.0f, 0.0f))))).xyz, 0.0f.xxx, 1.0f.xxx), 1.0f);
+[   0.332][d][vo/gpu/d3d11] [ 44]     float3 _229 = (((1.0f.xxx / (1.0f.xxx + exp((0.75f.xxx - _392.xyz) * 6.5f))) - 0.00757700018584728240966796875f.xxx) * 1.0f) * 1.20786654949188232421875f.xxx;
+[   0.332][d][vo/gpu/d3d11] [ 45]     _392.x = _229.x;
+[   0.332][d][vo/gpu/d3d11] [ 46]     _392.y = _229.y;
+[   0.332][d][vo/gpu/d3d11] [ 47]     _392.z = _229.z;
+[   0.332][d][vo/gpu/d3d11] [ 48]     float3 _259 = clamp(_392.xyz, 0.0f.xxx, 1.0f.xxx);
+[   0.332][d][vo/gpu/d3d11] [ 49]     float4 _370 = _392;
+[   0.332][d][vo/gpu/d3d11] [ 50]     _370.x = _259.x;
+[   0.332][d][vo/gpu/d3d11] [ 51]     _370.y = _259.y;
+[   0.332][d][vo/gpu/d3d11] [ 52]     _370.z = _259.z;
+[   0.332][d][vo/gpu/d3d11] [ 53]     float3 _279 = pow(_370.xyz, 0.4166666567325592041015625f.xxx);
+[   0.332][d][vo/gpu/d3d11] [ 54]     float4 _376 = _370;
+[   0.332][d][vo/gpu/d3d11] [ 55]     _376.x = _279.x;
+[   0.332][d][vo/gpu/d3d11] [ 56]     _376.y = _279.y;
+[   0.332][d][vo/gpu/d3d11] [ 57]     _376.z = _279.z;
+[   0.332][d][vo/gpu/d3d11] [ 58]     _323 = (floor(((_376 * 255.0f) + _304.Sample(__304_sampler, (float2(gl_FragCoord.x, gl_FragCoord.y) * 1.0f) * 0.015625f.xx).x.xxxx) + 0.0001220703125f.xxxx) * 1.0f) * 0.0039215688593685626983642578125f.xxxx;
+[   0.332][d][vo/gpu/d3d11] [ 59] }
+[   0.332][d][vo/gpu/d3d11] [ 60] 
+[   0.332][d][vo/gpu/d3d11] [ 61] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.332][d][vo/gpu/d3d11] [ 62] {
+[   0.332][d][vo/gpu/d3d11] [ 63]     gl_FragCoord = stage_input.gl_FragCoord;
+[   0.332][d][vo/gpu/d3d11] [ 64]     gl_FragCoord.w = 1.0 / gl_FragCoord.w;
+[   0.332][d][vo/gpu/d3d11] [ 65]     _17 = stage_input._17;
+[   0.332][d][vo/gpu/d3d11] [ 66]     frag_main();
+[   0.332][d][vo/gpu/d3d11] [ 67]     SPIRV_Cross_Output stage_output;
+[   0.332][d][vo/gpu/d3d11] [ 68]     stage_output._323 = _323;
+[   0.332][d][vo/gpu/d3d11] [ 69]     return stage_output;
+[   0.332][d][vo/gpu/d3d11] [ 70] }
+[   0.332][d][vo/gpu] Writing shader cache file: C:\Users\runneradmin\AppData\Local/mpv/cache/CCAC229AB603F5CBD7946EB2669950D3239680062E296FC4B4EE73D8A1D7EF2B
+[   0.335][v][cplayer] first video frame after restart shown
+[   0.338][d][vo/gpu] Resizing texture: 940x632
+[   0.378][v][osd/libass] fontselect: (sans-serif, 400, 0) -> ArialMT, 0, ArialMT
+[   0.378][v][vo/gpu] Reallocating OSD texture to 1024x32.
+[   0.381][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.383][v][vo/gpu/d3d11] Compiled a vertex shader in 4428500ns
+[   0.383][v][vo/gpu/d3d11] shaderc: 2165900ns, SPIRV-Cross: 178400ns, D3DCompile: 2084200ns
+[   0.383][d][vo/gpu/d3d11] GLSL source:
+[   0.383][d][vo/gpu/d3d11] [  1] #version 450
+[   0.383][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.383][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.383][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.383][d][vo/gpu/d3d11] [  5] layout(location=0) in vec2 vertex_position;
+[   0.383][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 vertex_texcoord;
+[   0.383][d][vo/gpu/d3d11] [  7] layout(location=1) out vec2 texcoord;
+[   0.383][d][vo/gpu/d3d11] [  8] layout(location=2) in vec4 vertex_ass_color;
+[   0.383][d][vo/gpu/d3d11] [  9] layout(location=2) out vec4 ass_color;
+[   0.383][d][vo/gpu/d3d11] [ 10] void main() {
+[   0.383][d][vo/gpu/d3d11] [ 11] gl_Position = vec4(vertex_position, 1.0, 1.0);
+[   0.383][d][vo/gpu/d3d11] [ 12] texcoord = vertex_texcoord;
+[   0.383][d][vo/gpu/d3d11] [ 13] ass_color = vertex_ass_color;
+[   0.383][d][vo/gpu/d3d11] [ 14] }
+[   0.383][d][vo/gpu/d3d11] HLSL source:
+[   0.383][d][vo/gpu/d3d11] [  1] static float4 gl_Position;
+[   0.383][d][vo/gpu/d3d11] [  2] static float2 _18;
+[   0.383][d][vo/gpu/d3d11] [  3] static float2 _27;
+[   0.383][d][vo/gpu/d3d11] [  4] static float2 _28;
+[   0.383][d][vo/gpu/d3d11] [  5] static float4 _30;
+[   0.383][d][vo/gpu/d3d11] [  6] static float4 _32;
+[   0.383][d][vo/gpu/d3d11] [  7] 
+[   0.383][d][vo/gpu/d3d11] [  8] struct SPIRV_Cross_Input
+[   0.383][d][vo/gpu/d3d11] [  9] {
+[   0.383][d][vo/gpu/d3d11] [ 10]     float2 _18 : TEXCOORD0;
+[   0.383][d][vo/gpu/d3d11] [ 11]     float2 _28 : TEXCOORD1;
+[   0.383][d][vo/gpu/d3d11] [ 12]     float4 _32 : TEXCOORD2;
+[   0.383][d][vo/gpu/d3d11] [ 13] };
+[   0.383][d][vo/gpu/d3d11] [ 14] 
+[   0.383][d][vo/gpu/d3d11] [ 15] struct SPIRV_Cross_Output
+[   0.383][d][vo/gpu/d3d11] [ 16] {
+[   0.383][d][vo/gpu/d3d11] [ 17]     float2 _27 : TEXCOORD1;
+[   0.383][d][vo/gpu/d3d11] [ 18]     float4 _30 : TEXCOORD2;
+[   0.383][d][vo/gpu/d3d11] [ 19]     float4 gl_Position : SV_Position;
+[   0.383][d][vo/gpu/d3d11] [ 20] };
+[   0.383][d][vo/gpu/d3d11] [ 21] 
+[   0.383][d][vo/gpu/d3d11] [ 22] void vert_main()
+[   0.383][d][vo/gpu/d3d11] [ 23] {
+[   0.383][d][vo/gpu/d3d11] [ 24]     gl_Position = float4(_18, 1.0f, 1.0f);
+[   0.383][d][vo/gpu/d3d11] [ 25]     _27 = _28;
+[   0.383][d][vo/gpu/d3d11] [ 26]     _30 = _32;
+[   0.383][d][vo/gpu/d3d11] [ 27]     gl_Position.y = -gl_Position.y;
+[   0.383][d][vo/gpu/d3d11] [ 28] }
+[   0.383][d][vo/gpu/d3d11] [ 29] 
+[   0.383][d][vo/gpu/d3d11] [ 30] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.383][d][vo/gpu/d3d11] [ 31] {
+[   0.383][d][vo/gpu/d3d11] [ 32]     _18 = stage_input._18;
+[   0.383][d][vo/gpu/d3d11] [ 33]     _28 = stage_input._28;
+[   0.383][d][vo/gpu/d3d11] [ 34]     _32 = stage_input._32;
+[   0.383][d][vo/gpu/d3d11] [ 35]     vert_main();
+[   0.383][d][vo/gpu/d3d11] [ 36]     SPIRV_Cross_Output stage_output;
+[   0.383][d][vo/gpu/d3d11] [ 37]     stage_output.gl_Position = gl_Position;
+[   0.383][d][vo/gpu/d3d11] [ 38]     stage_output._27 = _27;
+[   0.383][d][vo/gpu/d3d11] [ 39]     stage_output._30 = _30;
+[   0.383][d][vo/gpu/d3d11] [ 40]     return stage_output;
+[   0.383][d][vo/gpu/d3d11] [ 41] }
+[   0.386][v][vo/gpu/d3d11] shaderc compile status 'success' (0 errors, 0 warnings)
+[   0.387][v][vo/gpu/d3d11] Compiled a fragment shader in 4308300ns
+[   0.387][v][vo/gpu/d3d11] shaderc: 2384800ns, SPIRV-Cross: 148700ns, D3DCompile: 1774800ns
+[   0.387][d][vo/gpu/d3d11] GLSL source:
+[   0.387][d][vo/gpu/d3d11] [  1] #version 450
+[   0.387][d][vo/gpu/d3d11] [  2] #define tex1D texture
+[   0.387][d][vo/gpu/d3d11] [  3] #define tex3D texture
+[   0.387][d][vo/gpu/d3d11] [  4] #define LUT_POS(x, lut_size) mix(0.5 / (lut_size), 1.0 - 0.5 / (lut_size), (x))
+[   0.387][d][vo/gpu/d3d11] [  5] layout(location=0) out vec4 out_color;
+[   0.387][d][vo/gpu/d3d11] [  6] layout(location=1) in vec2 texcoord;
+[   0.387][d][vo/gpu/d3d11] [  7] layout(location=2) in vec4 ass_color;
+[   0.387][d][vo/gpu/d3d11] [  8] layout(std140, binding=0) uniform UBO {
+[   0.387][d][vo/gpu/d3d11] [  9] layout(offset=0) vec3 src_luma;
+[   0.387][d][vo/gpu/d3d11] [ 10] layout(offset=16) vec3 dst_luma;
+[   0.387][d][vo/gpu/d3d11] [ 11] };
+[   0.387][d][vo/gpu/d3d11] [ 12] layout(binding=0) uniform sampler2D osdtex;
+[   0.387][d][vo/gpu/d3d11] [ 13] void main() {
+[   0.387][d][vo/gpu/d3d11] [ 14] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.387][d][vo/gpu/d3d11] [ 15] color = vec4(ass_color.rgb, ass_color.a * texture(osdtex, texcoord).r);
+[   0.387][d][vo/gpu/d3d11] [ 16] // color mapping
+[   0.387][d][vo/gpu/d3d11] [ 17] color.rgb *= vec3(1.000000);
+[   0.387][d][vo/gpu/d3d11] [ 18] color.rgb *= vec3(1.000000);
+[   0.387][d][vo/gpu/d3d11] [ 19] out_color = color;
+[   0.387][d][vo/gpu/d3d11] [ 20] }
+[   0.387][d][vo/gpu/d3d11] HLSL source:
+[   0.387][d][vo/gpu/d3d11] [  1] Texture2D<float4> _26 : register(t0);
+[   0.387][d][vo/gpu/d3d11] [  2] SamplerState __26_sampler : register(s0);
+[   0.387][d][vo/gpu/d3d11] [  3] 
+[   0.388][d][vo/gpu/d3d11] [  4] static float4 _14;
+[   0.388][d][vo/gpu/d3d11] [  5] static float2 _30;
+[   0.388][d][vo/gpu/d3d11] [  6] static float4 _63;
+[   0.388][d][vo/gpu/d3d11] [  7] 
+[   0.388][d][vo/gpu/d3d11] [  8] struct SPIRV_Cross_Input
+[   0.388][d][vo/gpu/d3d11] [  9] {
+[   0.388][d][vo/gpu/d3d11] [ 10]     float2 _30 : TEXCOORD1;
+[   0.388][d][vo/gpu/d3d11] [ 11]     float4 _14 : TEXCOORD2;
+[   0.388][d][vo/gpu/d3d11] [ 12] };
+[   0.388][d][vo/gpu/d3d11] [ 13] 
+[   0.388][d][vo/gpu/d3d11] [ 14] struct SPIRV_Cross_Output
+[   0.388][d][vo/gpu/d3d11] [ 15] {
+[   0.388][d][vo/gpu/d3d11] [ 16]     float4 _63 : SV_Target0;
+[   0.388][d][vo/gpu/d3d11] [ 17] };
+[   0.388][d][vo/gpu/d3d11] [ 18] 
+[   0.388][d][vo/gpu/d3d11] [ 19] void frag_main()
+[   0.388][d][vo/gpu/d3d11] [ 20] {
+[   0.388][d][vo/gpu/d3d11] [ 21]     float4 _39 = float4(_14.xyz, _14.w * _26.Sample(__26_sampler, _30).x);
+[   0.388][d][vo/gpu/d3d11] [ 22]     _39.x = _14.x;
+[   0.388][d][vo/gpu/d3d11] [ 23]     _39.y = _14.y;
+[   0.388][d][vo/gpu/d3d11] [ 24]     _39.z = _14.z;
+[   0.388][d][vo/gpu/d3d11] [ 25]     _63 = _39;
+[   0.388][d][vo/gpu/d3d11] [ 26] }
+[   0.388][d][vo/gpu/d3d11] [ 27] 
+[   0.388][d][vo/gpu/d3d11] [ 28] SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+[   0.388][d][vo/gpu/d3d11] [ 29] {
+[   0.388][d][vo/gpu/d3d11] [ 30]     _14 = stage_input._14;
+[   0.388][d][vo/gpu/d3d11] [ 31]     _30 = stage_input._30;
+[   0.388][d][vo/gpu/d3d11] [ 32]     frag_main();
+[   0.388][d][vo/gpu/d3d11] [ 33]     SPIRV_Cross_Output stage_output;
+[   0.388][d][vo/gpu/d3d11] [ 34]     stage_output._63 = _63;
+[   0.388][d][vo/gpu/d3d11] [ 35]     return stage_output;
+[   0.388][d][vo/gpu/d3d11] [ 36] }
+[   0.388][d][vo/gpu] Writing shader cache file: C:\Users\runneradmin\AppData\Local/mpv/cache/B421B7921460502FE43C82CF9D2D39F8F54EE5D035CE896604256DC6BD38433B
+[   0.395][v][cplayer] audio ready
+[   0.395][d][cplayer] starting video playback
+[   0.395][v][cplayer] starting audio playback
+[   0.396][v][cplayer] playback restart complete @ 0.000000, audio=playing, video=playing
+[   1.542][v][sub/ass] fontselect: (sans-serif, 400, 0) -> ArialMT, 0, ArialMT
+[   1.545][d][osd] Spent 5.860 ms in osd_render (slow!)
+[   1.545][v][vo/gpu] Reallocating OSD texture to 512x128.
+[   1.583][d][cplayer] Run command: quit, flags=64, args=[code="0"]
+[   1.583][v][cplayer] EOF code: 5
+[   1.583][d][ad] Uninit decoder.
+[   1.584][d][vd] Uninit decoder.
+[   1.585][d][cplayer] Terminating demuxers...
+[   1.585][d][ffmpeg] AVIOContext: Statistics: 1744934 bytes read, 0 seeks
+[   1.627][d][cplayer] Done terminating demuxers.
+[   1.627][v][cplayer] finished playback, success (reason 3)
+[   1.627][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[   1.629][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[   1.629][i][cplayer] Exiting... (Quit)
+[   1.631][d][SystemMediaTransportControls] Destroying client handle...
+[   1.631][d][ytdl_hook] Destroying client handle...
+[   1.631][d][stats] Destroying client handle...
+[   1.631][d][positioning] Destroying client handle...
+[   1.631][d][dnd] Destroying client handle...
+[   1.631][d][uosc] Destroying client handle...
+[   1.631][d][ipc_0] Destroying client handle...
+[   1.631][d][commands] Destroying client handle...
+[   1.669][d][select] Destroying client handle...
+[   1.669][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[   1.669][d][console] Destroying client handle...
+[   1.670][d][vo/gpu] flushing shader cache
+[   1.759][v][vo/gpu/win32] uninit
+[   1.765][d][ao/wasapi] Hotplug uninit

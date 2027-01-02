@@ -1,0 +1,34 @@
+2027-01-02T17:40:39.648Z [classic] mpv v0.42.0-289-gaf46702b0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpv.exe
+--force-window=immediate
+--idle=no
+--keep-open=no
+--vo=gpu
+--gpu-api=d3d11
+--ao=null
+--cache=yes
+--stream-lavf-o-append=reconnect=1
+--stream-lavf-o-append=reconnect_streamed=1
+--stream-lavf-o-append=reconnect_on_network_error=1
+--stream-lavf-o-append=reconnect_delay_max=30
+--stream-lavf-o-append=rw_timeout=20000000
+--network-timeout=30
+--audio-stream-silence=yes
+--d3d11-output-csp=srgb
+--d3d11-flip=no
+--target-colorspace-hint=no
+--title=Binaire IPTV — ${media-title}
+--geometry=92%x92%+50%+50%
+--alang=fr,fra,fre
+--config-dir=D:\a\binaire-iptv\binaire-iptv\desktop\dist\win-unpacked\resources\mpvconf
+--hwdec=auto-copy-safe
+--cache-secs=300
+--demuxer-max-bytes=512MiB
+--demuxer-max-back-bytes=128MiB
+--demuxer-readahead-secs=120
+--cache-pause-initial=yes
+--cache-pause-wait=10
+--input-ipc-server=\\.\pipe\binaire-mpv-2384-1798911639645
+--log-file=C:\Users\runneradmin\AppData\Roaming\binaire-desktop\mpv-last.log
+--
+ffmpeg://http://127.0.0.1:53200/test.mkv
