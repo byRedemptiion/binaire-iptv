@@ -195,6 +195,8 @@ input.pin.small{font-size:18px;letter-spacing:6px;max-width:180px;align-self:aut
 button.danger{color:var(--warn)}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .mbox.shake{animation:shake .3s}
+#sortSel{height:34px;border-radius:17px;background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.16);padding:0 12px;font:inherit;font-size:14px;margin-right:10px;cursor:pointer}
+#sortSel option{background:#151821;color:#fff}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;max-height:52vh;overflow:auto;padding:4px 2px}
 .cgrid .chk span{color:var(--text)}
 .cgrid .chk small{margin-left:auto;color:var(--muted);font-size:12px}

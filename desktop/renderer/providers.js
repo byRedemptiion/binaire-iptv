@@ -43,16 +43,16 @@ class XtreamProvider {
     }
     if (kind === KIND.MOVIE) {
       const a = await this.api("action=get_vod_streams&category_id=" + encodeURIComponent(catId));
-      return a.map((s) => ({ kind, id: String(s.stream_id), name: s.name, icon: s.stream_icon, ext: s.container_extension || "mp4", rating: s.rating }));
+      return a.map((s) => ({ kind, id: String(s.stream_id), name: s.name, icon: s.stream_icon, ext: s.container_extension || "mp4", rating: s.rating, added: +s.added || 0 }));
     }
     const a = await this.api("action=get_series&category_id=" + encodeURIComponent(catId));
-    return a.map((s) => ({ kind, id: String(s.series_id), name: s.name, icon: s.cover, rating: s.rating }));
+    return a.map((s) => ({ kind, id: String(s.series_id), name: s.name, icon: s.cover, rating: s.rating, added: +s.last_modified || 0 }));
   }
   // Tout le contenu de la section (sans filtrer par catégorie) pour la recherche globale.
   async allStreams(kind) {
     if (kind === KIND.LIVE) { const a = await this.api("action=get_live_streams"); return a.map((s) => ({ kind, id: String(s.stream_id), name: s.name, icon: s.stream_icon, catId: String(s.category_id ?? "") })); }
-    if (kind === KIND.MOVIE) { const a = await this.api("action=get_vod_streams"); return a.map((s) => ({ kind, id: String(s.stream_id), name: s.name, icon: s.stream_icon, ext: s.container_extension || "mp4", catId: String(s.category_id ?? "") })); }
-    const a = await this.api("action=get_series"); return a.map((s) => ({ kind, id: String(s.series_id), name: s.name, icon: s.cover, catId: String(s.category_id ?? "") }));
+    if (kind === KIND.MOVIE) { const a = await this.api("action=get_vod_streams"); return a.map((s) => ({ kind, id: String(s.stream_id), name: s.name, icon: s.stream_icon, ext: s.container_extension || "mp4", catId: String(s.category_id ?? ""), rating: s.rating, added: +s.added || 0 })); }
+    const a = await this.api("action=get_series"); return a.map((s) => ({ kind, id: String(s.series_id), name: s.name, icon: s.cover, catId: String(s.category_id ?? ""), rating: s.rating, added: +s.last_modified || 0 }));
   }
   async seriesInfo(id) {
     const info = await this.api("action=get_series_info&series_id=" + encodeURIComponent(id));

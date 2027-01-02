@@ -744,7 +744,7 @@ $("search").oninput = () => {
     const res = all.filter((i) => (i.name || "").toLowerCase().includes(q) && !(profile?.kid && isAdultName(i.name)) && (!okCats || !i.catId || okCats.has(String(i.catId))))
       .sort((a, b) => (a.name || "").toLowerCase().startsWith(q) === (b.name || "").toLowerCase().startsWith(q) ? 0 : ((a.name || "").toLowerCase().startsWith(q) ? -1 : 1));
     if (!res.length) { $("content").className = "content"; $("content").innerHTML = `<div class="empty">Rien trouvé pour « ${esc($("search").value.trim())} ».</div>`; return; }
-    renderItems(curKind, res.slice(0, 300));
+    renderItems(curKind, sortItems(curKind, res).slice(0, 300));
     if (res.length > 300) { const n = document.createElement("div"); n.className = "empty"; n.textContent = `${res.length} résultats — affine ta recherche pour en voir plus.`; $("content").appendChild(n); }
   }, 180);
 };
@@ -774,7 +774,34 @@ function makePoster(kind, it) {
   return c;
 }
 
+// ---------- Tri des affiches (Films / Séries), comme la mosaïque de l'appli TV ----------
+const YEAR_RE = /(?<!\d)(19[3-9]\d|20[0-4]\d)(?!\d)/g;
+const yearOf = (n) => { const m = String(n || "").match(YEAR_RE); return m ? +m[m.length - 1] : 0; };
+const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+function sortItems(kind, items) {
+  if (kind !== KIND.MOVIE && kind !== KIND.SERIES) return items;
+  const mode = localStorage.getItem("sort") || "default";
+  const a = items.slice();
+  switch (mode) {
+    case "added": return a.sort((x, y) => (y.added || 0) - (x.added || 0));
+    case "az": return a.sort((x, y) => collator.compare(x.name || "", y.name || ""));
+    case "za": return a.sort((x, y) => collator.compare(y.name || "", x.name || ""));
+    case "year": return a.sort((x, y) => yearOf(y.name) - yearOf(x.name));
+    case "rating": return a.sort((x, y) => (parseFloat(y.rating) || -1) - (parseFloat(x.rating) || -1));
+    default: return items;
+  }
+}
+$("sortSel").value = localStorage.getItem("sort") || "default";
+$("sortSel").onchange = () => {
+  localStorage.setItem("sort", $("sortSel").value);
+  if (lastRender) renderItems(lastRender.kind, lastRender.items);
+};
+let lastRender = null;
+
 function renderItems(kind, items) {
+  lastRender = { kind, items };
+  $("sortSel").classList.toggle("hidden", kind !== KIND.MOVIE && kind !== KIND.SERIES);
+  items = sortItems(kind, items);
   const box = $("content");
   if (renderObs) { renderObs.disconnect(); renderObs = null; }
   if (!items.length) { box.className = "content"; box.innerHTML = '<div class="empty">Rien à afficher ici.</div>'; return; }
@@ -957,6 +984,7 @@ function removeResumeEntry(key) {
 }
 function renderResume(kind) {
   specialView = () => renderResume(kind);
+  lastRender = null;
   const want = kind === KIND.MOVIE ? "movie" : "episode";
   const all = resumes().filter((r) => r.kind === want && !isFinished(r));
   curItems = all;
